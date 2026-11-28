@@ -11,6 +11,5 @@ export const refreshTokenApi = async (token: string) => {
       },
     }
   );
-  console.log(res);
   return res;
 };

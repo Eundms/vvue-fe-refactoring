@@ -3,7 +3,7 @@ import React, { useEffect } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import InfiniteScroll from 'hooks/InfiniteScroll';
 import { cls } from 'utils/cls';
-import Image from 'next/image';
+import Image from '@components/atoms/image/StoredImage';
 import Link from 'next/link';
 import LogoGray from '../../../assets/LogoGray.png';
 import { getAllMemoryApi } from 'apis/memoryApi';

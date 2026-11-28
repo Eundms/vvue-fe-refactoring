@@ -41,10 +41,10 @@ const NotificationInfo = () => {
   let param: pageParamsProps = { nextCursor: -1, size: pageSize };
 
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, refetch } =
-    useInfiniteQuery(['memories'], ({ pageParam = param }) => fetchMoreNotification(pageParam), {
+    useInfiniteQuery(['notifications'], ({ pageParam = param }) => fetchMoreNotification(pageParam), {
       getNextPageParam: (lastPage: any) => {
         if (!lastPage?.hasNext) return undefined;
-        return { nextCursor: lastPage.nextCursorId, size: pageSize };
+        return { nextCursor: lastPage.lastCursorId, size: pageSize };
       },
     });
 
@@ -67,7 +67,7 @@ const NotificationInfo = () => {
           <div>
             {data?.pages?.map((page) =>
               page?.vvueNotificationResDtoList.map((vvueNotification: GetNotificationProps) => (
-                <div>
+                <div key={vvueNotification.id}>
                   <NotificationItem notification={vvueNotification} />
                 </div>
               ))

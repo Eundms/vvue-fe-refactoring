@@ -23,24 +23,21 @@ export interface GetNotificationDataProps {
   scheduleDate: string;
 }
 
-export interface FCMTokenProps {
-  firebaseToken: string;
+interface NotificationPage {
+  vvueNotificationResDtoList: GetNotificationProps[];
+  lastCursorId: number;
+  hasNext: boolean;
 }
 
 
 // 알림 목록 조회
 export const getAllNotificationApi = async (query?: query) => {
-  const res = await axios.get<GetNotificationProps[]>(apiUrl, {
+  const res = await axios.get<NotificationPage>(apiUrl, {
     params: {
       ...queryFilter(query),
     },
   });
   return res.data;
-};
-
-export const setSubscribe = async (fcmToken: string) => {
-  const res = await axios.post<FCMTokenProps>('/notify/subscribe', { firebaseToken: fcmToken });
-  return res;
 };
 
 // 안 읽은 알림 존재 여부 조회
@@ -51,14 +48,6 @@ export const getIsUnReadNotificationApi = async () => {
 
 // 안 읽은 알림 한번에 다 읽음 처리
 export const updateReadNotificatoinapi = async () => {
-  const res = await axios.get(`${apiUrl}/read`);
+  const res = await axios.get(`${apiUrl}/all-read`);
   return res;
-};
-
-export const unsubscribeNotificationApi = async () => {
-  if (typeof window !== 'undefined') {
-    const fcmToken = localStorage.getItem('fcmToken');
-    const res = await axios.post('/notify/unsubscribe', { firebaseToken: fcmToken });
-    return res;
-  }
 };

@@ -1,5 +1,5 @@
 import React from 'react';
-import Image from 'next/image';
+import Image from '@components/atoms/image/StoredImage';
 import { cls } from 'utils/cls';
 
 export interface ProfileImageViewProps {

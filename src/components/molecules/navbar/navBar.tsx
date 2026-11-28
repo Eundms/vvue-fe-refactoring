@@ -10,7 +10,7 @@ const NavBar = () => {
   const pathname = usePathname();
   useEffect(() => {
     const jwtToken = localStorage.getItem('accessToken');
-    if (!jwtToken) {
+    if (!jwtToken && pathname !== '/auth' && pathname !== '/') {
       console.log('token 없음');
       router.replace('/'); // '/'로 페이지 이동
       return;

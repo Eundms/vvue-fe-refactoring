@@ -1,74 +1,37 @@
-import axios from 'apis';
-import { ProviderType, socialLoginApi } from 'apis/authApi';
-import { NextAuthOptions } from 'next-auth';
-import GoogleProvider from 'next-auth/providers/google';
-import KakaoProvider from 'next-auth/providers/kakao';
-import { getCsrfToken } from 'next-auth/react';
+import type { NextAuthOptions } from 'next-auth';
+import KeycloakProvider from 'next-auth/providers/keycloak';
+
+const issuer = process.env.KEYCLOAK_ISSUER || 'http://localhost:18080/identity/realms/vvue';
+const publicOidc = issuer + '/protocol/openid-connect';
+const privateOidc = (process.env.KEYCLOAK_INTERNAL_ISSUER || issuer) + '/protocol/openid-connect';
 
 const authOptions: NextAuthOptions = {
-  providers: [
-    GoogleProvider({
-      clientId: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '',
-      clientSecret: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_SECRET || '',
-    }),
-    KakaoProvider({
-      clientId: process.env.NEXT_PUBLIC_KAKAO_CLIENT_ID || '',
-      clientSecret: process.env.NEXT_PUBLIC_KAKAO_CLIENT_SECRET || '',
-    }),
-  ],
-  secret: process.env.NEXT_PUBLIC_NEXTAUTH_SECRET,
+  secret: process.env.NEXTAUTH_SECRET,
+  providers: [KeycloakProvider({
+    issuer,
+    clientId: 'vvue-web',
+    clientSecret: '',
+    client: { token_endpoint_auth_method: 'none' },
+    wellKnown: '',
+    authorization: { url: publicOidc + '/auth', params: { scope: 'openid profile email' } },
+    token: privateOidc + '/token',
+    userinfo: privateOidc + '/userinfo',
+    jwks_endpoint: privateOidc + '/certs',
+    checks: ['pkce', 'state', 'nonce'],
+  })],
   callbacks: {
-    async signIn({ user, account, profile, email, credentials }) {
-      // return true;
-      // TODO: api 호출
-      console.log('account', account);
-      console.log('user', user);
-      // const data = {
-      //   email: user.email as string,
-      //   nickname: user.name as string,
-      //   provider: account?.provider.toUpperCase() as ProviderType,
-      //   providerId: account?.providerAccountId as string,
-      // };
-      const csrfToken = await getCsrfToken();
-      console.log('로그인 후', csrfToken);
-      return true;
-      // TODO: GUEST인지 이미 등록한 사용자인지 구분 값에 따라 다르게 호출
-      // const data: string = 'GUEST';
-      // const authStatus = await getUserStatusApi();
-      // if (authStatus.data.authenticated) {
-      //   return '/main';
-      // } else {
-      //   return '/auth-code';
-      // }
+    async jwt({ token, account }) {
+      if (!account) return token;
+      const response = await fetch((process.env.VVUE_INTERNAL_API || 'http://localhost:8080/back/api') + '/auth', {
+        method: 'POST', headers: { Authorization: 'Bearer ' + account.access_token }, cache: 'no-store',
+      });
+      if (!response.ok) throw new Error('VVUE 계정 연결 실패');
+      token.vvue = await response.json();
+      return token;
     },
-    async redirect({ url, baseUrl }) {
-      return baseUrl;
+    async session({ session, token }) {
+      return { ...session, vvue: token.vvue };
     },
-    async jwt({ token, user, account, profile }) {
-      console.log(account);
-      if (account) {
-        token.access_token = account.access_token;
-      }
-      const newToken = { account, ...token };
-      return newToken;
-    },
-    async session({ session, user, token }) {
-      const newSession = { token, ...session };
-      // session.accessToken = token.accessToken;
-      // if (session) {
-      //   session.accessToken = token.accessToken;
-      // }
-      return newSession;
-    },
-  },
-  pages: {
-    signOut: '/',
-    error: '/error',
-    newUser: '/user/profile',
-  },
-  session: {
-    strategy: 'jwt',
   },
 };
-
 export default authOptions;

@@ -1,5 +1,4 @@
 import FontSelector from '@components/atoms/fontSelector/FontSelector';
-import { unsubscribeNotificationApi } from 'apis/notificationApi';
 import { signOut } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import React from 'react';
@@ -20,12 +19,13 @@ const ProfileInfoText = ({ nickname, birthday, email }: IProfileInfoText) => {
         <button
           onClick={async () => {
             if (typeof window !== 'undefined') {
-              signOut();
-              await unsubscribeNotificationApi();
-              localStorage.removeItem('fcmToken');
               localStorage.removeItem('accessToken');
               localStorage.removeItem('refreshToken');
-              // router.replace('/auth');
+              window.dispatchEvent(new Event('storage'));
+              await signOut({ redirect: false });
+              const issuer = process.env.NEXT_PUBLIC_KEYCLOAK_ISSUER || location.origin + '/identity/realms/vvue';
+              const params = new URLSearchParams({ client_id: 'vvue-web', post_logout_redirect_uri: location.origin + '/auth' });
+              location.assign(issuer + '/protocol/openid-connect/logout?' + params);
             }
           }}
         >

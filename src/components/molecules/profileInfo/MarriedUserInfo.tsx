@@ -13,7 +13,7 @@ import {
   spouseInfoAtom,
 } from 'stores/marriedUserStore';
 import useSWR from 'swr';
-import Image from 'next/image';
+import Image from '@components/atoms/image/StoredImage';
 import Loading from '@components/atoms/loading/Loading';
 
 export const MarriedUserInfo = () => {
