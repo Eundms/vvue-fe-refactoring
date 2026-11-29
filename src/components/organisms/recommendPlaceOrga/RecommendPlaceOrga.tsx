@@ -44,6 +44,15 @@ export interface LocationProsp {
 
 const RecommendPlaceOrga = () => {
   const { component, openPopup, closePopup, isOpen } = useRecommendBottomSheet();
+  const [mapReady, setMapReady] = useState(false);
+  useEffect(() => {
+    let live = true;
+    const init = () => window.kakao?.maps?.load(() => { if (live) setMapReady(true); });
+    init();
+    const script = document.querySelector('script[src*="dapi.kakao.com"]');
+    script?.addEventListener('load',init);
+    return () => {live=false;script?.removeEventListener('load',init);};
+  },[]);
   const pageSize = 30;
   const distanceM = 100000;
   const [addressToPass, setAddressToPass] = useState<string | undefined>('멀티 캠퍼스 역삼');
@@ -126,7 +135,8 @@ const RecommendPlaceOrga = () => {
   };
   return (
     <div className={cls('h-full w-full pb-[60px]')}>
-      <KakaoMap address={addressToPass} setAddress={setAddressToPass} />
+      {mapReady ? <KakaoMap address={addressToPass} setAddress={setAddressToPass} /> :
+        <button onClick={handleOpenModal} className="m-4 rounded-lg bg-navy-50 px-5 py-3 text-navy-700">추천 장소 목록 보기</button>}
       <button
         className={cls(
           'absolute shadow-2xl rounded-t-full w-full bottom-20 z-50 bg-white flex items-center justify-center text-gray-400'
