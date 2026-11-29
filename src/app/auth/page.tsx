@@ -18,7 +18,8 @@ export default function AuthPage() {
     let active = true;
     api.get('/landing/stage').then(res => {
       if (!active) return;
-      const stage: LoginStatusType = res.data?.stage || auth.stage;
+      const stage: LoginStatusType = res.data?.stage;
+      if (!stage) return;
       if (stage === 'authed' && pendingInvite()) router.replace('/invite');
       else loadingActions[stage](router);
     });

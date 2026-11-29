@@ -6,8 +6,6 @@ import CoupleGate from 'context/CoupleGate';
 import Header from '@components/molecules/header/Header';
 import NavBar from '@components/molecules/navbar/navBar';
 import QueryWrapper from 'context/QueryWrapper';
-import { refreshTokenApi } from 'apis/refreshApi';
-import axios from 'apis';
 import JotaiProvider from 'context/JotaiProvider';
 import { Slide, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -28,23 +26,6 @@ declare global {
 export const dynamic = "force-dynamic";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const refresh = async (token: string) => {
-    const res = await refreshTokenApi(token);
-    if (res.status === 200) {
-      axios.defaults.headers.common[`Authorization`] = res.data.accessToken;
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('accessToken', res.data.accessToken);
-        localStorage.setItem('refreshToken', res.data.refreshToken);
-      }
-    }
-  };
-
-  if (typeof window !== 'undefined') {
-    const refreshToken = localStorage.getItem('refreshToken');
-    if (refreshToken) {
-      refresh(refreshToken);
-    }
-  }
   return (
     <html lang='en'>
       <head>

@@ -22,6 +22,7 @@ export default function CoupleGate({children}: {children: React.ReactNode}) {
       const res = await api.get('/landing/stage');
       if (!active) return;
       const stage = res.data?.stage;
+      if (res.status === 401) { router.replace('/auth'); return; }
       if (!stage) { setCheck({path,stage:'error'}); return; }
       let destination = path;
       if (stage === 'logged') destination = '/user/profile';
@@ -37,7 +38,7 @@ export default function CoupleGate({children}: {children: React.ReactNode}) {
   }, [path, router, publicPage, status]);
   if (publicPage) return <>{children}</>;
   if (check.path !== path || status !== 'authenticated') return null;
-  if (check.stage === 'error') return <a href="/auth">로그인 상태 다시 확인하기</a>;
+  if (check.stage === 'error') return <button onClick={() => location.reload()}>연결을 확인하고 다시 시도하기</button>;
   if (check.stage === 'authed') return <InviteHome />;
   return <>{['coded','complete'].includes(check.stage) && <NotificationStream />}{children}</>;
 }
