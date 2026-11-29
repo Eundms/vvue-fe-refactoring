@@ -43,7 +43,7 @@ export default function MainCalendar({
     setActiveYear(newActiveYear);
   };
 
-  const [monthList, setMonthList] = useState([]);
+  const [monthList, setMonthList] = useState<string[]>([]);
   useEffect(() => {
     const month = Number(activeMonth);
     const year = Number(activeYear);

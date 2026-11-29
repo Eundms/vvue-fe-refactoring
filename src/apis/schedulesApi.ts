@@ -62,25 +62,23 @@ export const deleteScheduleApi = async (scheduleId: number) => {
 
 // 특정 달의 일정 조회
 export const getMonthScheduleApi = async (month: number, year: number) => {
-  const res = await axios.get(`${apiUrl}/calendar`, {
+  const res = await axios.get<{ scheduledDates: string[] }>(`${apiUrl}/calendar`, {
     params: {
       month: month,
       year: year,
     },
   });
-  console.log('특정 달의 일정 조회!!', res.data);
-  return res.data;
+  return res.data.scheduledDates;
 };
 
 // 특정 날짜의 일정 조회
 export const getCalendarDailyApi = async (date: string) => {
-  const res = await axios.get<ScheduleTotalProps[]>(`${apiUrl}/calendar-daily`, {
+  const res = await axios.get<{ schedules: ScheduleTotalProps[] }>(`${apiUrl}/calendar-daily`, {
     params: {
       date: date,
     },
   });
-  console.log('특정 날짜의 일정 확인!!', res.data);
-  return res.data;
+  return res.data.schedules;
 };
 
 // D-DAY(예정된 일정) 목록 조회
