@@ -5,6 +5,6 @@ export const loadingActions: Record<LoginStatusType, (router: AppRouterInstance)
   init: (router) => router.replace('/auth'),
   logged: (router) => router.replace('/user/profile'),
   authed: (router) => router.replace('/main'),
-  coded: (router) => router.replace('/user/marry/info'),
+  coded: (router) => router.replace('/main'),
   complete: (router) => router.replace('/main'),
 };

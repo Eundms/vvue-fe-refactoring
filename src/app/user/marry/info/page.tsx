@@ -19,31 +19,6 @@ export type GenderType = 'MALE' | 'FEMALE';
 export default function MarrayInfoPage() {
   const router = useRouter();
 
-  const [status, setStatus] = useState<LoginStatusType>('coded');
-  const { status: socketStatus, connect, disconnect, updateStatus } = useWebSocket();
-
-  useEffect(() => {
-    const userId = localStorage.getItem("userId");
-    connect(`/topic/user/${userId}/married-status`); // WebSocket 연결 시작
-    if (updateStatus) { 
-      setStatus(updateStatus);    
-    }
-   return () => {
-      disconnect(); 
-    };
-  }, []);
-
-  useEffect(() => {
-    if (updateStatus) {
-      setStatus(updateStatus); 
-    }
-  }, [updateStatus]);
-
-  // 이전 상태와 마찬가지로 status를 업데이트합니다.
-  useEffect(() => {
-    loadingActions[status](router);
-  }, [status]);
-
   const [homeImage, setHomeImage] = useState<string>('');
   const [homeImageFile, setHomeImageFile] = useState<FileList>();
   const [marriedDate, setMarriedDate] = useState(new Date());

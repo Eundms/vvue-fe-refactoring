@@ -33,7 +33,7 @@ export default function Invitation() {
   async function accept() {
     setBusy(true);
     const res = await api.post('/invites/accept', { token: pendingInvite() });
-    if (res.status === 204) { forgetInvite(); router.replace('/user/marry/info'); }
+    if (res.status === 204) { forgetInvite(); router.replace('/main'); }
     else { setError('초대를 수락할 수 없어요. 연결 상태를 확인해 주세요.'); setBusy(false); }
   }
   return <main className="couple-home"><section><h1>{nickname ? nickname + '님의 초대' : 'VVUE 초대'}</h1>

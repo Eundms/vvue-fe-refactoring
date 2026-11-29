@@ -26,11 +26,11 @@ export default function CoupleGate({children}: {children: React.ReactNode}) {
       let destination = path;
       if (stage === 'logged') destination = '/user/profile';
       if (stage === 'authed') destination = pendingInvite() ? '/invite' : '/main';
-      if (stage === 'coded') destination = '/user/marry/info';
+      if (stage === 'coded' && path === '/user/marry/code') destination = '/main';
       if (stage === 'complete' && ['/user/marry/code','/user/marry/info'].includes(path)) destination = '/main';
       if (path !== destination) { router.replace(destination); return; }
       setCheck({path,stage});
-      if (stage === 'authed' || stage === 'coded') timer = setTimeout(checkStage, 3000);
+      if (stage === 'authed' || (stage === 'coded' && path === '/user/marry/info')) timer = setTimeout(checkStage, 3000);
     }
     void checkStage();
     return () => { active = false; clearTimeout(timer); };
@@ -39,5 +39,5 @@ export default function CoupleGate({children}: {children: React.ReactNode}) {
   if (check.path !== path || status !== 'authenticated') return null;
   if (check.stage === 'error') return <a href="/auth">로그인 상태 다시 확인하기</a>;
   if (check.stage === 'authed') return <InviteHome />;
-  return <>{check.stage === 'complete' && <NotificationStream />}{children}</>;
+  return <>{['coded','complete'].includes(check.stage) && <NotificationStream />}{children}</>;
 }
