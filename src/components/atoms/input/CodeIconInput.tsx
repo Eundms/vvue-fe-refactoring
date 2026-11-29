@@ -32,15 +32,14 @@ const CodeIconInput = ({
     }
   };
 
-  if (inputType === 'MINE' && inputValueSet) {
-    useEffect(() => {
-      const handleGetMarriedCode = async () => {
-        const data = await createMarriedCodeApi();
-        inputValueSet(data.marriedCode);
-      };
-      handleGetMarriedCode();
-    }, []);
-  }
+  useEffect(() => {
+    if (inputType !== 'MINE' || !inputValueSet) return;
+    let active = true;
+    createMarriedCodeApi().then(data => {
+      if (active) inputValueSet(data.marriedCode);
+    });
+    return () => { active = false; };
+  }, [inputType, inputValueSet]);
 
   const handleCopyCode = () => {
     console.log('Input Value:', inputValue);

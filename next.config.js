@@ -21,6 +21,7 @@ const nextConfig = withPWA({
 
   experimental: {
     appDir: true,
+    cpus: 2,
   },
   images: {
     domains: ['cdn.vvue.site'], 
