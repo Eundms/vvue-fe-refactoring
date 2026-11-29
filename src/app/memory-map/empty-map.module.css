@@ -1,0 +1,49 @@
+.illustration {
+  position: relative;
+  isolation: isolate;
+  width: 172px;
+  height: 118px;
+  overflow: hidden;
+  border-radius: 22px;
+  background-color: #eef2ed;
+  background-image: repeating-linear-gradient(23deg, transparent 0 32px, white 33px 38px),
+    repeating-linear-gradient(111deg, transparent 0 41px, white 42px 47px);
+}
+.river {
+  position: absolute;
+  width: 140%;
+  height: 70px;
+  border: 13px solid #b7dfff;
+  border-radius: 50%;
+  bottom: -42px;
+  left: -18%;
+  transform: rotate(-16deg);
+}
+.route {
+  position: absolute;
+  left: 31px;
+  bottom: 27px;
+  width: 74px;
+  height: 22px;
+  border-bottom: 2px dashed #7698ba;
+  border-left: 2px dashed #7698ba;
+  border-radius: 0 0 0 17px;
+}
+.pin {
+  position: absolute;
+  top: 17px;
+  right: 41px;
+  width: 56px;
+  height: 56px;
+  border: 3px solid white;
+  background: white;
+  border-radius: 50% 50% 50% 8px;
+  transform: rotate(-45deg);
+  box-shadow: -2px 3px 7px #314c6533;
+}
+.photo {
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 67%;
+  transform: rotate(45deg);
+}
