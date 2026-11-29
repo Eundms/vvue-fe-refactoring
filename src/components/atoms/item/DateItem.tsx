@@ -20,7 +20,7 @@ export const DateItem = (props: DateItemProps) => {
   const { component, openPopup, closePopup, isOpen } = useBottomSheet();
   // const scheduleMemory = useAtomValue(ScheduleAtom)
   // const [choice, setChoice] = useState(scheduleMemory)
-  const selectedDate = moment(props.value).format('YYYY-MM-DD');
+  const selectedDate = props.value === null ? '날짜 선택' : moment(props.value).format('YYYY-MM-DD');
 
   const clickDate = (date: Date) => {
     props.handleDateChange(date);
@@ -35,7 +35,7 @@ export const DateItem = (props: DateItemProps) => {
         <FontSelector fontInfo='jua-regular-16px'>{props.children}</FontSelector>
       </div>
       <div className='w-full'>
-        <button
+        <button type='button'
           className='w-full'
           onClick={() =>
             openPopup(
@@ -43,7 +43,7 @@ export const DateItem = (props: DateItemProps) => {
                 <MainCalendar
                   isProfile={props.isProfile}
                   bottomType='YES'
-                  value={props.value}
+                  value={props.value ?? new Date()}
                   handleDateChange={clickDate}
                 ></MainCalendar>
               </>
