@@ -1,6 +1,7 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { IoPencilOutline } from 'react-icons/io5';
 import { cls } from 'utils/cls';
 import defaultMainPage from '../../../assets/defaultMainImg.png';
 import MainUserInfoWrapper from '@components/atoms/wrapper/MainUserInfoWrapper';
@@ -67,8 +68,15 @@ export const MarriedUserInfo = () => {
         <>
           <Image src={setMarriedImg} alt='부부 이미지' layout='fill' objectFit='cover'   />
           <MainUserInfoWrapper />
-          <Link href="/user/marry/info" className="absolute bottom-24 left-1/2 z-30 -translate-x-1/2 whitespace-nowrap rounded-full bg-white px-5 py-3 text-sm font-semibold text-gray-900 shadow">
-            사진 · 결혼기념일 설정
+          <Link
+            href="/user/marry/info"
+            aria-label="사진 · 결혼기념일 설정"
+            title="사진 · 결혼기념일 설정"
+            className="absolute bottom-20 right-3 z-30 flex h-11 w-11 items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-navy-600"
+          >
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/80 text-gray-700">
+              <IoPencilOutline size={15} aria-hidden="true" />
+            </span>
           </Link>
         </>
       )}
