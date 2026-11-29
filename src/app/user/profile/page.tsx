@@ -15,14 +15,9 @@ import Modal from '@components/atoms/modal/Modal';
 import AgreeDisagreeButton from '@components/atoms/button/AgreeDisagreeButton';
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-toastify';
-import { loadingActions, LoginStatusType } from 'utils/loginUtils';
+import { pendingInvite } from 'utils/invite';
 export type GenderType = 'MALE' | 'FEMALE';
 export default function UserProfilePage() {
-const [status, setStatus] = useState<LoginStatusType>('logged');
-
-  useEffect(() => {
-    loadingActions[status as LoginStatusType](router);
-  }, [status]);
   const userInfoData = useSWR('userinfo', () => getUserInfoApi());
   const { data } = userInfoData;
   const router = useRouter();
@@ -63,34 +58,18 @@ const [status, setStatus] = useState<LoginStatusType>('logged');
 
   // 입력 값 저장
   const handleSaveInput = async () => {
-    if (!selectedBirthday || !profileImageFile || !nickname || !gender) {
+    if (!selectedBirthday || !nickname.trim() || !gender) {
       setOpenModal(true);
       return;
     }
-    console.log('Save');
-    console.log(profileImageFile);
-    const pictureId = await getImageId(profileImageFile, 'USER_PROFILE');
-    console.log('profile',pictureId)
-    console.log(profileImage);
-    console.log(nickname);
-    console.log(selectedBirthday);
-    console.log(gender);
-    if (selectedBirthday && gender && nickname && pictureId) {
-      const data: ModifyUserProps = {
-        birthday: selectedBirthday,
-        gender,
-        nickname,
-        pictureId,
-      };
-      console.log(data);
-      const res = await modifyUserInfoApi(data);
-      if (res.status === 200) {
-        notify();
-        router.replace('/user/marry/code');
-      }
-    }
+    const pictureId = profileImageFile ? await getImageId(profileImageFile, 'USER_PROFILE') : undefined;
+    if (profileImageFile && !pictureId) { toast('사진을 저장하지 못했어요.'); return; }
+    const res = await modifyUserInfoApi({birthday: selectedBirthday, gender, nickname: nickname.trim(), pictureId});
+    if (res.status === 200) {
+      toast('프로필을 저장했어요.');
+      router.replace(pendingInvite() ? '/invite' : '/main');
+    } else toast('프로필을 저장하지 못했어요.');
   };
-  const notify = () => toast('내 정보 입력이 완료되었습니다. 부부 연결하기 페이지로 이동합니다.');
 
   return (
     <>

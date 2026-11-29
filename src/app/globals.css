@@ -94,3 +94,13 @@ vvue-scroll::-webkit-scrollbar {
 .ion-color-gray800 {
   color: '#424242';
 }
+
+.couple-home { display: grid; align-content: center; min-height: 100%; padding: 22px; background: #edf5fa; color: #263a47; }
+.couple-home section { background: #fffefa; border: 1px solid #d4e2ea; padding: 26px; border-radius: 22px; }
+.couple-home h1 { font-size: 1.35rem; font-weight: 700; }
+.couple-home p { margin: 10px 0 18px; color: #485e68; line-height: 1.6; }
+.couple-home p:empty { display: none; }
+.couple-home button, .couple-home input { display: block; width: 100%; padding: 12px; border-radius: 12px; margin-top: 9px; }
+.couple-home button { color: white; background: #285a78; font-weight: 600; }
+.couple-home button.secondary { color: #634d43; background: #f4ede7; }
+.couple-home input { border: 1px solid #acbcc5; }

@@ -19,7 +19,7 @@ export interface ModifyUserProps {
   birthday: string;
   gender: GenderType;
   nickname: string;
-  pictureId: number;
+  pictureId?: number;
 }
 
 export interface AuthStatusProps {

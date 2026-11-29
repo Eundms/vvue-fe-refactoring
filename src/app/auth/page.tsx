@@ -2,6 +2,8 @@
 import { useEffect } from 'react';
 import { signIn, useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
+import api from 'apis';
+import { pendingInvite } from 'utils/invite';
 import { loadingActions, LoginStatusType } from 'utils/loginUtils';
 
 export default function AuthPage() {
@@ -13,7 +15,14 @@ export default function AuthPage() {
     localStorage.setItem('userId', String(auth.userId));
     localStorage.setItem('accessToken', auth.accessToken);
     localStorage.setItem('refreshToken', auth.refreshToken);
-    loadingActions[auth.stage](router);
+    let active = true;
+    api.get('/landing/stage').then(res => {
+      if (!active) return;
+      const stage: LoginStatusType = res.data?.stage || auth.stage;
+      if (stage === 'authed' && pendingInvite()) router.replace('/invite');
+      else loadingActions[stage](router);
+    });
+    return () => { active = false; };
   }, [data, router]);
   return <main className="p-6">
     <h1>우리의 일정과 추억</h1>
