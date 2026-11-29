@@ -1,22 +1,12 @@
 'use client';
-import React, { useEffect } from 'react';
+import React from 'react';
 import { menus } from 'constants/nav';
 import { NavItemButton } from '@components/atoms/button/NavItemButton';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { cls } from 'utils/cls';
 
 const NavBar = () => {
-  const router = useRouter();
   const pathname = usePathname();
-  useEffect(() => {
-    const jwtToken = localStorage.getItem('accessToken');
-    if (!jwtToken && pathname !== '/auth' && pathname !== '/') {
-      console.log('token 없음');
-      router.replace('/'); // '/'로 페이지 이동
-      return;
-    }
-  }, []);
-
   return (
     <div className="bg-white z-10 w-full bottom-0">
       {(pathname === '/main' ||

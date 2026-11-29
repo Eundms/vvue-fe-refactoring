@@ -19,7 +19,7 @@ const Header = () => {
 
   return (
     <div className="w-full bg-white z-10">
-      {pathname === '/' || pathname === '/auth' ? (
+      {pathname === '/' || pathname === '/auth' || pathname === '/invite' ? (
         <></>
       ) : (
         <div

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import api from 'apis';
+import NotificationStream from 'context/NotificationStream';
 import InviteHome from '@components/InviteHome';
 import { pendingInvite } from 'utils/invite';
 
@@ -38,5 +39,5 @@ export default function CoupleGate({children}: {children: React.ReactNode}) {
   if (check.path !== path || status !== 'authenticated') return null;
   if (check.stage === 'error') return <a href="/auth">로그인 상태 다시 확인하기</a>;
   if (check.stage === 'authed') return <InviteHome />;
-  return <>{children}</>;
+  return <>{check.stage === 'complete' && <NotificationStream />}{children}</>;
 }

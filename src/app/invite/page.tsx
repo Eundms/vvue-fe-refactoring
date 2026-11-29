@@ -22,7 +22,7 @@ export default function Invitation() {
       if (!stage.data?.stage) { router.replace('/auth'); return; }
       if (stage.data.stage === 'logged') { router.replace('/user/profile'); return; }
       if (stage.data.stage !== 'authed') { setError('이미 상대방과 연결된 계정이에요.'); return; }
-      const res = await api.post('/invites/preview', { token: pendingInvite() });
+      const res = await api.post('/invites/preview', { token: pendingInvite() }, { validateStatus: () => true });
       if (!active) return;
       if (res.status === 200) setName(res.data.nickname);
       else setError(res.status === 409 ? '내가 보낸 초대예요.' : '사용할 수 없는 초대예요. 새 링크를 요청해 주세요.');

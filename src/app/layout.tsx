@@ -2,7 +2,6 @@
 import './globals.css';
 import type { Metadata } from 'next';
 import AuthProvider from 'context/Authprovider';
-import NotificationStream from 'context/NotificationStream';
 import CoupleGate from 'context/CoupleGate';
 import Header from '@components/molecules/header/Header';
 import NavBar from '@components/molecules/navbar/navBar';
@@ -69,7 +68,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <QueryWrapper>
               <div className='fixed-width'>
                 <CoupleGate>
-                <NotificationStream />
                 <Header />
                 <div className="flex-grow overflow-hidden">
                   {children}
