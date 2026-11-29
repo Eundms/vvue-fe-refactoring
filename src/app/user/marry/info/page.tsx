@@ -19,8 +19,6 @@ export default function HomeSettings() {
   const [files, setFiles] = useState<FileList>();
   const [preview, setPreview] = useState('');
   const [anniversary, setAnniversary] = useState<string>();
-  const [name, setName] = useState<string>();
-  const [date, setDate] = useState<string>();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   useEffect(() => {
@@ -29,9 +27,6 @@ export default function HomeSettings() {
     setPreview(url);
     return () => URL.revokeObjectURL(url);
   }, [files]);
-  const label = name ?? home?.homeDayName ?? '';
-  const when = date ?? home?.homeDayDate ?? '';
-  const changedDay = name !== undefined || date !== undefined;
 
   async function save(event: FormEvent) {
     event.preventDefault();
@@ -41,8 +36,7 @@ export default function HomeSettings() {
     try {
       const pictureId = files?.length ? await getImageId(files, 'MARRIED_RELATED') : undefined;
       if (files?.length && !pictureId) throw new Error();
-      const day = changedDay ? { name: label.trim(), date: when } : undefined;
-      const result = await api.patch('/married/home', { pictureId, day, marriedDay: anniversary });
+      const result = await api.patch('/married/home', { pictureId, marriedDay: anniversary });
       if (result.status !== 204) throw new Error();
       await mutate();
       router.replace('/main');
@@ -53,7 +47,7 @@ export default function HomeSettings() {
     }
   }
   const photo = preview || home?.picture?.url;
-  const firstSetup = !home?.picture && !home?.marriedDay && !home?.homeDayDate;
+  const firstSetup = !home?.picture && !home?.marriedDay;
   const weddingDate = anniversary ?? home?.marriedDay;
   return <main className="h-full overflow-y-auto bg-white text-gray-900">
     <form onSubmit={save} className="flex min-h-full flex-col px-4 pb-6 pt-12 sm:pt-20">
@@ -67,12 +61,8 @@ export default function HomeSettings() {
       <DateItem isProfile value={weddingDate ? moment(weddingDate, 'YYYY-MM-DD').toDate() : null}
         handleDateChange={(chosen: Date) => setAnniversary(moment(chosen).format('YYYY-MM-DD'))}>결혼기념일</DateItem>
       <p className="mb-4 text-center text-sm text-gray-600">두 사람의 홈에 함께 표시돼요.</p>
-      <details open={home?.homeDayDate ? true : undefined} className="space-y-2"><summary className="cursor-pointer font-semibold">다른 대표 디데이 설정</summary>
-        <label className="block text-sm">이름<input value={label} maxLength={40} placeholder="예: 우리의 첫 여행" onChange={e=>setName(e.target.value)} className="mt-1 block w-full rounded-lg border p-3"/></label>
-        <label className="block text-sm">날짜<input type="date" value={when} onChange={e=>setDate(e.target.value)} className="mt-1 block w-full rounded-lg border p-3"/></label>
-      </details>
       {error && <p role="alert">{error}</p>}
-      <div className="mt-auto space-y-3 pt-6"><button disabled={!home || saving || (!files && !changedDay && !anniversary) || (changedDay && (!when || !label.trim()))} className="w-full rounded-lg bg-navy-400 py-2 font-semibold text-white disabled:opacity-50">{saving ? '저장 중…' : firstSetup ? '시작하기' : '저장하기'}</button>
+      <div className="mt-auto space-y-3 pt-6"><button disabled={!home || saving || (!files && !anniversary)} className="w-full rounded-lg bg-navy-400 py-2 font-semibold text-white disabled:opacity-50">{saving ? '저장 중…' : firstSetup ? '시작하기' : '저장하기'}</button>
       <Link className="block text-center text-sm text-gray-700" href="/main">{firstSetup ? '나중에' : '홈으로'}</Link></div>
     </form>
   </main>;
