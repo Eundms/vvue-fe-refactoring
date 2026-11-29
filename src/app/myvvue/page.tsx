@@ -1,64 +1,12 @@
 'use client';
-import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import ProfileInfo from '@components/organisms/profileInfo/ProfileInfo';
-import { TabBar } from '@components/atoms/tabBar/TabBar';
 import MemoryAlbum from '@components/molecules/memoryAlbum/MemoryAlbum';
-import KakaoMap from '@components/atoms/kakaoMap/KakaoMap';
-import { cls } from 'utils/cls';
+import { usePaired } from 'context/CoupleGate';
 
-const MyVVUE = () => {
-  const [activeTab, setActiveTab] = useState(1);
-  const [isTabBarFixed, setIsTabBarFixed] = useState(false);
-
-  useEffect(() => {
-    scrollToTop();
-  }, [activeTab]);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      const scrollY = window.scrollY;
-
-      if (scrollY > 100) {
-        setIsTabBarFixed(true);
-      } else {
-        setIsTabBarFixed(false);
-      }
-    };
-    window.addEventListener('scroll', handleScroll);
-
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-    };
-  }, []);
-
-  const scrollToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth',
-    });
-  };
-
-  return (
-    <>
-      <ProfileInfo />
-      <div
-        className={cls(isTabBarFixed ? 'w-full fixed top-14 bg-white' : '', 'z-10')}
-        style={{ transition: 'all 0.3s' }}
-      >
-        <TabBar activeTab={activeTab} setActiveTab={setActiveTab} />
-      </div>
-        <MemoryAlbum />
-      {/* {activeTab === 1 ? (
-        <div className={cls('overflow-y-scroll')}>
-          <MemoryAlbum />
-        </div>
-      ) : (
-        <div className={cls('w-full h-full')}>
-          <KakaoMap />
-        </div>
-      )} */}
-    </>
-  );
-};
-
-export default MyVVUE;
+export default function MyVVUE() {
+  const paired = usePaired();
+  return <><ProfileInfo/><nav className="flex justify-around border-b border-gray-200 p-3">
+    <span>앨범</span><Link href="/memory-map">추억 지도</Link></nav>
+    {paired ? <MemoryAlbum/> : <p className="p-6 text-center text-gray-600">저장된 추억이 없어요.</p>}</>;
+}

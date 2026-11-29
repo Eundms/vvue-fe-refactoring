@@ -5,7 +5,10 @@ import DDayScheduleList from '@components/molecules/scheduleList/DDayScheduleLis
 import AddButton from '@components/atoms/iconButtons/AddButton';
 import Link from 'next/link';
 
+import { usePaired } from 'context/CoupleGate';
+
 const DDay = () => {
+  if (!usePaired()) return <p className="p-6 text-center text-gray-700">등록된 디데이가 없어요.</p>;
   const goToCreate = () => {
     console.log('Create new plan');
   };

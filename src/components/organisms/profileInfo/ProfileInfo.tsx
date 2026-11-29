@@ -6,22 +6,25 @@ import React, { useEffect } from 'react';
 import useSWR from 'swr';
 import { cls } from 'utils/cls';
 
+import { usePaired } from 'context/CoupleGate';
+
 const ProfileInfo = () => {
   const myResult: any = useSWR('myInfo', () => getUserInfoApi());
-  const marriedResult: any = useSWR('marriedInfo', () => getMarriedInfoApi());
+  const paired = usePaired();
+  const marriedResult: any = useSWR(paired ? 'marriedInfo' : null, () => getMarriedInfoApi());
 
   let spouseImgUrl: string = '';
   useEffect(() => {
     if (
       myResult.data?.data &&
       marriedResult.data?.data &&
-      marriedResult.data.first &&
-      marriedResult.data.second
+      marriedResult.data.data.first &&
+      marriedResult.data.data.second
     ) {
       spouseImgUrl =
         myResult.data.data.id === marriedResult.data.data.first.id
-          ? marriedResult.data.data.second.picture.url
-          : marriedResult.data.data.first.picture.url;
+          ? marriedResult.data.data.second.picture?.url
+          : marriedResult.data.data.first.picture?.url;
     }
   }, [myResult, marriedResult]);
 

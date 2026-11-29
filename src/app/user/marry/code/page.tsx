@@ -1,2 +1,2 @@
-import { redirect } from 'next/navigation';
-export default function LegacyCodePage() { redirect('/main'); }
+import InviteHome from '@components/InviteHome';
+export default function ConnectPartner() { return <InviteHome />; }

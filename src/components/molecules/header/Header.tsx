@@ -13,6 +13,7 @@ import { headerMemoryAtom } from 'stores/headerStore';
 const Header = () => {
   const headerMemory = useAtomValue(headerMemoryAtom);
   let pathname: string = usePathname();
+  if (pathname === '/user/marry/code') return null;
   const secondPathname: string = pathname.split('/')[2];
   const thirdPathname: string = pathname.split('/')[3];
   pathname = '/' + pathname.split('/')[1]; // 첫 번째 / 다음의 부분을 얻습니다.

@@ -1,12 +1,7 @@
 'use client';
-import React from 'react';
+import { usePaired } from 'context/CoupleGate';
+import UnpairedHome from '@components/UnpairedHome';
 import { MarriedUserInfo } from '@components/molecules/profileInfo/MarriedUserInfo';
-import { cls } from 'utils/cls';
-
-const Main = () => {
-  return (
-      <MarriedUserInfo />
-  );
-};
-
-export default Main;
+export default function Main() {
+  return usePaired() ? <MarriedUserInfo /> : <UnpairedHome />;
+}

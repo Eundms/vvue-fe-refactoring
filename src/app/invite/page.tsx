@@ -65,7 +65,10 @@ export default function Invitation() {
     : guest ? '로그인하고 프로필을 작성하면 이 초대로 돌아와요.' : '초대를 확인하고 있어요.');
 
   return (
-    <InviteLayout title={title} description={description}>
+    <InviteLayout homeAction={<button className="absolute left-4 text-base text-navy-700" disabled={busy} onClick={() => {
+      if (nickname && !error) void respond('defer');
+      else { forgetInvite(); router.replace('/main'); }
+    }}>홈으로</button>} title={title} description={description}>
       {notice && <p role="status" className="mb-2 text-center text-sm">{notice}</p>}
       <button type="button" className={invitePrimaryButton} style={{fontFamily: 'Jua, sans-serif'}}
         disabled={busy || (!error && !guest && !nickname)}
