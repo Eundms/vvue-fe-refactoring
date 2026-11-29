@@ -16,8 +16,8 @@ export const menus = [
   },
   {
     index: 4,
-    name: '추천장소',
-    to: '/recommendplace',
+    name: '추억 지도',
+    to: '/memory-map',
   },
   {
     index: 5,

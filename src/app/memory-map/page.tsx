@@ -30,8 +30,7 @@ export default function MemoryMap() {
     return ()=>{live=false;script?.removeEventListener('load',init);};
   },[]);
   const first = visits.find(v=>v.place.id===selected) || visits[0];
-  return <main className="h-full overflow-auto bg-white p-4"><Link href="/main" className="text-navy-700">홈으로</Link>
-    <h1 className="my-4 text-xl" style={{fontFamily:'Jua, sans-serif'}}>추억 지도</h1>
+  return <main className="h-full overflow-auto bg-white p-4">
     {message && <p>{message}</p>}
     {first && ready && <KakaoMap center={{lat:Number(first.place.y),lng:Number(first.place.x)}} style={{height:'45vh'}}>
       {visits.map(v=><MapMarker key={v.place.id} position={{lat:Number(v.place.y),lng:Number(v.place.x)}} onClick={()=>select(v.place.id)}/>)}</KakaoMap>}

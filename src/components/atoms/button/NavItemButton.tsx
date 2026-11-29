@@ -30,7 +30,7 @@ const iconMap: { [key: string]: IconType } = {
   디데이: IoTime,
   달력: IoCalendarClear,
   홈: IoHome,
-  추천장소: IoMap,
+  '추억 지도': IoMap,
   나의쀼: IoPerson,
 };
 
@@ -38,7 +38,7 @@ const unClickIconMap: { [key: string]: IconType } = {
   디데이: IoTimeOutline,
   달력: IoCalendarClearOutline,
   홈: IoHomeOutline,
-  추천장소: IoMapOutline,
+  '추억 지도': IoMapOutline,
   나의쀼: IoPersonOutline,
 };
 
@@ -51,7 +51,7 @@ export const NavItemButton: FC<NavItemButtonProps> = ({ to = '/', label = 'defau
 
   return (
     <div className={cls('w-full items-center justify-center my-2 text-white')}>
-      <Link href={to}>
+      <Link href={to} aria-current={pathname === to ? "page" : undefined}>
         <div className={cls('flex flex-col items-center')}>
           {pathname === to ? <IconComponent fontSize='24' /> : <UnClickComponent fontSize='24' />}
           <div className={cls('mt-1')}>
