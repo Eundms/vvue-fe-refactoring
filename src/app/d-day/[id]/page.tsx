@@ -3,9 +3,11 @@
 
 import React, { useEffect, useState } from 'react';
 import { InputItem } from '@components/atoms/item/InputItem';
+import PlannedPlaceInputs from '@components/PlannedPlaceInputs';
 import { DateItem } from '@components/atoms/item/DateItem';
 import { BottomButton } from '@components/atoms/button/BottomButton';
 import moment from 'moment';
+import { toast } from 'react-toastify';
 import { usePathname, useRouter } from 'next/navigation';
 import { getEachScheduleApi } from 'apis/schedulesApi';
 import { updateScheduleApi, NewScheduleProps } from 'apis/schedulesApi';
@@ -16,8 +18,10 @@ export default function DDayCreate() {
   // 날짜 입력 값
   const [value, setValue] = useState(moment(new Date()).format('YYYY-MM-DD'));
   // 반복 유무 입력 값
-  const [nowRepeat, setNowRepeat] = useState('');
+  const [nowRepeat, setNowRepeat] = useState('NONREPEAT');
+  const [places, setPlaces] = useState<string[]>([]);
 
+  const [loaded, setLoaded] = useState(false);
   const router = useRouter();
   const pathname = usePathname();
   const id = pathname.split('/')[2];
@@ -28,8 +32,12 @@ export default function DDayCreate() {
     const fetchData = async (scheduleId: number) => {
       const response = await getEachScheduleApi(scheduleId);
       console.log(response);
+
+      if (!response?.id) { toast.error('일정을 불러오지 못했어요.'); return; }
       setInputValue(response.scheduleName);
-      setValue(response.curDate);
+      setValue(response.scheduleDate);
+      setPlaces(response.plannedPlaces ?? []);
+      setLoaded(true);
       setNowRepeat(response.repeatCycle);
     };
 
@@ -71,19 +79,21 @@ export default function DDayCreate() {
       repeatCycle: nowRepeat,
       scheduleDate: value,
       scheduleName: inputValue,
+      plannedPlaces: places.map(name => name.trim()).filter(Boolean),
     };
     console.log('data: ', data);
 
     const response = await updateScheduleApi(scheduleId, data);
-    console.log('일정 변경 완료^^', response);
+    if (response.status !== 200) { toast.error('일정을 수정하지 못했어요.'); return; }
     console.log('Update');
     // 뒤로 가기
     router.back();
-    history.pushState({}, '', pathname);
+
   };
 
+  if (!loaded) return null;
   return (
-    <div>
+    <div className='h-full overflow-y-auto pb-20'>
       <div className='mx-[8px]'>
         <InputItem value={inputValue} onChange={handleInputChange} inputType='INPUT'>
           일정명
@@ -102,6 +112,7 @@ export default function DDayCreate() {
         >
           반복 유무
         </InputItem>
+        <PlannedPlaceInputs places={places} onChange={setPlaces} />
       </div>
 
       <BottomButton onClick={handleSaveInput} label='수정하기' />

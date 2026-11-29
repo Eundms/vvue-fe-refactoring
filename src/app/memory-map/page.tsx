@@ -32,7 +32,8 @@ export default function MemoryMap() {
     script?.addEventListener('load',init);
     return ()=>{live=false;script?.removeEventListener('load',init);};
   },[]);
-  const first = visits.find(v=>v.place.id===selected) || visits[0];
+  const mappedVisits = visits.filter(v => v.place.x != null && v.place.y != null);
+  const first = mappedVisits.find(v=>v.place.id===selected) || mappedVisits[0];
   return <main className="h-full overflow-auto bg-white p-4">
     {status === 'loading' && <p role="status">장소를 불러오고 있어요.</p>}
     {status === 'error' && <p role="alert">장소를 불러오지 못했어요.</p>}
@@ -47,7 +48,7 @@ export default function MemoryMap() {
       <Link href="/calendar" className="mt-5 rounded-xl bg-navy-50 px-5 py-3 text-sm font-bold text-navy-700">달력에서 일정 보기</Link>
     </section>}
     {first && ready && <KakaoMap center={{lat:Number(first.place.y),lng:Number(first.place.x)}} style={{height:'45vh'}}>
-      {visits.map(v=><MapMarker key={v.place.id} position={{lat:Number(v.place.y),lng:Number(v.place.x)}} onClick={()=>select(v.place.id)}/>)}</KakaoMap>}
+      {mappedVisits.map(v=><MapMarker key={v.place.id} position={{lat:Number(v.place.y),lng:Number(v.place.x)}} onClick={()=>select(v.place.id)}/>)}</KakaoMap>}
     {visits.map(v=><section className="border-b border-gray-200 py-3" key={v.place.id}><button onClick={()=>select(v.place.id)}>{v.place.placeName}</button>
       {v.memoryAtPlaceDtos.map(m=><Link className="block text-sm text-navy-700" key={m.memoryId} href={'/memory/'+m.memoryId}>{m.scheduleDate} · {m.scheduleName}</Link>)}</section>)}</main>;
 }

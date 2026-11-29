@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { InputItem } from '@components/atoms/item/InputItem';
+import PlannedPlaceInputs from '@components/PlannedPlaceInputs';
 import { DateItem } from '@components/atoms/item/DateItem';
 import { BottomButton } from '@components/atoms/button/BottomButton';
 import moment from 'moment';
@@ -22,7 +23,8 @@ export default function DDayCreate() {
   const [value, setValue] = useState(searchParams.get('date')??new Date());
   const selectedDate = moment(value).format('YYYY-MM-DD');
   // 반복 유무 입력 값
-  const [nowRepeat, setNowRepeat] = useState('');
+  const [nowRepeat, setNowRepeat] = useState('NONREPEAT');
+  const [places, setPlaces] = useState<string[]>([]);
 
   // 일정명 입력 함수
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -62,6 +64,7 @@ export default function DDayCreate() {
       repeatCycle: nowRepeat,
       scheduleDate: selectedDate,
       scheduleName: inputValue,
+      plannedPlaces: places.map(name => name.trim()).filter(Boolean),
     };
     console.log(data);
 
@@ -72,14 +75,14 @@ export default function DDayCreate() {
       console.log('Save');
       // 뒤로 가기
       router.back();
-      history.pushState({}, '', pathname);
+
     } else {
       failNotify();
     }
   };
 
   return (
-    <div>
+    <div className='h-full overflow-y-auto pb-20'>
       <div className='mx-[8px]'>
         <InputItem onChange={handleInputChange} inputType='INPUT'>
           일정명
@@ -98,6 +101,7 @@ export default function DDayCreate() {
         >
           반복 유무
         </InputItem>
+        <PlannedPlaceInputs places={places} onChange={setPlaces} />
       </div>
 
       <BottomButton onClick={handleSaveInput} label='저장하기' />

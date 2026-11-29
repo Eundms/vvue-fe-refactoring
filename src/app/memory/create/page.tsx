@@ -8,6 +8,9 @@ import LabelInput, { LabelInputPropsType } from '@components/atoms/input/LabelIn
 import { MainWrapper } from '@components/atoms/wrapper/MainWrapper';
 import { CreateMemoryProps, createMemoryApi } from 'apis/memoryApi';
 import moment from 'moment';
+import useSWR from 'swr';
+import { getEachScheduleApi } from 'apis/schedulesApi';
+import SearchPlace from '@components/atoms/input/SearchPlaceKakao';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { toast } from 'react-toastify';
@@ -41,45 +44,29 @@ export type PlaceMemoriesType = {
   pictureId: number;
 };
 export default function CreateMemoryPage() {
-  const router = useRouter();
-
   const searchParams = useSearchParams();
-  const scheduleId = searchParams.get('scheduleId') ? Number(searchParams.get('scheduleId')) : 1;
-  const scheduleName = searchParams.get('scheduleName') ??  '';
+  const scheduleId = Number(searchParams.get('scheduleId'));
   const scheduleDate = searchParams.get('scheduleDate') ?? moment().format('YYYY-MM-DD');
 
-  console.log(scheduleId);
+  const {data: schedule, isLoading} = useSWR(scheduleId > 0 ? ['memory-plan',scheduleId] : null, () => getEachScheduleApi(scheduleId));
+  if (isLoading) return <p className="p-4">일정을 불러오고 있어요.</p>;
+  if (!schedule?.id) return <p className="p-4">일정을 확인해 주세요.</p>;
+  return <MemoryForm key={scheduleId + ':' + scheduleDate} scheduleId={scheduleId} scheduleName={schedule.scheduleName} scheduleDate={scheduleDate} places={schedule.plannedPlaces ?? []} />;
+}
 
-  const useFormReturn = useForm({
-    defaultValues: {
-      placeMemories: [
-        {
-          place: {
-            address_name: '',
-            category_group_code: '',
-            category_group_name: '',
-            category_name: '',
-            distance: '',
-            id: '',
-            phone: '',
-            place_name: '',
-            place_url: '',
-            road_address_name: '',
-            x: '',
-            y: '',
-          },
-          rating: -1,
-          comment: '',
-          placeName: '',
-          pictureIds: [],
-          pictures: null,
-        },
-      ],
-      comment: '',
-      pictureId: -1,
-      picture: null,
-    },
-  });
+function placeRow(name = '') {
+  return {
+    place: {address_name:'', category_group_code:'', category_group_name:'', category_name:'', distance:'', id:'', phone:'', place_name:name, place_url:'', road_address_name:'', x:'', y:''},
+    rating:-1, comment:'', placeName:name, pictureIds: [] as number[], pictures:null,
+  };
+}
+
+function MemoryForm({scheduleId, scheduleName, scheduleDate, places}: {scheduleId:number; scheduleName:string; scheduleDate:string; places:string[]}) {
+  const router = useRouter();
+  const useFormReturn = useForm({defaultValues: {
+    placeMemories: places.length ? places.map(placeRow) : [placeRow()],
+    comment:'', pictureId:-1, picture:null,
+  }});
   // const scheduleId = 1;
   const { control, handleSubmit } = useFormReturn;
   const { fields, append, remove } = useFieldArray({
@@ -99,11 +86,14 @@ export default function CreateMemoryPage() {
       scheduleName: scheduleName,
       scheduleDate: scheduleDate
     };
-    d.placeMemories.map((place) => {
+    if (d.placeMemories.some(row => !row.placeName.trim() && (row.comment || row.pictureIds.length || row.rating >= 0))) {
+      toast.error('후기를 남긴 장소의 이름을 입력해 주세요.'); return;
+    }
+    d.placeMemories.filter(row => row.placeName.trim()).forEach((place) => {
       data.placeMemories.push({
         comment: place.comment,
         pictureIds: place.pictureIds as number[],
-        place: place.place,
+        place: {...place.place, place_name: place.placeName.trim()},
         rating: place.rating,
       });
     });
@@ -119,17 +109,6 @@ export default function CreateMemoryPage() {
   });
   const { openPopup, closePopup, component } = useBottomSheet();
   const PlaceMemoryInput: LabelInputPropsType[] = [
-    {
-      useForm: useFormReturn,
-      inputType: 'input',
-      labelName: '장소',
-      inputName: 'place',
-      isIcon: true,
-      isPlaceSearch: true,
-      readOnly: true,
-      openPopup: openPopup,
-      closePopup: closePopup,
-    },
     {
       inputType: 'image',
       labelName: '사진',
@@ -174,7 +153,12 @@ export default function CreateMemoryPage() {
               {fields.map((field, index) => {
                 return (
                   <MainWrapper primary round='all' key={field.id}>
-                    <RemoveButton onClick={() => remove(index)} />
+                    <RemoveButton type="button" onClick={() => remove(index)} />
+                    <label className="block w-full px-3">장소
+                      <input aria-label={`방문 장소 ${index+1}`} maxLength={120} className="mt-1 w-full rounded-lg bg-navy-50 p-2"
+                        {...useFormReturn.register(`placeMemories.${index}.placeName`, {onChange: () => useFormReturn.setValue(`placeMemories.${index}.place`,placeRow().place)})}/>
+                    </label>
+                    {typeof window !== 'undefined' && window.kakao?.maps?.services && <button type="button" onClick={() => openPopup(<SearchPlace idx={index} useForm={useFormReturn} closePopup={closePopup}/>)}>지도에서 장소 찾기</button>}
                     {PlaceMemoryInput.map((d) => (
                       <LabelInput
                         {...d}
@@ -191,27 +175,7 @@ export default function CreateMemoryPage() {
               })}
               <AddButton
                 onClick={() => {
-                  append({
-                    place: {
-                      address_name: '',
-                      category_group_code: '',
-                      category_group_name: '',
-                      category_name: '',
-                      distance: '',
-                      id: '',
-                      phone: '',
-                      place_name: '',
-                      place_url: '',
-                      road_address_name: '',
-                      x: '',
-                      y: '',
-                    },
-                    rating: -1,
-                    comment: '',
-                    placeName: '',
-                    pictureIds: [],
-                    pictures: null,
-                  });
+                  append(placeRow());
                 }}
               />
             </div>

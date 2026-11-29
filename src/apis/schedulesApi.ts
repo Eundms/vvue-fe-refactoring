@@ -5,6 +5,7 @@ const apiUrl = '/schedules';
 
 // 일정의 정보들
 export interface ScheduleProps {
+  plannedPlaces?: string[];
   curDate: string;
   dateType: string;
   id: number;
@@ -27,6 +28,7 @@ export interface ScheduleTotalProps {
 }
 // 일정 등록 또는 수정
 export interface NewScheduleProps {
+  plannedPlaces?: string[];
   repeatCycle: string | undefined;
   scheduleDate: string | undefined;
   scheduleName: string | undefined;
@@ -48,9 +50,8 @@ export const getEachScheduleApi = async (scheduleId: number) => {
 
 // 특정 일정 수정
 export const updateScheduleApi = async (scheduleId: number, props: NewScheduleProps) => {
-  const res = await axios.put<ScheduleProps[]>(`${apiUrl}/${scheduleId}`, props);
-  console.log('일정 수정!!', res.data);
-  return res.data;
+  const res = await axios.put<{scheduleId: number}>(`${apiUrl}/${scheduleId}`, props);
+  return res;
 };
 
 // 특정 일정 삭제
