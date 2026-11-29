@@ -1,4 +1,6 @@
 'use client';
+import Image from 'next/image';
+import Logo from 'assets/Logo.png';
 import { useEffect } from 'react';
 import { signIn, useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
@@ -25,10 +27,19 @@ export default function AuthPage() {
     });
     return () => { active = false; };
   }, [data, router]);
-  return <main className="p-6">
-    <h1>우리의 일정과 추억</h1>
-    <button disabled={status === 'loading'} onClick={() => signIn('keycloak', { callbackUrl: '/auth' })}>
-      VVUE 계정으로 로그인
-    </button>
-  </main>;
+  return (
+    <main className="flex h-full min-h-0 flex-col overflow-auto bg-navy-500 px-4">
+      <div className="my-auto flex w-full flex-col items-center gap-[12dvh] py-8">
+        <Image src={Logo} alt="VVUE" priority className="h-auto w-52 max-w-full" />
+        <button
+          type="button"
+          className="w-full rounded-xl bg-white px-4 py-4 font-bold text-neutral-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white active:bg-gray-100"
+          disabled={status === 'loading'}
+          onClick={() => signIn('keycloak', { callbackUrl: '/auth' })}
+        >
+          VVUE 계정으로 로그인
+        </button>
+      </div>
+    </main>
+  );
 }
