@@ -6,6 +6,8 @@ const apiUrl = '/married';
 export interface profileInfoProps {
   id: number;
   marriedDay: string;
+  homeDayName?: string;
+  homeDayDate?: string;
   picture: PictureProps;
   first: userInfoProps;
   second: userInfoProps;

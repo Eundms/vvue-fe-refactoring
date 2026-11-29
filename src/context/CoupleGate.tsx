@@ -27,7 +27,7 @@ export default function CoupleGate({children}: {children: React.ReactNode}) {
       if (!stage) { setCheck({path,stage:'error'}); return; }
       let destination = path;
       if (stage === 'logged') destination = '/user/profile';
-      if (stage === 'authed' && path === '/user/marry/info') destination = '/main';
+      if (stage === 'authed' && ['/user/marry/info', '/user/marry/home-settings'].includes(path)) destination = '/main';
       if (stage === 'coded' && path === '/user/marry/code') destination = '/main';
       if (stage === 'complete' && ['/user/marry/code','/user/marry/info'].includes(path)) destination = '/main';
       if (path !== destination) { router.replace(destination); return; }
