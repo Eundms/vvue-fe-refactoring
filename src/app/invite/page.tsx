@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { signIn, useSession } from 'next-auth/react';
 import api from 'apis';
+import InviteLayout, { invitePrimaryButton, inviteSecondaryButton } from '@components/InviteLayout';
 import { captureInvite, forgetInvite, pendingInvite } from 'utils/invite';
 
 export default function Invitation() {
@@ -36,11 +37,25 @@ export default function Invitation() {
     if (res.status === 204) { forgetInvite(); router.replace('/main'); }
     else { setError('초대를 수락할 수 없어요. 연결 상태를 확인해 주세요.'); setBusy(false); }
   }
-  return <main className="couple-home"><section><h1>{nickname ? nickname + '님의 초대' : 'VVUE 초대'}</h1>
-    <p role="status">{error || (nickname ? '두 사람의 일정과 추억을 함께 기록할까요?' : '프로필을 작성한 뒤 초대를 수락할 수 있어요.')}</p>
-    {error ? <button onClick={() => { forgetInvite(); router.replace('/auth'); }}>홈으로</button>
-      : status === 'unauthenticated' ? <button onClick={() => signIn('keycloak', { callbackUrl: '/auth' })}>로그인 또는 회원가입</button>
-      : nickname && <><button disabled={busy} onClick={accept}>초대 수락하기</button>
-        <button className="secondary" onClick={() => { forgetInvite(); router.replace('/main'); }}>나중에</button></>}
-  </section></main>;
+  const guest = status === 'unauthenticated';
+  const title = error ? '초대를 확인해 주세요' : nickname ? nickname + '님의 초대' : '초대장이 도착했어요';
+  const description = error || (nickname
+    ? '초대를 수락하고 둘만의 달력과 추억 지도를 열어 보세요.'
+    : guest ? '로그인하고 프로필을 작성하면 이 초대로 돌아와요.' : '초대를 확인하고 있어요.');
+
+  return (
+    <InviteLayout title={title} description={description}>
+      <button type="button" className={invitePrimaryButton} style={{fontFamily: 'Jua, sans-serif'}}
+        disabled={busy || (!error && !guest && !nickname)}
+        onClick={() => {
+          if (error) { forgetInvite(); router.replace('/auth'); }
+          else if (guest) void signIn('keycloak', { callbackUrl: '/auth' });
+          else void accept();
+        }}>
+        {error ? '홈으로' : guest ? '로그인 또는 회원가입' : busy ? '연결 중…' : '초대 수락하기'}
+      </button>
+      {nickname && !error && <button type="button" disabled={busy} className={inviteSecondaryButton}
+        onClick={() => { forgetInvite(); router.replace('/main'); }}>나중에</button>}
+    </InviteLayout>
+  );
 }
