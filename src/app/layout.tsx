@@ -25,6 +25,8 @@ declare global {
     Kakao: any;
   }
 }
+export const dynamic = "force-dynamic";
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const refresh = async (token: string) => {
     const res = await refreshTokenApi(token);
@@ -70,7 +72,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <div className="flex-grow overflow-hidden">
                   {children}
                 </div>
-                <AuthScript />
+                <AuthScript mapsKey={process.env.KAKAO_MAPS_PUBLIC_KEY} />
                 <ToastContainer
                   position='bottom-center'
                   autoClose={3000}

@@ -17,7 +17,7 @@ const nextConfig = withPWA({
   compiler: {
     styledComponents: true,
   },
-  //output: 'standalone',
+  output: 'standalone',
 
   experimental: {
     appDir: true,

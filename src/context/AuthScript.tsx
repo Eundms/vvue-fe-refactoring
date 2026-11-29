@@ -4,17 +4,18 @@ import React from 'react';
 
 import Script from 'next/script';
 
-const AuthScript = () => {
+const AuthScript = ({ mapsKey }: { mapsKey?: string }) => {
+  if (!mapsKey) return null;
   return (
     <>
       <Script
         src='https://developers.kakao.com/sdk/js/kakao.js'
         onLoad={() => {
-          window.Kakao.init(process.env.NEXT_PUBLIC_KAKAO_MAPS_API_KEY);
+          window.Kakao.init(mapsKey);
         }}
       />
       <Script
-        src={`//dapi.kakao.com/v2/maps/sdk.js?appkey=${process.env.NEXT_PUBLIC_KAKAO_MAPS_API_KEY}&libraries=services,clusterer&autoload=false`}
+        src={`//dapi.kakao.com/v2/maps/sdk.js?appkey=${mapsKey}&libraries=services,clusterer&autoload=false`}
         strategy='beforeInteractive'
       />
     </>

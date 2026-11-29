@@ -23,7 +23,7 @@ const ProfileInfoText = ({ nickname, birthday, email }: IProfileInfoText) => {
               localStorage.removeItem('refreshToken');
               window.dispatchEvent(new Event('storage'));
               await signOut({ redirect: false });
-              const issuer = process.env.NEXT_PUBLIC_KEYCLOAK_ISSUER || location.origin + '/identity/realms/vvue';
+              const issuer = location.origin + '/identity/realms/vvue';
               const params = new URLSearchParams({ client_id: 'vvue-web', post_logout_redirect_uri: location.origin + '/auth' });
               location.assign(issuer + '/protocol/openid-connect/logout?' + params);
             }

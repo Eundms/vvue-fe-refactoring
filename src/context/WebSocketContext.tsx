@@ -24,7 +24,7 @@ export const WebSocketProvider = ({ children }: { children: ReactNode }) => {
   // WebSocket 연결 함수
   const connect = useCallback((topic: string) => {
 
-    const socketInstance = new SockJS(`${process.env.NEXT_PUBLIC_API_URL}/back/api/ws`);
+    const socketInstance = new SockJS('/back/api/ws');
     const stompClient = new Client({
       webSocketFactory: () => socketInstance,
       onConnect: () => {
