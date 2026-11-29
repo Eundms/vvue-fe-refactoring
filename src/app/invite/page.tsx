@@ -52,7 +52,7 @@ export default function Invitation() {
     setBusy(true);
     try {
       const res = await api.post('/invites/' + action, reference());
-      if (res.status === 204) { forgetInvite(); router.replace('/main'); return; }
+      if (res.status === 204) { forgetInvite(); router.replace(action === 'accept' ? '/user/marry/info' : '/main'); return; }
       if (res.status === 410) setError(res.data?.state === 'cancelled' ? nickname + '님이 초대를 취소했어요.' : '사용할 수 없는 초대예요.');
       else if (res.status === 409) setError('연결 상태가 변경되었어요. 홈에서 확인해 주세요.');
       else setNotice('저장하지 못했어요. 다시 시도해 주세요.');

@@ -1,112 +1,74 @@
 'use client';
-
-import React, { useEffect, useState } from 'react';
-import { DateItem } from '@components/atoms/item/DateItem';
-import { BottomButton } from '@components/atoms/button/BottomButton';
-import moment from 'moment';
-import FontSelector from '@components/atoms/fontSelector/FontSelector';
-import Image from 'next/image';
-import { IoImages } from 'react-icons/io5';
+import { FormEvent, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import useSWR from 'swr';
+import api from 'apis';
+import { getMarriedInfoApi } from 'apis/marriedApi';
 import { getImageId } from 'utils/uploadImage';
-import { modifyMarriedInfoApi } from 'apis/marriedApi';
-import { toast } from 'react-toastify';
-import { useWebSocket } from 'context/WebSocketContext';  // WebSocketContext 임포트
-import { loadingActions, LoginStatusType } from 'utils/loginUtils';
+import StoredImage from '@components/atoms/image/StoredImage';
+import defaultCover from 'assets/defaultMainImg.png';
 
-export type GenderType = 'MALE' | 'FEMALE';
-
-export default function MarrayInfoPage() {
+export default function HomeSettings() {
   const router = useRouter();
+  const { data, mutate } = useSWR('marriedInfo', getMarriedInfoApi);
+  const home = data?.data;
+  const [files, setFiles] = useState<FileList>();
+  const [preview, setPreview] = useState('');
+  const [anniversary, setAnniversary] = useState<string>();
+  const [name, setName] = useState<string>();
+  const [date, setDate] = useState<string>();
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    if (!files?.length) return;
+    const url = URL.createObjectURL(files[0]);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [files]);
+  const label = name ?? home?.homeDayName ?? '';
+  const when = date ?? home?.homeDayDate ?? '';
+  const changedDay = name !== undefined || date !== undefined;
 
-  const [homeImage, setHomeImage] = useState<string>('');
-  const [homeImageFile, setHomeImageFile] = useState<FileList>();
-  const [marriedDate, setMarriedDate] = useState(new Date());
-  const selectedMarriedDate = moment(marriedDate).format('YYYY-MM-DD');
-
-  const handleProfileImage = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const targetFiles = event.target.files as FileList;
-    const targetFilesArray = Array.from(targetFiles);
-    console.log(targetFilesArray);
-    const selectedFiles = targetFilesArray.map((file) => {
-      return URL.createObjectURL(file);
-    });
-    console.log(selectedFiles);
-    setHomeImageFile(targetFiles);
-    setHomeImage(selectedFiles[0]);
-  };
-
-  function handleMarriedDateChange(date: Date) {
-    setMarriedDate(date);
-  }
-
-  // 입력 값 저장
-  const handleSaveInput = async () => {
-    console.log('Save');
-    console.log(homeImageFile);
-    console.log(selectedMarriedDate);
-    const pictureId = homeImageFile ? await getImageId(homeImageFile, 'MARRIED_RELATED') : -1;
-
-    const data = {
-      marriedDay: selectedMarriedDate,
-      pictureId,
-    };
-    const res = await modifyMarriedInfoApi(data);
-    if (res.status === 200) {
-      notify();
+  async function save(event: FormEvent) {
+    event.preventDefault();
+    if (saving) return;
+    setSaving(true);
+    setError('');
+    try {
+      const pictureId = files?.length ? await getImageId(files, 'MARRIED_RELATED') : undefined;
+      if (files?.length && !pictureId) throw new Error();
+      const day = changedDay ? { name: label.trim(), date: when } : undefined;
+      const result = await api.patch('/married/home', { pictureId, day, marriedDay: anniversary });
+      if (result.status !== 204) throw new Error();
+      await mutate();
       router.replace('/main');
+    } catch {
+      setError('저장하지 못했어요. 다시 시도해 주세요.');
+    } finally {
+      setSaving(false);
     }
-  };
-
-  const notify = () => toast('부부 정보 입력이 완료되었습니다. 메인 페이지로 이동합니다.');
-
-  return (
-    <div className='vvue-scroll h-full'>
-      <div className='flex flex-col justify-center items-center gap-2 p-2 my-28'>
-        <form className='flex flex-col w-full justify-center items-center flex-shrink-0 bg-white'>
-          <div className='w-full p-2'>
-            <FontSelector fontInfo='jua-regular-md'>홈 화면</FontSelector>
-          </div>
-          <label
-            className=' border border-navy-50 w-[200px] h-[200px]  rounded-lg flex justify-center items-center'
-            htmlFor='profileImage'
-          >
-            <div
-              className={`w-full h-full flex items-center justify-center gap-2 text-[#8ABBFF] aspect-square text-lg `}
-            >
-              {homeImage ? (
-                <Image
-                  src={homeImage}
-                  alt={'홈 이미지'}
-                  // fill
-                  width={200}
-                  height={200}
-                  className=' w-full h-full object-cover z-50'
-                />
-              ) : (
-                <IoImages />
-              )}
-            </div>
-          </label>
-          <input
-            type='file'
-            id='profileImage'
-            className='hidden'
-            accept='image/*'
-            onChange={handleProfileImage}
-          />
-        </form>
-
-        <DateItem value={marriedDate} handleDateChange={handleMarriedDateChange}>
-          결혼기념일
-        </DateItem>
-        <div className='p-2 text-gray-700 text-center bottom-40 '>
-          <FontSelector fontInfo='pretendard-thin-base'>
-            입력하신 정보는 소중한 배우자에게만 보이며, 서비스 최적화를 위해서 사용됩니다.
-          </FontSelector>
+  }
+  return <main className="h-full overflow-y-auto bg-white px-5 py-5 text-gray-900">
+    <Link href="/main" className="text-sm text-navy-700">‹ 홈으로</Link>
+    <h1 className="mt-5 text-xl font-bold">우리 부부 정보</h1>
+    <form onSubmit={save} className="mt-5 space-y-5">
+      <section><h2 className="mb-2 font-semibold">우리 사진</h2>
+        <div className="relative h-40 overflow-hidden rounded-2xl bg-navy-50">
+          <StoredImage src={preview || home?.picture?.url || defaultCover} alt="홈 사진 미리보기" fill unoptimized className="object-cover" />
         </div>
-        <BottomButton onClick={handleSaveInput} label='시작하기' />
-      </div>
-    </div>
-  );
+        <label className="mt-2 inline-block cursor-pointer rounded-lg bg-navy-50 px-4 py-2 text-sm">사진 선택
+          <input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" className="sr-only" onChange={e=>{if(e.target.files?.length)setFiles(e.target.files);}} />
+        </label>
+      </section>
+      <label className="block font-semibold">결혼기념일<input type="date" value={anniversary ?? home?.marriedDay ?? ''} onChange={e=>setAnniversary(e.target.value || undefined)} className="mt-2 block w-full rounded-lg border p-3 font-normal"/></label>
+      <details open={home?.homeDayDate ? true : undefined} className="space-y-2"><summary className="cursor-pointer font-semibold">다른 대표 디데이 설정</summary>
+        <label className="block text-sm">이름<input value={label} maxLength={40} placeholder="예: 우리의 첫 여행" onChange={e=>setName(e.target.value)} className="mt-1 block w-full rounded-lg border p-3"/></label>
+        <label className="block text-sm">날짜<input type="date" value={when} onChange={e=>setDate(e.target.value)} className="mt-1 block w-full rounded-lg border p-3"/></label>
+      </details>
+      {error && <p role="alert">{error}</p>}
+      <button disabled={!home || saving || (!files && !changedDay && !anniversary) || (changedDay && (!when || !label.trim()))} className="w-full rounded-xl bg-navy-500 p-3 font-semibold text-white disabled:opacity-50">{saving ? '저장 중…' : '저장하기'}</button>
+      <Link className="block text-center text-sm text-gray-700" href="/main">나중에</Link>
+    </form>
+  </main>;
 }
