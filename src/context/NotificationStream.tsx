@@ -39,7 +39,7 @@ export default function NotificationStream() {
       const worker = event.source as ServiceWorker | null;
       const {type, path} = event.data || {};
       if (worker?.scriptURL !== location.origin + '/push-notifications.js' || type !== 'vvue:open-notification'
-          || !/^\/(notification|calendar\?date=\d{4}-\d{2}-\d{2}|d-day\/\d+)$/.test(path)) return;
+          || !/^\/(notification|calendar\?date=\d{4}-\d{2}-\d{2}|(?:d-day|memory)\/\d+)$/.test(path)) return;
       event.ports[0]?.postMessage(true);
       location.assign(path);
     }

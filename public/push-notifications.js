@@ -2,7 +2,7 @@
 self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));
 self.addEventListener('push', event => {
   const {title, body, path, id} = event.data?.json() || {};
-  const target = /^\/(calendar\?date=\d{4}-\d{2}-\d{2}|d-day\/\d+)$/.test(path) ? path : '/notification';
+  const target = /^\/(calendar\?date=\d{4}-\d{2}-\d{2}|(?:d-day|memory)\/\d+)$/.test(path) ? path : '/notification';
   event.waitUntil(self.registration.showNotification(title || 'VVUE', {
     body: body || '새 알림이 도착했어요.', icon: '/images/icon-192x192.png',
     tag: 'vvue-' + id, data: {target}

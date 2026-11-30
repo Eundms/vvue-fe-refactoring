@@ -1,3 +1,4 @@
+import ActivitySettings from '@components/settings/ActivitySettings';
 import QuietHours from '@components/settings/QuietHours';
 import ReminderSettings from '@components/settings/ReminderSettings';
 import DevicePushToggle from '@components/DevicePushToggle';
@@ -9,6 +10,7 @@ export default function SettingsPage() {
       <DevicePushToggle />
       <ReminderSettings />
       <QuietHours />
+      <ActivitySettings />
     </main>
   );
 }

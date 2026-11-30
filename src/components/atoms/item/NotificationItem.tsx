@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import React from 'react';
+import {GetNotificationProps, readNotification} from 'apis/notificationApi';
 import { cls } from 'utils/cls';
 import Logo from '../../../assets/LogoOnly.png';
 import Image from 'next/image';
@@ -10,31 +11,14 @@ interface NotificationItemProps {
   notification: GetNotificationProps;
 }
 
-export interface GetNotificationProps {
-  id: number;
-  notificationType: string;
-  content: GetNotificationContentProps;
-  data: GetNotificationDataProps;
-  isRead: boolean;
-  receiverId: number;
-  createdAt: string;
-}
-
-export interface GetNotificationContentProps {
-  title: string;
-  body: string;
-  image: string;
-}
-
-export interface GetNotificationDataProps {
-  scheduleDate: string;
-}
-
 const NotificationItem = ({ notification }: NotificationItemProps) => {
-  console.log(notification);
+  const target = notification.data?.targetPath;
+  const date = notification.data?.scheduleDate ?? notification.content.body.match(/\b\d{4}-\d{2}-\d{2}\b/)?.[0];
+  const href = target && /^\/(?:(?:d-day|memory)\/\d+|calendar\?date=\d{4}-\d{2}-\d{2})$/.test(target)
+    ? target : date ? '/calendar?date='+encodeURIComponent(date) : '/calendar';
 
   return (
-    <div className={cls('bg-white mb-2 rounded-lg px-4 py-3 grid grid-cols-12')}>
+    <Link href={href} onClick={()=>{if(!notification.isRead) void readNotification(notification.id).catch(()=>{});}} className={cls('bg-white mb-2 rounded-lg px-4 py-3 grid grid-cols-12')}>
       <div className={cls('col-span-1')}>
         {!notification.isRead && (
           <div className={cls('flex items-center h-full')}>
@@ -70,7 +54,7 @@ const NotificationItem = ({ notification }: NotificationItemProps) => {
           </FontSelector>
         </div>
       </div>
-    </div>
+    </Link>
   );
 };
 
