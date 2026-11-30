@@ -34,12 +34,23 @@ export async function enableDevicePush() {
       check();
     });
   }
-  const subscription = await worker.pushManager.getSubscription() || await worker.pushManager.subscribe({
-    userVisibleOnly:true, applicationServerKey:key.data.publicKey
+  const subscribe = () => worker.pushManager.subscribe({
+    userVisibleOnly: true,
+    applicationServerKey: key.data.publicKey,
   });
-  const result = await api.post('/notify/push', subscription.toJSON());
-  if (result.status !== 204) {
-    await subscription.unsubscribe();
-    throw Error('알림을 등록하지 못했어요. 다시 시도해 주세요.');
+  const existing = await worker.pushManager.getSubscription();
+  let subscription = existing || await subscribe();
+  const register = (device: PushSubscription) => api.post('/notify/push', device.toJSON());
+  let result = await register(subscription);
+  if (result.status === 409 && existing) {
+    await existing.unsubscribe();
+    subscription = await subscribe();
+    result = await register(subscription);
   }
+  if (result.status === 204) return;
+  await subscription.unsubscribe();
+  if (result.status === 400) throw Error('이 브라우저의 푸시 연결을 등록할 수 없어요. Chrome이나 Safari에서 다시 열어 주세요.');
+  if (result.status === 401) throw Error('로그인이 만료됐어요. 다시 로그인한 뒤 알림을 켜 주세요.');
+  if (result.status === 409) throw Error('이 기기에 이전 계정의 알림 연결이 남아 있어요. 브라우저의 사이트 설정에서 알림 권한을 재설정해 주세요.');
+  throw Error('알림 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.');
 }
