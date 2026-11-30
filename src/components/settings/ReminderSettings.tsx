@@ -6,6 +6,8 @@ import {useState} from 'react';
 
 export interface Preferences {
   reminderDays: number[];
+  quietStart: string|null;
+  quietEnd: string|null;
 }
 
 export function useNotificationSettings() {

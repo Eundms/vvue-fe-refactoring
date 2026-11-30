@@ -1,3 +1,4 @@
+import QuietHours from '@components/settings/QuietHours';
 import ReminderSettings from '@components/settings/ReminderSettings';
 import DevicePushToggle from '@components/DevicePushToggle';
 
@@ -7,6 +8,7 @@ export default function SettingsPage() {
       <h2 className="px-4 text-sm font-semibold text-gray-700">알림</h2>
       <DevicePushToggle />
       <ReminderSettings />
+      <QuietHours />
     </main>
   );
 }
