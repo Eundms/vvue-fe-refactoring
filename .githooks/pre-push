@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""Scan the history introduced by each pushed ref before Git transfers it."""
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+IMAGE = "zricethezav/gitleaks@sha256:e1b35e12a8c6fa8901f060459cfb6b2fc4c484d3afbe3b029733a3bbfab07055"
+RULES = Path(__file__).resolve().parent
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args])
+
+
+def commit(oid):
+    result = subprocess.run(["git", "rev-parse", "--verify", "--quiet", oid + "^{commit}"],
+                            stdout=subprocess.PIPE)
+    return result.stdout.decode().strip()
+
+
+def check_files(revisions):
+    names = git("log", "--format=", "--name-only", "--diff-filter=AMT", "--no-renames",
+                "--diff-merges=first-parent", "--root", "-z", *revisions, "--")
+    for raw in names.split(b"\0"):
+        path = Path(os.fsdecode(raw))
+        name = path.name.lower()
+        if (name == ".env" or (name.startswith(".env.") and name not in {".env.example", ".env.template"})
+                or name in {"firebase-service-account.json", "id_rsa", "id_ed25519", "private_key.der"}
+                or name.endswith((".p12", ".pfx", ".jks", ".private-key", ".secret.yml", ".secret.yaml"))
+                or ".secrets" in path.parts):
+            raise ValueError(f"Git에 포함된 비밀 파일: {path!s}")
+
+
+def main():
+    history = git("rev-parse", "--path-format=absolute", "--git-common-dir").decode().strip()
+    remote_history = None
+    for line in sys.stdin:
+        _, local_oid, _, old_oid = line.split()
+        if not local_oid.strip("0"):  # Deleting a ref sends no new content.
+            continue
+        tip = commit(local_oid)
+        if not tip:
+            raise ValueError("커밋을 가리키지 않는 참조는 검사할 수 없습니다.")
+        base = commit(old_oid) if old_oid.strip("0") else ""
+        revisions = [tip]
+        if base:
+            revisions.append("^" + base)
+        else:
+            if remote_history is None:
+                advertised = git("ls-remote", "--heads", "--tags", "--", sys.argv[2])
+                oids = {line.split()[0].decode() for line in advertised.splitlines()}
+                remote_history = sorted({c for oid in oids if (c := commit(oid))})
+            revisions.extend("^" + c for c in remote_history)
+        if not git("rev-list", "--max-count=1", *revisions, "--").strip():
+            continue
+        check_files(revisions)
+        opts = "--root --diff-merges=first-parent --no-renames " + " ".join(revisions)
+        with tempfile.TemporaryDirectory() as directory:
+            result = subprocess.run([
+                "docker", "run", "--rm", "--user", f"{os.getuid()}:{os.getgid()}", "--network", "none",
+                "-e", "GIT_DIR=/history", "-e", "GIT_CONFIG_COUNT=1",
+                "-e", "GIT_CONFIG_KEY_0=safe.directory", "-e", "GIT_CONFIG_VALUE_0=/history",
+                "-v", history + ":/history:ro", "-v", str(RULES) + ":/rules:ro",
+                "-v", directory + ":/report",
+                IMAGE, "git", "--config=/rules/gitleaks.toml", "--redact=100",
+                "--exit-code=42", "--report-format=json", "--report-path=/report/findings.json",
+                "--log-opts=" + opts, "/history",
+            ])
+            if result.returncode == 42:
+                findings = json.loads((Path(directory) / "findings.json").read_text())
+                for finding in findings:
+                    print(f"{finding['Commit'][:10]} {finding['File']!r}:{finding['StartLine']} "
+                          f"({finding['RuleID']})", file=sys.stderr)
+                raise ValueError("비밀값이 포함된 커밋을 수정한 뒤 다시 푸시하세요.")
+            result.check_returncode()
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (ValueError, OSError, subprocess.CalledProcessError) as error:
+        # Command arguments can include authenticated remote URLs.
+        print(str(error) if isinstance(error, ValueError) else "비밀값 검사를 완료하지 못했거나 탐지 항목이 있습니다.", file=sys.stderr)
+        sys.exit(1)

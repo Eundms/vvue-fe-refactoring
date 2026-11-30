@@ -1,0 +1,21 @@
+#!/bin/sh
+set -eu
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+if git config --get core.hooksPath >/dev/null; then
+  echo "기존 core.hooksPath를 사용 중입니다. 해당 pre-push에서 .githooks/pre-push를 호출해 주세요." >&2
+  exit 1
+fi
+dir=$(git rev-parse --path-format=absolute --git-path hooks)
+mkdir -p "$dir"
+target="$dir/pre-push"
+# Resolve the active checkout at invocation so linked worktrees use their own rules.
+wrapper='#!/bin/sh
+exec "$(git rev-parse --show-toplevel)/.githooks/pre-push" "$@"'
+if [ -e "$target" ] || [ -L "$target" ]; then
+  [ "$(cat "$target")" = "$wrapper" ] && [ -x "$target" ] && exit 0
+  echo "기존 pre-push 훅이 있습니다. .githooks/pre-push를 기존 훅에 연결해 주세요." >&2
+  exit 1
+fi
+(set -C; printf '%s\n' "$wrapper" > "$target")
+chmod +x "$target"
