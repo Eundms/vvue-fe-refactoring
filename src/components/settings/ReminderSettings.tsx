@@ -23,7 +23,7 @@ export function useNotificationSettings() {
     setBusy(true);
     setFailed(false);
     try {
-      const response = await api.put('/notify/settings/' + section, value);
+      const response = await api.put('/notify/settings/' + section, JSON.stringify(value), {headers:{'Content-Type':'application/json'}});
       if (response.status !== 204) throw Error();
       await mutate();
     } catch { setFailed(true); }
