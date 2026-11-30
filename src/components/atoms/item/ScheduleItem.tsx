@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import moment from "moment-timezone";
 // D-day 계산하는 함수
-import { calculateDays } from 'utils/calculateDays';
+import { scheduleCountdown } from 'utils/calculateDays';
 import { IoDocumentTextOutline, IoRepeat } from 'react-icons/io5';
 import { IoCreateOutline } from 'react-icons/io5';
 import { IoTrashOutline } from 'react-icons/io5';
@@ -43,26 +43,8 @@ export const ScheduleItem = ({
   scheduleDate,
   children,
 }: ScheduleItemProps) => {
-  const fixTargetDate =
-    calendarType === 'CALENDAR'
-      ? moment(calendarFix?.scheduleResDto.curDate, 'YYYY-MM-DD')
-      : moment(ddayFix?.curDate, 'YYYY-MM-DD');
-  const planTargetDate =
-    calendarType === 'CALENDAR'
-      ? moment(calendarPlan?.scheduleResDto.curDate, 'YYYY-MM-DD')
-      : moment(ddayPlan?.curDate, 'YYYY-MM-DD');
   const today = moment().tz("Asia/Seoul").format('YYYY-MM-DD');
   const currentDate = moment(today, 'YYYY-MM-DD');
-  const dDayOfFixed = calculateDays(
-    fixTargetDate,
-    currentDate,
-    calendarType === 'CALENDAR' ? calendarFix : ddayFix
-  );
-  const dDayOfPlanned = calculateDays(
-    planTargetDate,
-    currentDate,
-    calendarType === 'CALENDAR' ? calendarPlan : ddayPlan
-  );
   const calendarSchedule = calendarPlan || calendarFix;
   const ddaySchedule = ddayFix || ddayPlan;
 
@@ -215,11 +197,7 @@ export const ScheduleItem = ({
           </div>
           <div className='inline-block ps-[4px]'>
             {/* 디데이 페이지 & (고정 일정 or 새로 작성한 일정) => 남은 날짜 */}
-            {itemType !== 'NORMAL' ? (
-              <div className='text-2xl font-semibold w-[92px] text-end'>{dDayOfFixed}</div>
-            ) : itemType === 'NORMAL' ? (
-              <div className='text-2xl font-semibold w-[92px] text-end'>{dDayOfPlanned}</div>
-            ) : null}
+            <div className='text-2xl font-semibold w-[92px] text-end'>{scheduleCountdown(scheduleDate)}</div>
           </div>
           {openButton === 'Yes' ? (
             <div

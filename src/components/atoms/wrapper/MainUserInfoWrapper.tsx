@@ -1,11 +1,9 @@
 import React from 'react';
-import Link from 'next/link';
 import HeartIcon from 'assets/HeartIcon.png';
 import FontSelector from '@components/atoms/fontSelector/FontSelector';
 import { useAtomValue } from 'jotai';
 import { marriedDateAtom, myInfoAtom, spouseInfoAtom } from 'stores/marriedUserStore';
-import { calculateDays } from 'utils/calculateDays';
-import moment from "moment-timezone";
+import { weddingCaption } from 'utils/calculateDays';
 import { cls } from 'utils/cls';
 import Image from 'next/image';
 
@@ -14,12 +12,6 @@ const MainUserInfoWrapper = () => {
   const myInfo = useAtomValue(myInfoAtom);
   const spouseInfo = useAtomValue(spouseInfoAtom);
 
-  const today = moment().tz("Asia/Seoul").format('YYYY-MM-DD');
-  const currentDate = moment(today, 'YYYY-MM-DD');
-  const dDay = calculateDays(marriedInfo, currentDate);
-  const dDayOfYear = isNaN(Math.floor(parseInt(dDay) / 365))
-    ? '0'
-    : Math.floor(parseInt(dDay) / 365) + 1;
   return (
     <>
       <div
@@ -53,13 +45,7 @@ const MainUserInfoWrapper = () => {
         </div>
       </div>
       <div className='absolute top-1/3 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-center'>
-        {marriedInfo ? <><FontSelector fontInfo='jua-regular-sm'>{dDayOfYear}주년</FontSelector>
-        <div className={cls('text-4xl mt-1')}>
-          <FontSelector fontInfo='jua-regular-4xl'>
-            {dDay}
-            {dDay !== 'D-day' && '일'}
-          </FontSelector>
-        </div></> : null}
+        {marriedInfo && <FontSelector fontInfo='jua-regular'>{weddingCaption(marriedInfo)}</FontSelector>}
       </div>
     </>
   );

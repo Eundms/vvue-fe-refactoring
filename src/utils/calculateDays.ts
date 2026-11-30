@@ -1,18 +1,17 @@
-import moment from 'moment';
+import moment from 'moment-timezone';
 
-// D-day 계산하는 함수
-export function calculateDays(targetDate: any, currentDate: any, schedule?: any) {
-  targetDate = moment(targetDate);
-  currentDate = moment(currentDate);
-  // 며칠 남았는지
-  const daysUntilTargetDate = targetDate.diff(currentDate, 'days');
+function daysUntil(date: string, today = moment.tz('Asia/Seoul').format('YYYY-MM-DD')) {
+  return moment.utc(date, 'YYYY-MM-DD', true).diff(moment.utc(today, 'YYYY-MM-DD', true), 'days');
+}
 
-  // 만약 일정이 오늘이라면
-  if (daysUntilTargetDate === 0) {
-    return 'D-day';
-  } else if (daysUntilTargetDate > 0) {
-    return `D-${daysUntilTargetDate}`;
-  } else {
-    return `${Math.abs(daysUntilTargetDate)}`;
-  }
+export function scheduleCountdown(date: string) {
+  const remaining = daysUntil(date);
+  if (!Number.isFinite(remaining)) return '';
+  return remaining === 0 ? 'D-day' : remaining > 0 ? `D-${remaining}` : `D+${-remaining}`;
+}
+
+export function weddingCaption(date: string) {
+  const remaining = daysUntil(date);
+  if (!Number.isFinite(remaining)) return '';
+  return remaining > 0 ? `결혼까지 D-${remaining}` : `함께한 지 ${1 - remaining}일째`;
 }
