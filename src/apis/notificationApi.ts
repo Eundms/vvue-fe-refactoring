@@ -7,7 +7,7 @@ export interface GetNotificationProps {
   id: number;
   notificationType: string;
   content: GetNotificationContentProps;
-  data: GetNotificationDataProps;
+  data?: GetNotificationDataProps | null;
   isRead: boolean;
   receiverId: number;
   createdAt: string;
@@ -20,7 +20,8 @@ export interface GetNotificationContentProps {
 }
 
 export interface GetNotificationDataProps {
-  scheduleDate: string;
+  scheduleDate?: string;
+  targetPath?: string;
 }
 
 interface NotificationPage {
@@ -51,3 +52,5 @@ export const updateReadNotificatoinapi = async () => {
   const res = await axios.get(`${apiUrl}/all-read`);
   return res;
 };
+
+export const readNotification = (id: number) => axios.get(`/notify/read/${id}`);
