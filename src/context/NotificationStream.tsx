@@ -35,11 +35,21 @@ export default function NotificationStream() {
         queries.invalidateQueries(['notifications']);
       });
     }
+    function openNotification(event: MessageEvent) {
+      const worker = event.source as ServiceWorker | null;
+      const {type, path} = event.data || {};
+      if (worker?.scriptURL !== location.origin + '/push-notifications.js' || type !== 'vvue:open-notification'
+          || !/^\/(notification|calendar\?date=\d{4}-\d{2}-\d{2}|d-day\/\d+)$/.test(path)) return;
+      event.ports[0]?.postMessage(true);
+      location.assign(path);
+    }
+    navigator.serviceWorker?.addEventListener('message', openNotification);
     syncSession();
     // Same-tab token refresh does not emit a browser storage event.
     const timer = window.setInterval(syncSession, 1000);
     window.addEventListener('storage', syncSession);
     return () => {
+      navigator.serviceWorker?.removeEventListener('message', openNotification);
       window.clearInterval(timer);
       window.removeEventListener('storage', syncSession);
       stream?.close();

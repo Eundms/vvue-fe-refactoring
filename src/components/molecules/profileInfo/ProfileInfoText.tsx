@@ -1,3 +1,4 @@
+import {disableDevicePush} from 'utils/devicePush';
 import FontSelector from '@components/atoms/fontSelector/FontSelector';
 import { signOut } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
@@ -19,6 +20,7 @@ const ProfileInfoText = ({ nickname, birthday, email }: IProfileInfoText) => {
         <button
           onClick={async () => {
             if (typeof window !== 'undefined') {
+              await disableDevicePush().catch(() => {});
               localStorage.removeItem('accessToken');
               localStorage.removeItem('refreshToken');
               window.dispatchEvent(new Event('storage'));

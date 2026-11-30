@@ -36,3 +36,16 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+/harness-static/
+/harness/harness-results/
+
+# Local credentials and generated secret manifests
+.env
+.env.*
+!.env.example
+.secrets/
+*.secret.yaml
+*.secret.yml
+*.private-key
+*.js.map
