@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "harness:k3s": "playwright test -c harness/k3s.config.ts"
   },
   "dependencies": {
     "@react-oauth/google": "^0.11.1",
@@ -73,6 +74,7 @@
     "@types/next-auth": "^3.15.0",
     "@types/sockjs-client": "^1.5.4",
     "eslint-plugin-storybook": "^0.6.13",
-    "storybook": "7.4.0"
+    "storybook": "7.4.0",
+    "@playwright/test": "^1.56.1"
   }
 }
