@@ -3,6 +3,8 @@
 import FontSelector from '@components/atoms/fontSelector/FontSelector';
 import { usePathname } from 'next/navigation';
 import React from 'react';
+import Link from 'next/link';
+import { IoArrowBack, IoSettingsOutline } from 'react-icons/io5';
 import { menus } from 'constants/nav';
 import { cls } from 'utils/cls';
 import { RedirectButton } from '@components/atoms/iconButtons/RedirectButton';
@@ -36,11 +38,18 @@ const Header = () => {
         >
           <div
             className={cls(
-              'w-full bg-white z-50 text-center py-4 border-b-2 border-gray-40 self-center'
+              'relative w-full bg-white z-50 text-center py-4 border-b-2 border-gray-40 self-center'
             )}
           >
             <FontSelector fontInfo='jua-regular-xl'>
-              {pathname === '/notification' ||
+              {pathname === '/settings' ? (
+                <>
+                  <Link href="/myvvue" aria-label="나의쀼로 돌아가기" className="absolute left-2 top-1 inline-flex h-11 w-11 items-center justify-center">
+                    <IoArrowBack size={20} aria-hidden="true" />
+                  </Link>
+                  <h1>설정</h1>
+                </>
+              ) : pathname === '/notification' ||
               pathname === '/favorites' ||
               (pathname === '/d-day' && secondPathname) ? (
                 <>
@@ -50,7 +59,7 @@ const Header = () => {
                   {pathname === '/notification' && '내 알림'}
                   {pathname === '/favorites' && '즐겨찾기'}
                   {pathname === '/d-day' &&
-                    (secondPathname === 'create' ? '일정 추가하기' : '일정 수정하기')}
+                    (secondPathname === 'create' ? '일정 추가하기' : thirdPathname === 'edit' ? '일정 수정하기' : '일정 상세')}
                 </>
               ) : pathname === '/memory' ? (
                 <>
@@ -75,11 +84,14 @@ const Header = () => {
                       menu.to === pathname && (
                         <div key={menu.index}>
                           <div>{menu.name}</div>
-                          <div className={cls('absolute right-4 top-4')}>
-                            <div className={cls('grid grid-cols-1 gap-2')}>
-                              <NotificationButton />
-                              {/* <FavoritesButton /> */}
-                            </div>
+                          {pathname === '/myvvue' && (
+                            <Link href="/settings" aria-label="서비스 설정"
+                              className="absolute left-2 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center">
+                              <IoSettingsOutline size={20} aria-hidden="true" />
+                            </Link>
+                          )}
+                          <div className="absolute right-2 top-1/2 flex -translate-y-1/2">
+                            <NotificationButton />
                           </div>
                         </div>
                       )
