@@ -9,7 +9,7 @@ import QueryWrapper from 'context/QueryWrapper';
 import JotaiProvider from 'context/JotaiProvider';
 import { Slide, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import AuthScript from 'context/AuthScript';
+import KakaoMapsProvider from 'context/KakaoMapsProvider';
 import React from 'react';
 import { SpeedInsights } from "@vercel/speed-insights/next"
 
@@ -49,11 +49,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <QueryWrapper>
               <div className='fixed-width'>
                 <CoupleGate>
+                <KakaoMapsProvider mapsKey={process.env.KAKAO_MAPS_PUBLIC_KEY}>
                 <Header />
                 <div className="flex-grow overflow-hidden">
                   {children}
                 </div>
-                <AuthScript mapsKey={process.env.KAKAO_MAPS_PUBLIC_KEY} />
                 <ToastContainer
                   position='bottom-center'
                   autoClose={3000}
@@ -69,6 +69,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   style={{ marginBottom: 16 }}
                 />
                 <NavBar />
+                </KakaoMapsProvider>
                 </CoupleGate>
               </div>
             </QueryWrapper>
