@@ -23,6 +23,7 @@ export default function AuthPage() {
       const stage: LoginStatusType = res.data?.stage;
       if (!stage) return;
       if (stage === 'authed' && pendingInvite()) router.replace('/invite');
+      else if (stage !== 'logged' && new URLSearchParams(location.search).get('returnTo') === 'settings') router.replace('/settings');
       else loadingActions[stage](router);
     });
     return () => { active = false; };

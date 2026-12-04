@@ -1,0 +1,8 @@
+.row { display:flex; width:100%; align-items:center; justify-content:space-between; gap:16px; min-height:48px; text-align:left; font:inherit; }
+.row:focus-visible { outline:2px solid #005ad6; outline-offset:2px; border-radius:6px; }
+.row:disabled { opacity:.65; }
+.track { display:flex; align-items:center; flex:none; width:44px; height:26px; padding:3px; box-sizing:border-box; border-radius:20px; background:#8793a3; }
+.track span { width:20px; height:20px; border-radius:50%; background:white; box-shadow:0 1px 3px #0003; }
+.row[aria-checked=true] .track { background:#006bff; }
+.row[aria-checked=true] .track span { transform:translateX(18px); }
+@media (prefers-reduced-motion:no-preference) { .track,.track span { transition:background-color .16s,transform .16s; } }

@@ -1,4 +1,5 @@
 'use client';
+import SettingSwitch from './SettingSwitch';
 import {card, useNotificationSettings} from './ReminderSettings';
 
 const categories = [
@@ -9,13 +10,11 @@ const categories = [
 
 export default function ActivitySettings() {
   const {data, busy, save, message} = useNotificationSettings();
-  return <fieldset className={card} disabled={!data || busy}>
-    <legend className="sr-only">상대방 활동 알림</legend>
-    <p className="mb-2 font-semibold">상대방 활동 알림</p>
-    {categories.map(({key,bit,label})=><label key={key} className="flex items-center justify-between py-2">
-      {label}<input type="checkbox" checked={!!((data?.activityMask ?? 0) & bit)}
-        onChange={e=>void save('activity/' + key,e.target.checked)}/>
-    </label>)}
+  return <section className={card}>
+    <h3 className="font-semibold">상대방 활동 알림</h3>
+    {categories.map(({key,bit,label}) => <SettingSwitch key={key} label={label}
+      disabled={!data || busy} checked={!!((data?.activityMask ?? 0) & bit)}
+      onChange={checked => void save('activity/' + key, checked)} />)}
     {message && <p role="status">{message}</p>}
-  </fieldset>;
+  </section>;
 }

@@ -17,8 +17,9 @@ test('개인별 알림 설정과 같은 회차의 장소 변경 묶음', async (
     await api(peer,prefs+'/activity/schedule','PUT',false);
     await api(peer,prefs+'/activity/places','PUT',true);
     await peer.goto('/settings');
-    await expect(peer.getByRole('checkbox',{name:'당일',exact:true})).toBeChecked();
-    await expect(peer.getByRole('checkbox',{name:'일정 변경',exact:true})).not.toBeChecked();
+    await expect(peer.getByRole('switch',{name:'당일',exact:true})).toBeChecked();
+    await expect(peer.getByRole('switch',{name:'일정 변경',exact:true})).not.toBeChecked();
+    await peer.getByRole('button', {name:'시간 수정'}).click();
     await expect(peer.getByLabel('시작',{exact:true})).toHaveValue('23:00');
     await expect(peer.getByLabel('종료',{exact:true})).toHaveValue('08:00');
     expect(await api(page,prefs,'GET')).toEqual(other);
@@ -32,7 +33,7 @@ test('개인별 알림 설정과 같은 회차의 장소 변경 묶음', async (
     }
     expect(await inbox()).toHaveLength(1);
     expect((await inbox())[0].data.targetPath).toBe('/calendar?date=2032-03-31');
-    const places = peer.getByRole('checkbox',{name:'방문 장소 변경'});
+    const places = peer.getByRole('switch',{name:'방문 장소 변경'});
     await places.click();
     await expect(places).not.toBeChecked();
     await expect.poll(async()=> (await api(peer,prefs,'GET')).activityMask & 2).toBe(0);
