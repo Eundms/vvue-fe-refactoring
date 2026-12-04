@@ -14,6 +14,7 @@ import {
   myInfoAtom,
   spouseInfoAtom,
 } from 'stores/marriedUserStore';
+import {useAnniversary} from 'app/anniversary/anniversary';
 import useSWR from 'swr';
 import Image from '@components/atoms/image/StoredImage';
 import Loading from '@components/atoms/loading/Loading';
@@ -27,6 +28,7 @@ export const MarriedUserInfo = () => {
   const myResult = useSWR('myInfo', () => getUserInfoApi());
   const marriedResult = useSWR('marriedInfo', () => getMarriedInfoApi());
 
+  const event = useAnniversary(marriedResult.data?.data?.marriedDay, marriedResult.data?.data?.id);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -68,6 +70,10 @@ export const MarriedUserInfo = () => {
         <>
           <Image src={setMarriedImg} alt='부부 이미지' layout='fill' objectFit='cover'   />
           <MainUserInfoWrapper />
+          {!!event.ids?.length && <Link href="/anniversary"
+            className="absolute bottom-20 left-4 right-16 z-30 flex min-h-[44px] items-center justify-between rounded-2xl bg-white px-4 text-sm font-semibold text-navy-900 shadow-sm">
+            작년 결혼기념일, 다시 볼까요?<span aria-hidden="true">›</span>
+          </Link>}
           <Link
             href="/user/marry/info"
             aria-label="사진 · 결혼기념일 설정"
