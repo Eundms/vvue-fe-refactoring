@@ -4,13 +4,14 @@ import CustomInput, { CustomInputProps } from './CustomInput';
 import CustomTextarea, { CustomTextareaProps } from './CustomTextarea';
 import ImageInput, { ImageInputProps } from './ImageInput';
 import { cls } from 'utils/cls';
-import { MainWrapper } from '../wrapper/MainWrapper';
+import { MainWrapper, type ROUND } from '../wrapper/MainWrapper';
 import CustomRating, { CustomRatingProps } from './CustomRating';
 import FontSelector from '../fontSelector/FontSelector';
 import SearchPlace from './SearchPlaceKakao';
 export type LABEL_TYPE = 'user' | 'place';
 
 interface LabelInputDefaultProps {
+  panelRound?: ROUND;
   inputName: string;
   labelName: string;
   className?: string;
@@ -64,6 +65,7 @@ export const LabelInput = (
     inputName,
     labelName,
     className = '',
+    panelRound,
     isRequired = false,
     registerOptions = {},
     inputStyle = 'place',
@@ -79,7 +81,7 @@ export const LabelInput = (
   const Panel = inputType === 'rating' ? 'div' : 'label';
   return (
     <Panel htmlFor={inputType === 'rating' ? undefined : labelName} className='w-full'>
-      <MainWrapper round={labelName === '장소' ? 'top' : labelName === '후기' ? 'bottom' : 'no'}>
+      <MainWrapper round={panelRound ?? (labelName === '장소' ? 'top' : labelName === '후기' ? 'bottom' : 'no')}>
         <div className='w-full flex flex-col justify-center items-center gap-2'>
           <div className='w-full'>
             <FontSelector fontInfo={'jua-regular-14px'}>{labelName}</FontSelector>

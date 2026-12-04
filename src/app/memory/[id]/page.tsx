@@ -1,121 +1,88 @@
 'use client';
 
-import ImageCarousel from '@components/atoms/carousel/ImageCarousel';
-import FontSelector from '@components/atoms/fontSelector/FontSelector';
-import ImageView from '@components/atoms/image/ImageView';
-import CustomTextarea from '@components/atoms/input/CustomTextarea';
-import { MainWrapper } from '@components/atoms/wrapper/MainWrapper';
-import { getEachMemoryApi } from 'apis/memoryApi';
-import { useSetAtom } from 'jotai';
-import { usePathname } from 'next/navigation';
-import { IoStar } from 'react-icons/io5';
-import { headerMemoryAtom } from 'stores/headerStore';
+import {useEffect, useMemo, useState} from 'react';
+import {usePathname} from 'next/navigation';
+import {useSetAtom} from 'jotai';
 import useSWR from 'swr';
+import {IoStar} from 'react-icons/io5';
+import VisitMap from '@components/VisitMap';
+import ImageCarousel from '@components/atoms/carousel/ImageCarousel';
+import ImageView from '@components/atoms/image/ImageView';
+import {getEachMemoryApi} from 'apis/memoryApi';
+import {headerMemoryAtom} from 'stores/headerStore';
 
 export default function DetailMemoryPage() {
-  const setHeaderMemory = useSetAtom(headerMemoryAtom);
-
-  const pathname = usePathname();
-  const id = pathname.split('/')[2];
-  const scheduleMemoryId = Number(id);
-  console.log(id);
-  const detailMemoryData = useSWR(id, () => getEachMemoryApi(scheduleMemoryId));
-  console.log(detailMemoryData);
-  const { data, error } = detailMemoryData;
-  setHeaderMemory(data?.scheduleInfo.name || '');
-
+  const id = usePathname().split('/')[2];
+  const {data} = useSWR(id, () => getEachMemoryApi(Number(id)));
+  const [selectedCard, setSelectedCard] = useState('');
+  const setHeader = useSetAtom(headerMemoryAtom);
+  useEffect(() => { setHeader(data?.scheduleInfo?.name || ''); }, [data?.scheduleInfo?.name, setHeader]);
+  const stops = useMemo(() => (data?.placeMemories ?? []).map(({place}) => {
+    const lat = place.y?.trim() ? Number(place.y) : NaN;
+    const lng = place.x?.trim() ? Number(place.x) : NaN;
+    return Number.isFinite(lat) && Number.isFinite(lng)
+      ? {name:place.placeName, lat, lng} : {name:place.placeName};
+  }), [data?.placeMemories]);
+  const cardId = (placeId: string) => `memory-${id}-place-${placeId}`;
+  function selectStop(index: number) {
+    const place = data?.placeMemories[index]?.place;
+    if (!place) return;
+    const target = cardId(place.id);
+    const card = document.getElementById(target);
+    if (!card) return;
+    setSelectedCard(target);
+    card.focus({preventScroll:true});
+    card.scrollIntoView({block:'start', behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+  }
   return (
-    <div className='vvue-scroll h-full'>
-      <div className='bg-navy-50 w-full flex flex-col justify-center items-stretch gap-2 p-4 '>
-        <div className=' flex flex-col gap-2 mb-4 '>
-          <div className='bg-white  rounded-lg p-2'>
-            <FontSelector fontInfo='jua-regular-24px'>장소</FontSelector>
-          </div>
-          {data?.placeMemories?.map((place, index) => {
-            return (
-              <MainWrapper round='all' key={place.place.id}>
-                <div key={place.place.id} className='w-full flex flex-col gap-2'>
-                  <div className='flex justify-between'>
-                    <div>{place.place.placeName}</div>
-                    <div className='flex justify-center items-center'>
-                      <div className='text-yellow-400'>
-                        <IoStar />
-                      </div>
-                      <div>{place.allRating}</div>
-                    </div>
-                  </div>
-                  <ImageCarousel pictures={place.pictures} />
-                  <div className='w-full flex flex-col gap-2'>
-                    {place.comments.map((comment, idx) => {
-                      return (
-                        <div key={comment.id} className='w-full flex flex-col gap-2'>
-                          <div className='w-full flex justify-between'>
-                            <div className='flex justify-center items-center'>
-                              <div className='flex'>
-                                {comment.user.picture && (
-                                  <ImageView
-                                    src={comment.user.picture.url}
-                                    alt={comment.user.nickname}
-                                    isUserProfile
-                                  />
-                                )}
-                              </div>
-                              <div className=' text-center truncate w-full'>
-                                {comment.user.nickname}
-                              </div>
-                            </div>
-                            <div className='flex justify-center items-center'>
-                              <div className='text-yellow-400'>
-                                <IoStar />
-                              </div>
-                              <div>{place.allRating}</div>
-                            </div>
-                          </div>
-                          <div className='w-full'>
-                            <CustomTextarea readOnly value={comment.comment}></CustomTextarea>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
+    <main className="vvue-scroll h-full overflow-y-auto bg-navy-50 p-4">
+      <section aria-labelledby="day-notes" className="my-4">
+        <h2 id="day-notes" className="mb-2 text-xl" style={{fontFamily:'Jua, sans-serif'}}>이날의 소감</h2>
+        <div className="space-y-2">
+          {data?.userMemories?.map(entry => (
+            <article key={entry.id} className="rounded-xl bg-white p-3">
+              <div className="flex items-center gap-2">
+                {entry.user.picture && <ImageView src={entry.user.picture.url} alt="" isUserProfile/>}
+                <strong>{entry.user.nickname}</strong>
+              </div>
+              <div className="mt-2 flex items-start gap-3">
+                <p className="flex-1 whitespace-pre-wrap break-words">{entry.comment}</p>
+                {entry.picture && <div className="w-20 shrink-0"><ImageView src={entry.picture.url} alt={entry.user.nickname + '의 대표 사진'}/></div>}
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+      <section aria-labelledby="place-notes">
+        <div className="mb-3 rounded-xl bg-white p-3">
+          <h2 id="place-notes" className="text-lg" style={{fontFamily:'Jua, sans-serif'}}>장소별 추억</h2>
+          {stops.some(stop => stop.lat != null) && <div className="mt-2"><VisitMap stops={stops} compact onSelectStop={selectStop}
+            selectedIndex={data?.placeMemories.findIndex(({place}) => cardId(place.id) === selectedCard)} /></div>}
+        </div>
+        {data?.placeMemories?.map(({place, pictures, comments}, index) => (
+          <article key={place.id} id={cardId(place.id)} tabIndex={-1} aria-labelledby={cardId(place.id)+'-title'}
+            aria-current={selectedCard === cardId(place.id) ? 'true' : undefined}
+            className="mb-3 scroll-mt-3 space-y-3 rounded-xl bg-white p-3 outline-none aria-[current=true]:ring-2 aria-[current=true]:ring-navy-200">
+            <h3 id={cardId(place.id)+'-title'} className="flex items-center gap-2 font-bold">
+              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-navy-600 text-sm leading-none text-white" style={{fontFamily:'Jua, sans-serif'}}>{index + 1}</span>
+              {place.placeName}
+            </h3>
+            {pictures.length > 0 && <ImageCarousel pictures={pictures}/>}
+            {comments.map(comment => (
+              <div key={comment.id}>
+                <div className="flex items-center gap-2">
+                  {comment.user.picture && <ImageView src={comment.user.picture.url} alt="" isUserProfile/>}
+                  <strong>{comment.user.nickname}</strong>
+                  {comment.rating > 0 && <span aria-label={comment.user.nickname + '의 별점 ' + comment.rating + '점'} className="ml-auto flex items-center gap-1">
+                    <IoStar aria-hidden="true" className="text-yellow-400"/>{comment.rating}
+                  </span>}
                 </div>
-              </MainWrapper>
-            );
-          })}
-        </div>
-
-        <div className='flex flex-col gap-2 mb-4'>
-          <div className=' bg-white rounded-lg p-2'>
-            <FontSelector fontInfo='jua-regular-24px'>소감</FontSelector>
-          </div>
-          <div className='flex flex-col gap-2'>
-            {data?.userMemories?.map((user, idx) => {
-              return (
-                <MainWrapper round='all' key={user.id}>
-                  <div key={user.id} className='w-full flex flex-col gap-2'>
-                    <div className='flex w-full gap-2 items-center'>
-                      {user.user.picture && (
-                        <ImageView
-                          src={user.user.picture.url}
-                          alt={user.user.nickname}
-                          isUserProfile
-                        />
-                      )}
-                      <div className=' text-center truncate'>{user.user.nickname}</div>
-                    </div>
-                    <div>
-                      <ImageView src={user.picture.url} alt={user.user.nickname} />
-                    </div>
-                    <div className=' flex-grow'>
-                      <CustomTextarea readOnly value={user.comment}></CustomTextarea>
-                    </div>
-                  </div>
-                </MainWrapper>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-    </div>
+                <p className="mt-1 whitespace-pre-wrap break-words">{comment.comment}</p>
+              </div>
+            ))}
+          </article>
+        ))}
+      </section>
+    </main>
   );
 }

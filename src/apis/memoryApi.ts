@@ -93,7 +93,6 @@ export interface CommentProps {
 
 export interface PlaceMemoriesProps {
   place: PlaceProps;
-  allRating: number;
   pictures: PictureProps[];
   comments: CommentProps[];
 }
