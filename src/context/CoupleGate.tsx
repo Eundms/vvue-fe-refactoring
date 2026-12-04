@@ -3,6 +3,9 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import api from 'apis';
+import Image from 'next/image';
+import logo from 'assets/LogoOnly.png';
+import { IoRefreshOutline } from 'react-icons/io5';
 import NotificationStream from 'context/NotificationStream';
 import Link from 'next/link';
 const PairContext = createContext(true);
@@ -13,6 +16,7 @@ export default function CoupleGate({children}: {children: React.ReactNode}) {
   const router = useRouter();
   const { status } = useSession();
   const publicPage = ['/', '/auth', '/invite'].includes(path);
+  const [attempt,setAttempt] = useState(0);
   const [check, setCheck] = useState({path: '', stage: ''});
   useEffect(() => {
     if (publicPage || status === 'loading') return;
@@ -20,10 +24,10 @@ export default function CoupleGate({children}: {children: React.ReactNode}) {
     let active = true;
     let timer: ReturnType<typeof setTimeout>;
     async function checkStage() {
-      const res = await api.get('/landing/stage');
+      const res = await api.get('/landing/stage').catch(() => null);
       if (!active) return;
-      const stage = res.data?.stage;
-      if (res.status === 401) { router.replace('/auth'); return; }
+      const stage = res?.data?.stage;
+      if (res?.status === 401) { router.replace('/auth'); return; }
       if (!stage) { setCheck({path,stage:'error'}); return; }
       let destination = path;
       if (stage === 'logged') destination = '/user/profile';
@@ -36,10 +40,23 @@ export default function CoupleGate({children}: {children: React.ReactNode}) {
     }
     void checkStage();
     return () => { active = false; clearTimeout(timer); };
-  }, [path, router, publicPage, status]);
+  }, [path, router, publicPage, status, attempt]);
   if (publicPage) return <>{children}</>;
   if (check.path !== path || status !== 'authenticated') return null;
-  if (check.stage === 'error') return <button onClick={() => location.reload()}>연결을 확인하고 다시 시도하기</button>;
+  if (check.stage === 'error' || check.stage === 'retrying') {
+    const retrying = check.stage === 'retrying';
+    return <main className="flex h-full flex-1 flex-col items-center justify-center bg-white px-6 text-center">
+      <div className="grid h-20 w-20 place-items-center rounded-3xl bg-[#E5F0FF]">
+        <Image src={logo} alt="" width={52} height={52}/>
+      </div>
+      <h1 className="mt-5 text-xl text-gray-800" style={{fontFamily:'Jua, sans-serif'}}>잠시 연결이 끊겼어요</h1>
+      <p className="mt-2 text-sm leading-6 text-gray-600" role="status">{retrying ? '다시 연결하고 있어요.' : '인터넷 연결을 확인한 뒤 다시 시도해 주세요.'}</p>
+      <button disabled={retrying} type="button" className="mt-6 flex items-center gap-2 rounded-xl bg-[#B7D5FF] px-6 py-3 text-sm font-medium text-[#233e58] disabled:opacity-60"
+        onClick={()=>{setCheck({path,stage:'retrying'});setAttempt(n=>n+1);}}>
+        <IoRefreshOutline aria-hidden="true" size={17}/>다시 시도
+      </button>
+    </main>;
+  }
   const paired = check.stage === 'coded' || check.stage === 'complete';
   if (!paired && check.stage === 'authed' && (path === '/calendar' || path === '/memory-map' || path.startsWith('/memory/') || path.startsWith('/d-day/'))) {
     const feature = path.includes('memory') ? '추억 지도' : '달력';
