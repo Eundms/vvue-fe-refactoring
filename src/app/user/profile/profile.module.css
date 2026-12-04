@@ -1,0 +1,20 @@
+/* Give the browser one document scroll surface for caret movement and touch panning. */
+body:has(.profile) {
+  display: block;
+  overflow-y: auto;
+}
+
+:global(.fixed-width):has(.profile) {
+  height: auto;
+  min-height: 100dvh;
+  margin-inline: auto;
+  overflow: visible;
+}
+
+:global(.fixed-width) > :has(> .profile) {
+  overflow: visible;
+}
+
+.profile {
+  padding-bottom: var(--keyboard-inset, 0px);
+}
