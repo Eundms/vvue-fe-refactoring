@@ -127,3 +127,7 @@ export const getEachMemoryApi = async (scheduleMemoryId: number) => {
   const res = await axios.get<GetEachMemoryProps>(`${apiUrl}/${scheduleMemoryId}`);
   return res.data;
 };
+
+export async function editMemoryNote(memoryId: number, kind: 'day' | 'place', entryId: number, comment: string) {
+  await axios.put(`${apiUrl}/${memoryId}/notes/${kind}/${entryId}`, {comment});
+}
