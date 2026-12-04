@@ -1,121 +1,39 @@
-// 각 일정의 수정 페이지
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import { InputItem } from '@components/atoms/item/InputItem';
-import PlannedPlaceInputs from '@components/PlannedPlaceInputs';
-import { DateItem } from '@components/atoms/item/DateItem';
-import { BottomButton } from '@components/atoms/button/BottomButton';
-import moment from 'moment';
-import { toast } from 'react-toastify';
-import { usePathname, useRouter } from 'next/navigation';
-import { getEachScheduleApi } from 'apis/schedulesApi';
-import { updateScheduleApi, NewScheduleProps } from 'apis/schedulesApi';
+import ScheduleUnavailable from '@components/ScheduleUnavailable';
+import Link from 'next/link';
+import {useSearchParams} from 'next/navigation';
+import {IoPencilOutline} from 'react-icons/io5';
+import useSWR from 'swr';
+import {useMemo} from 'react';
+import VisitMap from '@components/VisitMap';
+import StopAddress from '@components/StopAddress';
+import {getEachScheduleApi, stopsFor} from 'apis/schedulesApi';
 
-export default function DDayCreate() {
-  // 일정명 입력 값
-  const [inputValue, setInputValue] = useState<string>('');
-  // 날짜 입력 값
-  const [value, setValue] = useState(moment(new Date()).format('YYYY-MM-DD'));
-  // 반복 유무 입력 값
-  const [nowRepeat, setNowRepeat] = useState('NONREPEAT');
-  const [places, setPlaces] = useState<string[]>([]);
-
-  const [loaded, setLoaded] = useState(false);
-  const router = useRouter();
-  const pathname = usePathname();
-  const id = pathname.split('/')[2];
-  const scheduleId = Number(id);
-
-  useEffect(() => {
-    console.log('scheduleId: ', scheduleId);
-    const fetchData = async (scheduleId: number) => {
-      const response = await getEachScheduleApi(scheduleId);
-      console.log(response);
-
-      if (!response?.id) { toast.error('일정을 불러오지 못했어요.'); return; }
-      setInputValue(response.scheduleName);
-      setValue(response.scheduleDate);
-      setPlaces(response.plannedPlaces ?? []);
-      setLoaded(true);
-      setNowRepeat(response.repeatCycle);
-    };
-
-    fetchData(scheduleId);
-  }, []);
-
-  // 일정명 입력 함수
-  const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setInputValue(event.target.value);
-  };
-
-  // 날짜 선택 합수
-  function handleDateChange(date: Date) {
-    setValue(moment(date).format('YYYY-MM-DD'));
-  }
-
-  // 반복 유무 입력 합수
-  // 반복 없음
-  const handleChooseNo = () => {
-    setNowRepeat('NONREPEAT');
-    console.log('NONREPEAT');
-  };
-
-  // 매달 반복
-  const handleChooseMonthly = () => {
-    setNowRepeat('MONTHLY');
-    console.log('MONTHLY');
-  };
-
-  // 매년 반복
-  const handleChooseAnnual = () => {
-    setNowRepeat('YEARLY');
-    console.log('YEARLY');
-  };
-
-  // 입력 값 수정
-  const handleSaveInput = async () => {
-    const data: NewScheduleProps = {
-      repeatCycle: nowRepeat,
-      scheduleDate: value,
-      scheduleName: inputValue,
-      plannedPlaces: places.map(name => name.trim()).filter(Boolean),
-    };
-    console.log('data: ', data);
-
-    const response = await updateScheduleApi(scheduleId, data);
-    if (response.status !== 200) { toast.error('일정을 수정하지 못했어요.'); return; }
-    console.log('Update');
-    // 뒤로 가기
-    router.back();
-
-  };
-
-  if (!loaded) return null;
-  return (
-    <div className='h-full overflow-y-auto pb-20'>
-      <div className='mx-[8px]'>
-        <InputItem value={inputValue} onChange={handleInputChange} inputType='INPUT'>
-          일정명
-        </InputItem>
-
-        <DateItem value={value} handleDateChange={handleDateChange}>
-          날짜
-        </DateItem>
-
-        <InputItem
-          nowRepeat={nowRepeat}
-          handleChooseNo={handleChooseNo}
-          handleChooseMonthly={handleChooseMonthly}
-          handleChooseAnnual={handleChooseAnnual}
-          inputType='REPEAT'
-        >
-          반복 유무
-        </InputItem>
-        <PlannedPlaceInputs places={places} onChange={setPlaces} />
-      </div>
-
-      <BottomButton onClick={handleSaveInput} label='수정하기' />
-    </div>
-  );
+export default function ScheduleDetail({params}: {params:{id:string}}) {
+  const date = useSearchParams().get('date');
+  const {data, isLoading, isValidating, mutate} = useSWR(['schedule-detail',params.id,date], () => getEachScheduleApi(Number(params.id),date), {revalidateOnMount:true});
+  const stops = useMemo(() => data?.id ? stopsFor(data) : [], [data]);
+  if (isLoading || (!data?.id && isValidating)) return <p role="status" className="p-4">일정을 불러오는 중이에요.</p>;
+  if (!data?.id) return <ScheduleUnavailable date={date} retry={()=>void mutate()} />;
+  const cycle = data.repeatCycle === 'YEARLY' ? '매년 반복' : ['MONTHLY','MONTLY'].includes(data.repeatCycle) ? '매달 반복' : '반복 없음';
+  return <main className="vvue-scroll h-full overflow-y-auto bg-white px-4 py-5" style={{fontFamily:'Pretendard, sans-serif'}}>
+    <header className="mb-5 flex items-start justify-between gap-3">
+      <div><h1 className="break-words text-xl text-navy-900" style={{fontFamily:'Jua, sans-serif'}}>{data.scheduleName}</h1>
+        <p className="mt-1 text-sm text-[#687282]"><time>{date || data.scheduleDate}</time> · {cycle}</p></div>
+      <Link href={`/d-day/${data.id}/edit${date ? '?date='+encodeURIComponent(date) : ''}`} aria-label="일정 수정" title="일정 수정"
+        className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-navy-700 hover:bg-navy-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-navy-500">
+        <IoPencilOutline size={18} aria-hidden="true" />
+      </Link>
+    </header>
+    <section aria-labelledby="planned-heading">
+      <h2 id="planned-heading" className="mb-2" style={{fontFamily:'Jua, sans-serif'}}>방문 예정 장소</h2>
+      {stops.some(p => p.lat != null && p.lng != null) && <VisitMap stops={stops}/>}
+      {stops.length ? <ol className="divide-y divide-navy-50">{stops.map((stop,i) =>
+        <li key={i} className="flex items-start gap-2 py-3"><span aria-hidden="true" style={{fontFamily:'Jua, sans-serif'}} className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-navy-600 text-sm text-white">{i+1}</span>
+          <div><strong className="text-sm text-navy-900">{stop.name}</strong><StopAddress stop={stop} showActions/>
+          {stop.memo && <p className="mt-1 whitespace-pre-wrap text-sm">{stop.memo}</p>}</div>
+        </li>)}</ol> : <p className="text-sm text-[#687282]">아직 정해둔 장소가 없어요.</p>}
+    </section>
+  </main>;
 }

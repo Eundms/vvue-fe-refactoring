@@ -4,7 +4,14 @@ import { queryFilter } from 'utils/queryFilter';
 const apiUrl = '/schedules';
 
 // 일정의 정보들
+export interface PlannedStop { name: string; address?: string | null; memo?: string | null; kakaoPlaceId?: string | null; lat?: number | null; lng?: number | null }
+
+export function stopsFor(schedule: ScheduleProps): PlannedStop[] {
+  return schedule.plannedStops ?? (schedule.plannedPlaces ?? []).map(name => ({name}));
+}
+
 export interface ScheduleProps {
+  plannedStops?: PlannedStop[];
   plannedPlaces?: string[];
   curDate: string;
   dateType: string;
@@ -28,6 +35,7 @@ export interface ScheduleTotalProps {
 }
 // 일정 등록 또는 수정
 export interface NewScheduleProps {
+  plannedStops?: PlannedStop[];
   plannedPlaces?: string[];
   repeatCycle: string | undefined;
   scheduleDate: string | undefined;
@@ -42,11 +50,15 @@ export const createScheduleApi = async (props: NewScheduleProps) => {
 };
 
 // 특정 일정의 정보 조회
-export const getEachScheduleApi = async (scheduleId: number) => {
-  const res = await axios.get<ScheduleProps>(`${apiUrl}/${scheduleId}`);
+export const getEachScheduleApi = async (scheduleId: number, date?: string | null) => {
+  const path = date ? `${apiUrl}/${scheduleId}/visits/${encodeURIComponent(date)}` : `${apiUrl}/${scheduleId}`;
+  const res = await axios.get<ScheduleProps>(path);
   console.log('각 일정 확인!!', res.data);
   return res.data;
 };
+
+export const updateVisitPlaces = (id: number, date: string, plannedStops: PlannedStop[]) =>
+  axios.put(`${apiUrl}/${id}/visits/${encodeURIComponent(date)}`, {plannedStops});
 
 // 특정 일정 수정
 export const updateScheduleApi = async (scheduleId: number, props: NewScheduleProps) => {

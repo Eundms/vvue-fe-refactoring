@@ -83,9 +83,11 @@ export const ScheduleItem = ({
 
   // 수정 버튼 눌렀을 때
   const router = useRouter();
+  const selected = calendarSchedule?.scheduleResDto ?? ddaySchedule;
+  const visitQuery = selected && selected.repeatCycle !== 'NONREPEAT' ? '?date=' + selected.curDate : '';
   const clickUpdate = () => {
     setOpenButton('No');
-    router.push(`/d-day/${scheduleId}`);
+    router.push(`/d-day/${scheduleId}/edit${visitQuery}`);
     console.log('Update');
   };
 
@@ -109,7 +111,7 @@ export const ScheduleItem = ({
   };
 
   const clickSchedule = () => {
-    router.push(`/d-day/${scheduleId}`);
+    router.push(`/d-day/${scheduleId}${visitQuery}`);
     console.log('Update');
   };
 
@@ -127,7 +129,7 @@ export const ScheduleItem = ({
                     <div className='me-[16px] bg-[#FFB300] w-[3px] h-[28px] rounded-[8px] inline-block'></div>
                   )}
                 </div>
-                <div className='inline-block'>{children}</div>
+                <button type="button" className="inline-block text-left" onClick={clickSchedule}>{children}</button>
               </div>
               <div className='inline-block ps-[4px]'>
                 <div className='w-[68px]'>
@@ -193,7 +195,7 @@ export const ScheduleItem = ({
                 <div className='me-[16px] bg-[#FFB300] w-[3px] h-[28px] rounded-[8px] inline-block'></div>
               )}
             </div>
-            <div className='inline-block'>{children}</div>
+            <button type="button" className="inline-block text-left" onClick={() => { if (!longPressed && openButton !== 'Yes') clickSchedule(); }}>{children}</button>
           </div>
           <div className='inline-block ps-[4px]'>
             {/* 디데이 페이지 & (고정 일정 or 새로 작성한 일정) => 남은 날짜 */}

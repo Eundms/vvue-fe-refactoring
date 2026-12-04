@@ -6,33 +6,13 @@ import { cls } from 'utils/cls';
 import Image from 'next/image';
 import Link from 'next/link';
 import FontSelector from '@components/atoms/fontSelector/FontSelector';
-import { getAllNotificationApi } from 'apis/notificationApi';
+import { getAllNotificationApi, GetNotificationProps } from 'apis/notificationApi';
 import NotificationItem from '@components/atoms/item/NotificationItem';
 import Loading from '@components/atoms/loading/Loading';
 
 interface pageParamsProps {
   nextCursor: number;
   size: number;
-}
-
-export interface GetNotificationProps {
-  id: number;
-  notificationType: string;
-  content: GetNotificationContentProps;
-  data: GetNotificationDataProps;
-  isRead: boolean;
-  receiverId: number;
-  createdAt: string;
-}
-
-export interface GetNotificationContentProps {
-  title: string;
-  body: string;
-  image: string;
-}
-
-export interface GetNotificationDataProps {
-  scheduleDate: string;
 }
 
 const NotificationInfo = () => {

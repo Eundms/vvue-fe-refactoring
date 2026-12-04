@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import {useSearchParams} from 'next/navigation';
 import moment from "moment-timezone";
 import MainCalendar from '@components/molecules/calendar/MainCalendar';
 import { ScheduleItem } from '@components/atoms/item/ScheduleItem';
@@ -18,7 +19,11 @@ export default function Calendar() {
   // useState를 사용하기 위해선 'use client' 작성해야 함
   const [isLoading, setIsLoading] = useState(true);
   
-  const [value, setValue] = useState(new Date());
+  const requestedDate = useSearchParams().get('date');
+  const [value, setValue] = useState(() => {
+    const day = moment.tz(requestedDate ?? '', 'YYYY-MM-DD', true, 'Asia/Seoul');
+    return requestedDate && day.isValid() ? day.toDate() : new Date();
+  });
   const [nowScheduleList, setNowScheduleList] = useState<ScheduleTotalProps[]>([]);
   const selectedDate = moment(value).tz("Asia/Seoul").format('YYYY-MM-DD');
   const setScheduleMemory = useSetAtom(ScheduleAtom);
