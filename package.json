@@ -9,12 +9,12 @@
     "lint": "next lint",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
+    "harness": "storybook build --config-dir harness/storybook --output-dir harness-static --disable-telemetry && playwright test -c harness/playwright.config.ts",
     "harness:k3s": "playwright test -c harness/k3s.config.ts"
   },
   "dependencies": {
     "@react-oauth/google": "^0.11.1",
     "@reduxjs/toolkit": "^1.9.5",
-    "@stomp/stompjs": "^7.0.0",
     "@tanstack/react-query": "^4.35.3",
     "@types/event-source-polyfill": "^1.0.5",
     "@types/googlemaps": "^3.43.3",
@@ -54,14 +54,13 @@
     "react-simple-star-rating": "^5.1.7",
     "react-toastify": "^9.1.3",
     "redux-logger": "^3.0.6",
-    "sockjs-client": "^1.6.1",
-    "stompjs": "^2.3.3",
     "swr": "^2.2.2",
     "tailwindcss": "3.3.3",
     "typescript": "5.2.2",
     "use-long-press": "^3.2.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.56.1",
     "@storybook/addon-essentials": "7.4.0",
     "@storybook/addon-interactions": "7.4.0",
     "@storybook/addon-links": "7.4.0",
@@ -72,9 +71,8 @@
     "@storybook/react": "7.4.0",
     "@storybook/testing-library": "0.2.0",
     "@types/next-auth": "^3.15.0",
-    "@types/sockjs-client": "^1.5.4",
+    "ajv": "^8.20.0",
     "eslint-plugin-storybook": "^0.6.13",
-    "storybook": "7.4.0",
-    "@playwright/test": "^1.56.1"
+    "storybook": "7.4.0"
   }
 }
