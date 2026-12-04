@@ -21,6 +21,8 @@ const ProfileInfoText = ({ nickname, birthday, email }: IProfileInfoText) => {
           onClick={async () => {
             if (typeof window !== 'undefined') {
               await disableDevicePush().catch(() => {});
+              for (const key of ['vvue.pendingInvite','vvue.pendingInviteUntil']) localStorage.removeItem(key);
+              sessionStorage.removeItem('vvue.pendingInvite');
               localStorage.removeItem('accessToken');
               localStorage.removeItem('refreshToken');
               window.dispatchEvent(new Event('storage'));

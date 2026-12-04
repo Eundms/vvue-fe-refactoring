@@ -43,14 +43,12 @@ export default function UserProfilePage() {
   const router = useRouter();
   const [profileImage, setProfileImage] = useState<string>('');
   const [profileImageFile, setProfileImageFile] = useState<FileList>();
-  const [nickname, setNickname] = useState<string>('');
+  const [nicknameDraft, setNicknameDraft] = useState<string>();
+  const nickname = nicknameDraft ?? data?.data?.nickname ?? '';
   const [birthday, setBirthday] = useState(new Date());
   const selectedBirthday = moment(birthday).format('YYYY-MM-DD');
   const [gender, setGender] = useState<GenderType>();
   const [openModal, setOpenModal] = useState<boolean>(false);
-  useEffect(() => {
-    data?.data.nickname && setNickname(data?.data.nickname);
-  }, [data]);
   const handleProfileImage = (event: React.ChangeEvent<HTMLInputElement>) => {
     const targetFiles = event.target.files as FileList;
     const targetFilesArray = Array.from(targetFiles);
@@ -63,7 +61,7 @@ export default function UserProfilePage() {
     setProfileImage(selectedFiles[0]);
   };
   const handleNicknameChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setNickname(event.target.value);
+    setNicknameDraft(event.target.value);
   };
 
   function handleBirthdayChange(date: Date) {
