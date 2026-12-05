@@ -8,7 +8,7 @@ interface IPlanTitleTextProps {
 export const PlanTitleText = (props: IPlanTitleTextProps) => {
   return (
     <div className='mb-[4px]'>
-      <FontSelector fontInfo='pretendard-bold-lg'>
+      <FontSelector variant="section">
         {props.children}
       </FontSelector>
     </div>

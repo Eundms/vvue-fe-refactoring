@@ -23,11 +23,11 @@ export function MemoryForm({
       {overlay}
       <div className="flex flex-col items-stretch gap-8 p-4 pb-16">
         {places && <section>
-          <div className="mb-4"><FontSelector fontInfo="jua-regular-24px">오늘의 장소</FontSelector></div>
+          <div className="mb-4"><FontSelector variant="section">오늘의 장소</FontSelector></div>
           <div className="flex w-full flex-col items-center gap-2">{places}</div>
         </section>}
         {day && <section>
-          <div className="mb-4"><FontSelector fontInfo="jua-regular-24px">이날의 추억</FontSelector></div>
+          <div className="mb-4"><FontSelector variant="section">이날의 추억</FontSelector></div>
           <MainWrapper primary round="all">{day}</MainWrapper>
         </section>}
         {feedback}

@@ -84,7 +84,7 @@ export const LabelInput = (
       <MainWrapper round={panelRound ?? (labelName === '장소' ? 'top' : labelName === '후기' ? 'bottom' : 'no')}>
         <div className='w-full flex flex-col justify-center items-center gap-2'>
           <div className='w-full'>
-            <FontSelector fontInfo={'jua-regular-14px'}>{labelName}</FontSelector>
+            <FontSelector variant="label">{labelName}</FontSelector>
           </div>
           {isRequired && <div className='text-[15px] text-[#FF5C00]'>*</div>}
         </div>

@@ -47,7 +47,7 @@ export default function DetailMemoryPage() {
     <main className="vvue-scroll h-full overflow-y-auto bg-navy-50 p-4">
       <section aria-labelledby="day-notes" className="my-4">
         <div className="mb-2 flex items-center justify-between gap-3">
-          <h2 id="day-notes" className="text-xl" style={{fontFamily:'Jua, sans-serif'}}>이날의 소감</h2>
+          <h2 id="day-notes" className="vvue-type-section">이날의 소감</h2>
           {canEdit && <ActionIconButton action="edit" label="내 추억 수정" href={`/memory/${id}/edit`} />}
         </div>
         <div className="space-y-2">
@@ -58,7 +58,7 @@ export default function DetailMemoryPage() {
                 <strong className="min-w-0 break-words">{entry.user.nickname}</strong>
               </div>
               <div className="mt-2 flex items-start gap-3">
-                <p className="min-w-0 flex-1 whitespace-pre-wrap break-words">{entry.comment}</p>
+                <p className="vvue-type-note min-w-0 flex-1 whitespace-pre-wrap break-words">{entry.comment}</p>
                 {entry.picture && <div className="w-20 shrink-0">
                   <ImageView src={entry.picture.url} alt={entry.user.nickname + '의 대표 사진'}/>
                 </div>}
@@ -69,7 +69,7 @@ export default function DetailMemoryPage() {
       </section>
       <section aria-labelledby="place-notes">
         <div className="mb-3 rounded-xl bg-white p-3">
-          <h2 id="place-notes" className="text-lg" style={{fontFamily:'Jua, sans-serif'}}>장소별 추억</h2>
+          <h2 id="place-notes" className="vvue-type-section">장소별 추억</h2>
           {stops.some(stop => stop.lat != null) && <div className="mt-2"><VisitMap stops={stops} compact onSelectStop={selectStop}
             selectedIndex={data?.placeMemories.findIndex(({place}) => cardId(place.id) === selectedCard)} /></div>}
         </div>
@@ -78,7 +78,7 @@ export default function DetailMemoryPage() {
             aria-current={selectedCard === cardId(place.id) ? 'true' : undefined}
             className="mb-3 scroll-mt-3 space-y-3 rounded-xl bg-white p-3 outline-none aria-[current=true]:ring-2 aria-[current=true]:ring-navy-200">
             <h3 id={cardId(place.id)+'-title'} className="flex items-center gap-2 font-bold">
-              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-navy-600 text-sm leading-none text-white" style={{fontFamily:'Jua, sans-serif'}}>{index + 1}</span>
+              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-navy-600 text-sm leading-none text-white font-semibold">{index + 1}</span>
               {place.placeName}
             </h3>
             {pictures.length > 0 && <ImageCarousel pictures={pictures}/>}

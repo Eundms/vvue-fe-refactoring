@@ -81,7 +81,7 @@ const SearchPlace = ({
         ))}
       </Map>
       <div>
-        <FontSelector fontInfo='jua-regular-24px'>장소</FontSelector>
+        <FontSelector variant="section">장소</FontSelector>
       </div>
       <div className='relative flex justify-center items-center'>
         <input

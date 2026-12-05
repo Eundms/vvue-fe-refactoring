@@ -8,8 +8,8 @@ export default function InviteLayout({title, description, children, homeAction}:
   title: string; description: string; children: ReactNode; homeAction?: ReactNode;
 }) {
   return (
-    <main className="flex h-full min-h-0 overflow-y-auto flex-col bg-white text-gray-900" style={{fontFamily: 'Pretendard, sans-serif'}}>
-      <header className="relative border-b border-gray-200 py-4 text-center text-xl" style={{fontFamily: 'Jua, sans-serif'}}>
+    <main className="flex h-full min-h-0 overflow-y-auto flex-col bg-white text-gray-900">
+      <header className="relative border-b border-gray-200 py-4 text-center text-xl font-semibold">
         {homeAction || <Link href="/main" className="absolute left-4 text-base text-navy-700">홈으로</Link>}
         부부 연결하기
       </header>
@@ -17,7 +17,7 @@ export default function InviteLayout({title, description, children, homeAction}:
         <div className="relative h-36 w-40 overflow-hidden" aria-hidden="true">
           <Image src={couple} alt="" fill sizes="160px" className="object-cover object-[50%_67%]" />
         </div>
-        <h1 className="mt-5 text-2xl" style={{fontFamily: 'Jua, sans-serif'}}>
+        <h1 className="mt-5 vvue-type-title">
           {title}
         </h1>
         <p className="mt-2 text-sm leading-6 text-gray-700">

@@ -22,9 +22,9 @@ export default function ScheduleDetail() {
   if (isLoading || (!data?.id && isValidating)) return <Loading label="일정을 불러오는 중이에요." />;
   if (!data?.id) return <ScheduleUnavailable date={date} retry={()=>void mutate()} />;
   const cycle = data.repeatCycle === 'YEARLY' ? '매년 반복' : ['MONTHLY','MONTLY'].includes(data.repeatCycle) ? '매달 반복' : '반복 없음';
-  return <main className="vvue-scroll h-full overflow-y-auto bg-white px-4 py-5" style={{fontFamily:'Pretendard, sans-serif'}}>
+  return <main className="vvue-scroll h-full overflow-y-auto bg-white px-4 py-5">
     <header className="mb-5 flex items-start justify-between gap-3">
-      <div><h1 className="break-words text-xl text-navy-900" style={{fontFamily:'Jua, sans-serif'}}>{data.scheduleName}</h1>
+      <div><h1 className="break-words text-navy-900 vvue-type-title">{data.scheduleName}</h1>
         <p className="mt-1 text-sm text-[#687282]"><time>{date || data.scheduleDate}</time> · {cycle}</p></div>
       <div className="flex">
       <ActionIconButton action="edit" label="일정 수정" href={`/d-day/${data.id}/edit`} />
@@ -35,7 +35,7 @@ export default function ScheduleDetail() {
       onDeleted={()=>window.location.replace('/calendar?date='+encodeURIComponent(date || data.scheduleDate))}/>}
     <section aria-labelledby="planned-heading">
       <div className="mb-2 flex items-center justify-between gap-3">
-        <h2 id="planned-heading" style={{fontFamily:'Jua, sans-serif'}}>방문 예정 장소</h2>
+        <h2 id="planned-heading" className="vvue-type-section">방문 예정 장소</h2>
         {date && data.repeatCycle !== 'NONREPEAT' && (
           <ActionLink variant="quiet" href={`/d-day/${data.id}/edit?date=${encodeURIComponent(date)}`}>
             이날 장소 수정
@@ -44,7 +44,7 @@ export default function ScheduleDetail() {
       </div>
       {stops.some(p => p.lat != null && p.lng != null) && <VisitMap stops={stops}/>}
       {stops.length ? <ol className="divide-y divide-navy-50">{stops.map((stop,i) =>
-        <li key={i} className="flex items-start gap-2 py-3"><span aria-hidden="true" style={{fontFamily:'Jua, sans-serif'}} className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-navy-600 text-sm text-white">{i+1}</span>
+        <li key={i} className="flex items-start gap-2 py-3"><span aria-hidden="true" className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-navy-600 text-sm text-white font-semibold">{i+1}</span>
           <div><strong className="text-sm text-navy-900">{stop.name}</strong><StopAddress stop={stop} showActions/>
           {stop.memo && <p className="mt-1 whitespace-pre-wrap text-sm">{stop.memo}</p>}</div>
         </li>)}</ol> : <p className="text-sm text-[#687282]">아직 정해둔 장소가 없어요.</p>}

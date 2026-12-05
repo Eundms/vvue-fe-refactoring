@@ -49,7 +49,7 @@ const Header = () => {
               'relative w-full bg-white z-50 text-center py-4 border-b-2 border-gray-40 self-center'
             )}
           >
-            <FontSelector fontInfo='jua-regular-xl'>
+            <FontSelector variant="title">
               {pathname === '/settings' || isProfileDetail || isProfileEdit ? (
                 <>
                   <RedirectButton href={isProfileEdit ? '/myvvue/profile' : '/myvvue'}

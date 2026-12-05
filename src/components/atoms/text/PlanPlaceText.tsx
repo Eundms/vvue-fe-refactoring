@@ -8,7 +8,7 @@ interface IPlanPlaceTextProps {
 export const PlanPlaceText = (props: IPlanPlaceTextProps) => {
   return (
     <div className='overflow-hidden truncate w-40'>
-      <FontSelector fontInfo='pretendard-extralight-sm'>
+      <FontSelector variant="caption">
         {props.children}
       </FontSelector>
     </div>

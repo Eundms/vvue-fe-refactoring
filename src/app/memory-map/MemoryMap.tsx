@@ -99,7 +99,7 @@ export default function MemoryMap({loadPlaces = fetchPlaces}: {
         <div className={styles.route} />
         <div className={styles.pin}><Image src={couple} alt="" fill sizes="60px" className={styles.photo} /></div>
       </div>
-      <h1 className="mt-6 text-xl text-gray-900" style={{fontFamily:'Jua, sans-serif'}}>아직 기록한 장소가 없어요</h1>
+      <h1 className="mt-6 text-gray-900 vvue-type-title">아직 기록한 장소가 없어요</h1>
       <p className="mt-2 text-sm leading-6 text-gray-600">달력에서 함께한 일정을 골라<br/>장소와 추억을 남겨 보세요.</p>
       <ActionLink variant="secondary" href="/calendar" className="mt-5">달력에서 일정 보기</ActionLink>
     </section>}

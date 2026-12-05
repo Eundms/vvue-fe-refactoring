@@ -1,23 +1,7 @@
-import React, { FC } from 'react';
-import { cls } from 'utils/cls';
+import type { ReactNode } from 'react';
 
-interface IFontSelectorProps {
-  fontInfo: string;
-  children: any;
+type TextVariant = 'title' | 'section' | 'label' | 'body' | 'caption';
+
+export default function FontSelector({variant, children}: {variant: TextVariant; children: ReactNode}) {
+  return <div className={`vvue-type-${variant}`}>{children}</div>;
 }
-
-const FontSelector: FC<IFontSelectorProps> = ({ fontInfo, children }) => {
-  const [fontName, fontWeight, fontSize] = fontInfo.split('-');
-
-  const style = {
-    fontFamily: fontName,
-  };
-
-  return (
-    <div style={style} className={cls(`font-${fontWeight} text-${fontSize}`)}>
-      {children}
-    </div>
-  );
-};
-
-export default FontSelector;

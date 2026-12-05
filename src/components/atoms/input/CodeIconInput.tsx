@@ -57,7 +57,7 @@ const CodeIconInput = ({
 
   return (
     <div className={cls('pt-4')}>
-      <FontSelector fontInfo='jua-regular-sm'>
+      <FontSelector variant="caption">
         {inputType === 'MINE' ? '내 초대코드' : '상대방 초대코드'}
       </FontSelector>
       <div className={cls('relative w-full flex justify-center items-center')}>

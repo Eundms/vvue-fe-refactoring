@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-sync-scripts */
 import './globals.css';
+import './typography.css';
 import { headers } from 'next/headers';
 import type { Metadata } from 'next';
 import AuthProvider from 'context/Authprovider';
@@ -29,22 +30,13 @@ export const dynamic = "force-dynamic";
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const seoul = (await headers()).get('host')?.split(':')[0] === 'vvue-43-201-178-77.sslip.io';
   return (
-    <html lang='en'>
+    <html lang='ko'>
       <head>
         {seoul && <script defer src='/rum/client.js' />}
         <link rel='manifest' href='/manifest.json' />
         <meta name='theme-color' content='#006BFF' />
         <link rel="icon" href="/images/favicon.ico" />
         <link rel='vvue-icon' href='/images/icon-192x192.png'></link>
-        <link
-          rel='stylesheet'
-          as='style'
-          crossOrigin='anonymous'
-          href='https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.8/dist/web/static/pretendard.css'
-        />
-        <link rel='preconnect' href='https://fonts.googleapis.com' />
-        <link rel='preconnect' href='https://fonts.gstatic.com' crossOrigin='anonymous' />
-        <link href='https://fonts.googleapis.com/css2?family=Jua&display=swap' rel='stylesheet' />
       </head>
       <body>
         <JotaiProvider>

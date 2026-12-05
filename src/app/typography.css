@@ -1,0 +1,27 @@
+@font-face {
+  font-family: SUITE;
+  src: url('/fonts/SUITE-Variable.woff2') format('woff2');
+  font-weight: 300 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: RIDIBatang;
+  src: url('/fonts/RIDIBatang.otf') format('opentype');
+  font-weight: 400;
+  font-display: swap;
+}
+:root {
+  --vvue-font-ui: SUITE, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --vvue-font-note: RIDIBatang, "AppleMyungjo", serif;
+  font-family: var(--vvue-font-ui);
+}
+.vvue-type-title { font-size: 1.25rem; line-height: 1.4; font-weight: 700; }
+.vvue-type-section { font-size: 1.125rem; line-height: 1.45; font-weight: 600; }
+.vvue-type-label { font-size: 1rem; line-height: 1.5; font-weight: 600; }
+.vvue-type-body { font-size: 1rem; line-height: 1.6; font-weight: 400; }
+.vvue-type-caption { font-size: .8125rem; line-height: 1.5; font-weight: 500; }
+.vvue-type-note {
+  font: 400 1rem/1.75 var(--vvue-font-note);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}

@@ -11,7 +11,7 @@ export default function Loading({ label }: { label?: string }) {
           <path d="M12 3a9 9 0 0 1 9 9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" className="text-navy-600" />
         </svg>
       </div>
-      {label && <span className="text-sm font-medium text-gray-600" style={{fontFamily:'Pretendard, sans-serif'}}>{label}</span>}
+      {label && <span className="text-sm font-medium text-gray-600">{label}</span>}
     </div>
   );
 }

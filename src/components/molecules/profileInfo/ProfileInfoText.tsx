@@ -17,7 +17,7 @@ const ProfileInfoText = ({ nickname, birthday, statusMessage, email }: IProfileI
   return (
     <div>
       <div className='flex gap-2'>
-        <FontSelector fontInfo='jua-regular-4xl'>{nickname}</FontSelector>
+        <FontSelector variant="title">{nickname}</FontSelector>
         <button
           onClick={async () => {
             if (typeof window !== 'undefined') {
@@ -38,7 +38,7 @@ const ProfileInfoText = ({ nickname, birthday, statusMessage, email }: IProfileI
         </button>
       </div>
       <div>
-        <FontSelector fontInfo='pretendard-thin-sm'>{email}</FontSelector>
+        <FontSelector variant="caption">{email}</FontSelector>
         {birthday && <p className="text-sm">생일 {birthday.replaceAll('-', '. ')}</p>}
         {statusMessage && <p className="break-words text-sm">{statusMessage}</p>}
       </div>

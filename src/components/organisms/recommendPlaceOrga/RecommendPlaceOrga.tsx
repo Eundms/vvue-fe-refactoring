@@ -118,7 +118,7 @@ const RecommendPlaceOrga = () => {
           </div>
         ) : (
           <div className='flex justify-center items-center text-center h-full'>
-            <FontSelector fontInfo='jua-regular-base'>
+            <FontSelector variant="label">
               <div>아직 추천 장소가 존재하지 않습니다.</div>
               <div>추억을 입력하여 장소를 추천해주세요.</div>
             </FontSelector>

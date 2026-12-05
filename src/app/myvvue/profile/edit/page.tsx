@@ -66,7 +66,7 @@ export default function EditProfilePage() {
   }
 
   return (
-    <main className="vvue-scroll h-full bg-white text-gray-900" style={{fontFamily: 'Pretendard, sans-serif'}}>
+    <main className="vvue-scroll h-full bg-white text-gray-900">
       <form id="edit-profile" onSubmit={saveProfile} className="mx-auto flex max-w-sm flex-col items-center gap-3 px-4 pb-24 pt-8">
         {profile ? <>
           <ProfilePhotoPicker ref={picker} disabled={busy} onStatusChange={setStatus}
