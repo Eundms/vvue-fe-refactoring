@@ -106,8 +106,10 @@ function EditMemoryForm({id, notes: initialNotes, refresh}: {
       </MainWrapper>
     ))}
     day={day.length > 0 && day.map(note => note.input)}
+    cancel={!isSubmitting && <Link href={detailUrl} replace
+      className="inline-flex shrink-0 items-center rounded-lg bg-white px-4 font-semibold text-navy-700">취소</Link>}
     feedback={<>
       {message && <p role="alert" className="text-sm text-red-700">{message}</p>}
-      {isSubmitting ? <p role="status">저장 중…</p> : <Link href={detailUrl} replace className="self-start px-2 py-2 text-navy-700">취소</Link>}
+      {isSubmitting && <p role="status">저장 중…</p>}
     </>} />;
 }

@@ -6,7 +6,7 @@ import LabelInput from '@components/atoms/input/LabelInput';
 import {MainWrapper} from '@components/atoms/wrapper/MainWrapper';
 
 export function MemoryForm({
-  id, onSubmit, places, day, overlay, feedback, disabled,
+  id, onSubmit, places, day, overlay, feedback, cancel, disabled,
 }: {
   id: string;
   onSubmit: FormEventHandler<HTMLFormElement>;
@@ -14,6 +14,7 @@ export function MemoryForm({
   day?: ReactNode;
   overlay?: ReactNode;
   feedback?: ReactNode;
+  cancel?: ReactNode;
   disabled?: boolean;
 }) {
   return <div className="vvue-scroll h-full">
@@ -31,7 +32,7 @@ export function MemoryForm({
         {feedback}
       </div>
     </form>
-    <BottomButton form={id} type="submit" label="저장하기" disabled={disabled} onClick={() => {}} />
+    <BottomButton form={id} type="submit" label="저장하기" leadingAction={cancel} disabled={disabled} onClick={() => {}} />
   </div>;
 }
 
