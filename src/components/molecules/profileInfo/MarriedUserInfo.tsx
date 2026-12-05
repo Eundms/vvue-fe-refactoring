@@ -17,7 +17,7 @@ import {
 import {useAnniversary} from 'app/anniversary/anniversary';
 import useSWR from 'swr';
 import Image from '@components/atoms/image/StoredImage';
-import Loading from '@components/atoms/loading/Loading';
+import { LoadingRegion, Skeleton } from '@components/atoms/loading/Skeleton';
 
 export const MarriedUserInfo = () => {
   const setMyInfo = useSetAtom(myInfoAtom);
@@ -56,6 +56,10 @@ export const MarriedUserInfo = () => {
     }
   }, [myResult, marriedResult]);
 
+  if (isLoading && (myResult.error || marriedResult.error)) {
+    return <p role="alert" className="p-6 text-center text-sm text-gray-600">홈 정보를 불러오지 못했어요.</p>;
+  }
+
   let setMarriedImg: any = defaultMainPage;
 
   if (!isLoading) {
@@ -65,7 +69,20 @@ export const MarriedUserInfo = () => {
   return (
     <div className={cls('w-full h-full justify-center items-center')}>
       {isLoading ? (
-        <Loading />
+        <LoadingRegion label="홈을 불러오는 중" className="h-full [&>div]:h-full">
+          <div className="relative h-full">
+            <Skeleton className="absolute inset-0" />
+            <div className="absolute inset-x-4 top-6 flex flex-col items-center gap-4">
+              <Skeleton className="h-4 w-20 rounded-md bg-white/80" />
+              <div className="flex items-center gap-2">
+                <Skeleton className="h-6 w-24 rounded-md bg-white/80" />
+                <Skeleton className="h-10 w-10 rounded-full bg-white/80" />
+                <Skeleton className="h-6 w-24 rounded-md bg-white/80" />
+              </div>
+              <Skeleton className="mt-5 h-11 w-44 rounded-2xl bg-white/80" />
+            </div>
+          </div>
+        </LoadingRegion>
       ) : (
         <>
           <Image src={setMarriedImg} alt='부부 이미지' layout='fill' objectFit='cover'   />

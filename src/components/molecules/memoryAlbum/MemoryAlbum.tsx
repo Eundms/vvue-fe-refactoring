@@ -8,7 +8,7 @@ import Link from 'next/link';
 import LogoGray from '../../../assets/LogoGray.png';
 import { getAllMemoryApi } from 'apis/memoryApi';
 import FontSelector from '@components/atoms/fontSelector/FontSelector';
-import Loading from '@components/atoms/loading/Loading';
+import { LoadingRegion, Skeleton } from '@components/atoms/loading/Skeleton';
 
 interface pageParamsProps {
   nextCursor: number;
@@ -41,7 +41,11 @@ const MemoryAlbum = () => {
   return (
     <div className={cls('vvue-scroll h-full')}>
       {isLoading ? (
-        <Loading/>
+        <LoadingRegion label="앨범을 불러오는 중">
+          <div className="grid grid-cols-3 gap-px">
+            {Array.from({ length: 6 }, (_, index) => <Skeleton key={index} className="aspect-square w-full" />)}
+          </div>
+        </LoadingRegion>
       ) : data?.pages?.some((page) => page?.allMemories?.length > 0) ? (
         <div className={cls('grid grid-cols-3 ')}>
           {data?.pages?.map((page) =>

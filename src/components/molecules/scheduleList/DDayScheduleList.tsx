@@ -6,7 +6,7 @@ import { ScheduleItem } from '@components/atoms/item/ScheduleItem';
 import { PlanTitleText } from '@components/atoms/text/PlanTitleText';
 import { PlanPlaceText } from '@components/atoms/text/PlanPlaceText';
 import { GetDdayScheduleProps, ScheduleProps, getAllScheduleApi } from 'apis/schedulesApi';
-import Loading from '@components/atoms/loading/Loading';
+import ScheduleListSkeleton from './ScheduleListSkeleton';
 // import { getUserInfoApi } from 'apis/userApi';
 
 const DDayScheduleList = () => {
@@ -44,7 +44,7 @@ const DDayScheduleList = () => {
 
   return (
     <div className='vvue-scroll h-full'>
-      {isLoading ? <Loading /> : <>
+      {isLoading ? <ScheduleListSkeleton label="디데이를 불러오는 중" /> : <>
         {scheduleList?.map((fix: ScheduleProps, idx: number) => {
             if (fix.dateType !== 'NORMAL') {
               const fixDate = moment(fix.curDate, 'YYYY-MM-DD');

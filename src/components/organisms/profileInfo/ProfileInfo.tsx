@@ -5,11 +5,12 @@ import { getUserInfoApi } from 'apis/userApi';
 import React from 'react';
 import useSWR from 'swr';
 import { cls } from 'utils/cls';
+import { LoadingRegion, Skeleton } from '@components/atoms/loading/Skeleton';
 
 import { usePaired } from 'context/CoupleGate';
 
 const ProfileInfo = () => {
-  const {data: myResult} = useSWR('myInfo', getUserInfoApi);
+  const {data: myResult, isLoading, error} = useSWR('myInfo', getUserInfoApi);
   const paired = usePaired();
   const {data: marriedResult} = useSWR(paired ? 'marriedInfo' : null, getMarriedInfoApi);
   const me = myResult?.data;
@@ -17,6 +18,21 @@ const ProfileInfo = () => {
   const spouse = me && relationship
     ? me.id === relationship.first?.id ? relationship.second : relationship.first
     : undefined;
+
+  if (!me && isLoading) return <LoadingRegion label="내 프로필을 불러오는 중">
+    <div className="grid w-full grid-cols-3 gap-2 p-8">
+      <div className="relative mx-auto w-fit">
+        <Skeleton className="h-28 w-28 rounded-full" />
+        {paired && <Skeleton className="absolute -bottom-2 -right-4 h-12 w-12 rounded-full border-2 border-white" />}
+      </div>
+      <div className="col-span-2 my-auto space-y-2 pl-4">
+        <Skeleton className="h-4 w-24 max-w-full rounded-md" />
+        <Skeleton className="h-3 w-36 max-w-full rounded-md" />
+        <Skeleton className="h-3 w-20 max-w-full rounded-md" />
+      </div>
+    </div>
+  </LoadingRegion>;
+  if (!me && error) return <p role="alert" className="grid min-h-44 place-items-center p-8 text-sm text-gray-600">내 프로필을 불러오지 못했어요.</p>;
 
   return (
     <div className={cls('w-full p-8 grid grid-cols-3 gap-2 z-10')}>

@@ -1,13 +1,15 @@
 import type {ReactNode} from 'react';
+import { LoadingRegion, Skeleton } from '@components/atoms/loading/Skeleton';
 import Logo from 'assets/LogoOnly.png';
 import ProfileImageView from '@components/atoms/image/ProfileImageView';
 import type {UserProps} from 'apis/userApi';
 
-export default function ProfileDetail({profile, photoAlt, status, error, children}: {
+export default function ProfileDetail({profile, photoAlt, status, error, loading, children}: {
   profile?: Pick<UserProps, 'nickname' | 'picture'> & Partial<Pick<UserProps, 'birthday' | 'statusMessage'>>;
   photoAlt: string;
   status?: string;
   error?: boolean;
+  loading: boolean;
   children?: ReactNode;
 }) {
   return <main className="vvue-scroll h-full bg-white px-4 py-8 text-gray-900" style={{fontFamily:'Pretendard, sans-serif'}}>
@@ -23,6 +25,12 @@ export default function ProfileDetail({profile, photoAlt, status, error, childre
         </dl>}
         {children}
       </div>
-    ) : <p role={error ? 'alert' : 'status'} className="text-center text-gray-600">{status}</p>}
+    ) : loading ? <LoadingRegion label={status ?? '프로필을 불러오는 중'}>
+        <div className="mx-auto flex max-w-sm flex-col items-center gap-4">
+          <Skeleton className="h-48 w-48 rounded-full" />
+          <Skeleton className="h-6 w-32 rounded-md" />
+          <Skeleton className="h-4 w-48 max-w-full rounded-md" />
+        </div>
+      </LoadingRegion> : <p role={error ? 'alert' : 'status'} className="text-center text-gray-600">{status}</p>}
   </main>;
 }

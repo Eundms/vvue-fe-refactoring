@@ -16,7 +16,7 @@ import { ScheduleTotalProps, getCalendarDailyApi } from 'apis/schedulesApi';
 import styles from './calendar.module.css';
 import { useSetAtom } from 'jotai';
 import { ScheduleAtom } from 'stores/schedule';
-import Loading from '@components/atoms/loading/Loading';
+import ScheduleListSkeleton from '@components/molecules/scheduleList/ScheduleListSkeleton';
 
 export default function Calendar() {
   // useState를 사용하기 위해선 'use client' 작성해야 함
@@ -57,7 +57,7 @@ export default function Calendar() {
           handleDateChange={handleDateChange}
         ></MainCalendar>
         {error ? <ActionButton variant="quiet" className="mx-4 my-5" onClick={() => void mutate()}>일정을 다시 불러오기</ActionButton>
-        : !nowScheduleList ? <Loading />
+        : !nowScheduleList ? <ScheduleListSkeleton label="선택한 날짜의 일정을 불러오는 중" />
         : nowScheduleList.length === 0 ? (
           <section aria-label="선택한 날짜의 일정" className="mx-4 mt-4 rounded-2xl bg-white px-5 py-6 text-center">
             <p className="text-sm font-medium text-navy-900">아직 함께 잡은 일정이 없어요</p>
