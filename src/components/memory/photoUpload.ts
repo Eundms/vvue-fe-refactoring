@@ -30,22 +30,15 @@ export async function uploadMemoryPhotos(
   upload: (file: File) => Promise<number>, progress: (done:number, total:number) => void,
 ) {
   const pending = [...new Set(photos.filter((photo): photo is File => photo instanceof File && !cache.has(photo)))];
-  let next = 0;
-  let done = 0;
-  let failed = false;
-  progress(done, pending.length);
-  async function worker() {
-    while (!failed && next < pending.length) {
-      const file = pending[next++];
-      try {
-        cache.set(file, await upload(await prepareMemoryPhoto(file)));
-        progress(++done, pending.length);
-      } catch {
-        failed = true;
-      }
-    }
+  progress(0, pending.length);
+  // The server accepts one conversion at a time. Prepare the next file during transmission.
+  let prepared = pending.length ? prepareMemoryPhoto(pending[0]) : undefined;
+  for (const [index, file] of pending.entries()) {
+    const body = await prepared!;
+    const next = pending[index + 1];
+    prepared = next && prepareMemoryPhoto(next);
+    cache.set(file, await upload(body));
+    progress(index + 1, pending.length);
   }
-  await Promise.all([worker(), worker()]);
-  if (failed) throw new Error('photo upload failed');
   return (photo: File | {id:number}) => photo instanceof File ? cache.get(photo)! : photo.id;
 }
