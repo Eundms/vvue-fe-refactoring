@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo } from 'react';
+import useSWR from 'swr';
 import {useRouter, useSearchParams} from 'next/navigation';
 import moment from "moment-timezone";
 import {calendarCell, calendarDay} from 'utils/calendarDay';
@@ -18,16 +19,22 @@ import Loading from '@components/atoms/loading/Loading';
 
 export default function Calendar() {
   // useState를 사용하기 위해선 'use client' 작성해야 함
-  const [isLoading, setIsLoading] = useState(true);
+
   
   const router = useRouter();
   const searchParams = useSearchParams();
   const requestedDate = searchParams.get('date');
   const value = useMemo(() => calendarCell(requestedDate), [requestedDate]);
-  const [nowScheduleList, setNowScheduleList] = useState<ScheduleTotalProps[]>([]);
+
   const selectedDate = calendarDay(value);
   const setScheduleMemory = useSetAtom(ScheduleAtom);
-  setScheduleMemory(selectedDate);
+  useEffect(() => { setScheduleMemory(selectedDate); }, [selectedDate, setScheduleMemory]);
+  const {data: nowScheduleList, error, mutate} = useSWR(['daily-schedules', selectedDate],
+    async () => {
+      const result = await getCalendarDailyApi(selectedDate);
+      if (!Array.isArray(result)) throw new Error('일정 조회 실패');
+      return result;
+    });
 
   const handleDateChange = (date: Date) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -35,22 +42,6 @@ export default function Calendar() {
     // Keep the selection on this history entry so returning from a detail restores it.
     router.replace('/calendar?' + params.toString(), {scroll: false});
   };
-
-  useEffect(() => {
-    const getCalendarDaily = async () => {
-      try {
-        const response: any = await getCalendarDailyApi(selectedDate);
-        await console.log('우하하하: ', response);
-        await setNowScheduleList(response);
-      } catch (error) {
-        console.error('데일리 목록 가져오는 중 오류 발생');
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    
-    getCalendarDaily();
-  }, [selectedDate]);
 
   const goToCreate = () => {
     console.log('Create new plan');
@@ -63,7 +54,14 @@ export default function Calendar() {
         value={value}
         handleDateChange={handleDateChange}
       ></MainCalendar>
-      {isLoading ? (<Loading />)
+      {error ? <button className="mx-4 my-5 min-h-[44px] text-navy-700" onClick={() => void mutate()}>일정을 다시 불러오기</button>
+      : !nowScheduleList ? <Loading />
+      : nowScheduleList.length === 0 ? (
+        <section aria-label="선택한 날짜의 일정" className="mx-4 mt-4 rounded-2xl bg-white px-5 py-6 text-center">
+          <p className="text-sm font-medium text-navy-900">아직 함께 잡은 일정이 없어요</p>
+          <Link className="mt-3 inline-flex min-h-[44px] items-center rounded-xl bg-navy-50 px-4 text-sm font-semibold text-navy-700"
+            href={{pathname:'/d-day/create', query:{date:selectedDate}}}>일정 추가</Link>
+        </section>)
       : <CalendarScheduleList>
           {nowScheduleList &&
             nowScheduleList.map((fix: ScheduleTotalProps, idx: number) => {
@@ -120,14 +118,14 @@ export default function Calendar() {
               return null;
             })}
       </CalendarScheduleList>}
-      <div className='absolute bottom-20 right-2'>
+      {nowScheduleList && nowScheduleList.length > 0 && <div className='absolute bottom-20 right-2'>
         <Link href={{
           pathname: '/d-day/create',
           query: { date: selectedDate },
         }}>
           <AddButton onClick={goToCreate} size={45} />
         </Link>
-      </div>
+      </div>}
     </>
   );
 }
