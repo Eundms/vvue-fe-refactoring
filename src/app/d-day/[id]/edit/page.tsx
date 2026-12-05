@@ -100,9 +100,7 @@ export default function DDayCreate() {
 
     const response = visit && date ? await updateVisitPlaces(scheduleId, date, places) : await updateScheduleApi(scheduleId, data);
     if (response.status !== 200) { toast.error('일정을 수정하지 못했어요.'); return; }
-    console.log('Update');
-    // 뒤로 가기
-    router.replace(`/d-day/${scheduleId}${visit ? '?date='+encodeURIComponent(date!) : ''}`);
+    window.location.replace(`/d-day/${scheduleId}${visit ? '?date='+encodeURIComponent(date!) : ''}`);
 
   };
 
