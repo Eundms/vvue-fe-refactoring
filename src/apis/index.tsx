@@ -9,6 +9,7 @@ const axios = Axios.create({
 axios.interceptors.request.use(
   (config) => {
     if (typeof window !== 'undefined') {
+      localStorage.removeItem('refreshToken');
       const jwtToken = localStorage.getItem('accessToken');
       if (jwtToken) {
         config.headers['Authorization'] = jwtToken;
@@ -26,10 +27,9 @@ let refreshing: { token: string; result: Promise<boolean> } | undefined;
 
 function renew(token: string) {
   if (refreshing?.token === token) return refreshing.result;
-  const result = Axios.post('/back/api/auth/refresh-access-token', {}, {
-    headers: { 'refresh-token': token },
-  }).then(({data}) => {
-    if (localStorage.getItem('refreshToken') !== token || !data.accessToken) return false;
+  const result = Axios.get('/api/auth/session').then(({data: session}) => {
+    const data = session?.vvue;
+    if (localStorage.getItem('accessToken') !== token || !data?.accessToken || data.accessToken === token) return false;
     localStorage.setItem('accessToken', data.accessToken);
     return true;
   }).catch(() => false).finally(() => {
@@ -43,7 +43,7 @@ axios.interceptors.response.use(response => response, async err => {
   const config = err.config;
   if (typeof window !== 'undefined' && err.response?.status === 401 && config && !config.retried) {
     config.retried = true;
-    const token = localStorage.getItem('refreshToken');
+    const token = config.headers?.Authorization;
     if (token && await renew(token)) return axios.request(config);
   }
   return err.response || err;

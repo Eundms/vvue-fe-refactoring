@@ -5,6 +5,33 @@ const issuer = process.env.KEYCLOAK_ISSUER || 'http://localhost:18080/identity/r
 const publicOidc = issuer + '/protocol/openid-connect';
 const privateOidc = (process.env.KEYCLOAK_INTERNAL_ISSUER || issuer) + '/protocol/openid-connect';
 
+type PublicSession = { userId: number; stage: string; accessToken: string };
+type ServerSession = { vvue: PublicSession; validUntil: number; providerRefresh: string };
+
+async function exchange(access: string, refresh: string): Promise<ServerSession> {
+  const response = await fetch((process.env.VVUE_INTERNAL_API || 'http://localhost:8080/back/api') + '/auth', {
+    method: 'POST', headers: { Authorization: 'Bearer ' + access }, cache: 'no-store',
+  });
+  if (!response.ok) throw new Error('VVUE 계정 연결 실패');
+  const {userId, stage, accessToken} = await response.json();
+  const {exp} = JSON.parse(Buffer.from(accessToken.split('.')[1], 'base64url').toString());
+  return {vvue: {userId, stage, accessToken}, validUntil: exp * 1000, providerRefresh: refresh};
+}
+
+async function renew(refresh: string) {
+  const r = await fetch(privateOidc + '/token', {
+    method: 'POST', cache: 'no-store',
+    body: new URLSearchParams({client_id:'vvue-web', grant_type:'refresh_token', refresh_token:refresh}),
+  });
+  if (!r.ok) {
+    if (r.status === 400 && (await r.json()).error === 'invalid_grant') return null;
+    throw new Error('인증 서버에 연결하지 못했습니다.');
+  }
+  const next = await r.json();
+  return exchange(next.access_token, next.refresh_token || refresh);
+}
+
+const pending = new Map<string, ReturnType<typeof renew>>();
 const authOptions: NextAuthOptions = {
   secret: process.env.NEXTAUTH_SECRET,
   providers: [KeycloakProvider({
@@ -21,16 +48,30 @@ const authOptions: NextAuthOptions = {
   })],
   callbacks: {
     async jwt({ token, account }) {
-      if (!account) return token;
-      const response = await fetch((process.env.VVUE_INTERNAL_API || 'http://localhost:8080/back/api') + '/auth', {
-        method: 'POST', headers: { Authorization: 'Bearer ' + account.access_token }, cache: 'no-store',
-      });
-      if (!response.ok) throw new Error('VVUE 계정 연결 실패');
-      token.vvue = await response.json();
-      return token;
+      if (account?.access_token && account.refresh_token)
+        return {...token, ...(await exchange(account.access_token, account.refresh_token))};
+      if (typeof token.providerRefresh !== 'string') return {};
+      if (Number(token.validUntil) > Date.now() + 30000) return token;
+      const refresh = token.providerRefresh;
+      let task = pending.get(refresh);
+      if (!task) {
+        task = renew(refresh).finally(() => pending.delete(refresh));
+        pending.set(refresh, task);
+      }
+      const updated = await task;
+      return updated ? {...token, ...updated} : {};
     },
     async session({ session, token }) {
-      return { ...session, vvue: token.vvue };
+      return {...session, vvue: token.vvue};
+    },
+  },
+  events: {
+    async signOut({token}) {
+      if (typeof token?.providerRefresh === 'string') {
+        const result = await fetch(privateOidc + '/logout', {method:'POST', cache:'no-store',
+          body:new URLSearchParams({client_id:'vvue-web', refresh_token:token.providerRefresh})});
+        if (!result.ok && result.status !== 400) throw new Error('로그아웃 요청에 실패했습니다.');
+      }
     },
   },
 };

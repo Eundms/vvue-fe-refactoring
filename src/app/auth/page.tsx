@@ -13,11 +13,11 @@ export default function AuthPage() {
   const router = useRouter();
   const { data, status } = useSession();
   useEffect(() => {
-    const auth = (data as { vvue?: { userId: number; stage: LoginStatusType; accessToken: string; refreshToken: string } } | null)?.vvue;
+    const auth = (data as { vvue?: { userId: number; stage: LoginStatusType; accessToken: string } } | null)?.vvue;
     if (!auth) return;
     localStorage.setItem('userId', String(auth.userId));
     localStorage.setItem('accessToken', auth.accessToken);
-    localStorage.setItem('refreshToken', auth.refreshToken);
+    localStorage.removeItem('refreshToken');
     let active = true;
     api.get('/landing/stage').then(res => {
       if (!active) return;
