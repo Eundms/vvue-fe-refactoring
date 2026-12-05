@@ -129,5 +129,6 @@ export const getEachMemoryApi = async (scheduleMemoryId: number) => {
 };
 
 export async function editMemoryNote(memoryId: number, kind: 'day' | 'place', entryId: number, comment: string) {
-  await axios.put(`${apiUrl}/${memoryId}/notes/${kind}/${entryId}`, {comment});
+  const response = await axios.put(`${apiUrl}/${memoryId}/notes/${kind}/${entryId}`, {comment});
+  if (response.status !== 200) throw new Error('추억 수정 실패');
 }
