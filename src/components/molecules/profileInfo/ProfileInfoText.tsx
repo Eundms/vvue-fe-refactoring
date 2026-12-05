@@ -7,11 +7,12 @@ import { IoLogOutOutline } from 'react-icons/io5';
 
 interface IProfileInfoText {
   nickname: string | undefined;
+  statusMessage: string;
   birthday: string | undefined;
   email: string | undefined;
 }
 
-const ProfileInfoText = ({ nickname, birthday, email }: IProfileInfoText) => {
+const ProfileInfoText = ({ nickname, birthday, statusMessage, email }: IProfileInfoText) => {
   const router = useRouter();
   return (
     <div>
@@ -38,7 +39,8 @@ const ProfileInfoText = ({ nickname, birthday, email }: IProfileInfoText) => {
       </div>
       <div>
         <FontSelector fontInfo='pretendard-thin-sm'>{email}</FontSelector>
-        <FontSelector fontInfo='pretendard-thin-sm'>{birthday}</FontSelector>
+        {birthday && <p className="text-sm">생일 {birthday.replaceAll('-', '. ')}</p>}
+        {statusMessage && <p className="break-words text-sm">{statusMessage}</p>}
       </div>
     </div>
   );

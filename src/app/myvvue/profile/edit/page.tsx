@@ -24,11 +24,18 @@ export default function EditProfilePage() {
   const [message, setMessage] = useState('');
 
   const [nicknameDraft, setNicknameDraft] = useState<string>();
+  const [birthdayDraft, setBirthday] = useState<string>();
+  const [statusDraft, setStatusDraft] = useState<string>();
   const profile = data?.data;
   const nickname = nicknameDraft ?? profile?.nickname ?? '';
   const nicknameChanged = Boolean(profile && nickname.trim() !== profile.nickname);
+  const birthday = birthdayDraft ?? profile?.birthday ?? '';
+  const statusMessage = statusDraft ?? profile?.statusMessage ?? '';
+  const birthdayChanged = birthday !== (profile?.birthday ?? '');
+  const statusChanged = statusMessage.trim() !== (profile?.statusMessage ?? '');
   const canSave = Boolean(profile && nickname.trim() &&
-    (status === 'ready' || (status === 'empty' && nicknameChanged)));
+    (!birthdayChanged || birthday) &&
+    (status === 'ready' || (status === 'empty' && (nicknameChanged || birthdayChanged || statusChanged))));
 
   async function saveProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -40,10 +47,13 @@ export default function EditProfilePage() {
       const photo = await picker.current.exportPhoto();
       const pictureId = photo ? await getImageId(photo, 'USER_PROFILE') : undefined;
       if (photo && !pictureId) throw new Error('Photo upload failed');
-      await modifyUserInfoApi({
+      const result = await modifyUserInfoApi({
+        ...(birthdayChanged && {birthday}),
+        ...(statusChanged && {statusMessage: statusMessage.trim()}),
         ...(nicknameChanged && {nickname: nickname.trim()}),
         ...(pictureId && {pictureId}),
       });
+      if (result.status < 200 || result.status >= 300) throw new Error('Profile update failed');
       await refreshProfile();
       void mutate('marriedInfo');
       router.replace('/myvvue/profile');
@@ -66,6 +76,15 @@ export default function EditProfilePage() {
             onChange={(event: React.ChangeEvent<HTMLInputElement>) => setNicknameDraft(event.target.value)}>
             닉네임
           </InputItem>
+          <label className="block w-full px-2 font-semibold">생일
+            <input type="date" disabled={busy} value={birthday} onChange={e => setBirthday(e.target.value)}
+              className="mt-2 block w-full min-w-0 rounded-lg bg-navy-50 p-2 font-normal" />
+          </label>
+          <label className="block w-full px-2 font-semibold">한 줄 상태메시지
+            <input type="text" maxLength={80} disabled={busy} value={statusMessage}
+              onChange={e => setStatusDraft(e.target.value)} placeholder="지금의 기분을 남겨보세요"
+              className="mt-2 block w-full rounded-lg bg-navy-50 p-2 font-normal" />
+          </label>
         </> : <p role={error ? 'alert' : 'status'} className="text-sm text-gray-600">
           {error ? '내 프로필을 불러오지 못했어요.' : '내 프로필을 불러오는 중이에요.'}
         </p>}

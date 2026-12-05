@@ -24,7 +24,7 @@ const ProfileInfo = () => {
         <ProfileImages imgUrl1={me?.picture?.url} imgUrl2={spouse?.picture?.url} showPartner={paired} />
       </div>
       <div className={cls('col-span-2 content-center justify-center flex my-auto')}>
-        <ProfileInfoText nickname={me?.nickname || ''} birthday={relationship?.marriedDay || ''} email={me?.email || ''} />
+        <ProfileInfoText nickname={me?.nickname || ''} birthday={me?.birthday || ''} statusMessage={me?.statusMessage || ''} email={me?.email || ''} />
       </div>
     </div>
   );

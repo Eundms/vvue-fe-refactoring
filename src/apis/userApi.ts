@@ -8,6 +8,8 @@ export interface UserProps {
   id: number;
   nickname: string;
   email: string;
+  birthday: string | null;
+  statusMessage: string | null;
   picture: {
     id: number;
     url: string;
@@ -18,6 +20,7 @@ export type GenderType = 'MALE' | 'FEMALE';
 export interface ModifyUserProps {
   birthday: string;
   gender: GenderType;
+  statusMessage: string;
   nickname: string;
   pictureId?: number;
 }
