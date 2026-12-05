@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import {useSearchParams} from 'next/navigation';
 import moment from "moment-timezone";
+import {calendarCell, calendarDay} from 'utils/calendarDay';
 import MainCalendar from '@components/molecules/calendar/MainCalendar';
 import { ScheduleItem } from '@components/atoms/item/ScheduleItem';
 import { PlanTitleText } from '@components/atoms/text/PlanTitleText';
@@ -20,12 +21,9 @@ export default function Calendar() {
   const [isLoading, setIsLoading] = useState(true);
   
   const requestedDate = useSearchParams().get('date');
-  const [value, setValue] = useState(() => {
-    const day = moment.tz(requestedDate ?? '', 'YYYY-MM-DD', true, 'Asia/Seoul');
-    return requestedDate && day.isValid() ? day.toDate() : new Date();
-  });
+  const [value, setValue] = useState(() => calendarCell(requestedDate));
   const [nowScheduleList, setNowScheduleList] = useState<ScheduleTotalProps[]>([]);
-  const selectedDate = moment(value).tz("Asia/Seoul").format('YYYY-MM-DD');
+  const selectedDate = calendarDay(value);
   const setScheduleMemory = useSetAtom(ScheduleAtom);
   setScheduleMemory(selectedDate);
 

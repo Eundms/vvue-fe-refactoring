@@ -1,6 +1,6 @@
 import {defineConfig} from '@playwright/test';
 export default defineConfig({
-  testDir: '.', testMatch: 'map.spec.ts', workers: 1,
+  testDir: '.', testMatch: ['map.spec.ts', 'timezone.spec.ts'], workers: 1,
   reporter: [['list'], ['junit', {outputFile: 'harness-results/web.xml'}]],
   outputDir: 'harness-results/browser',
   use: {baseURL: 'http://127.0.0.1:6186', viewport: {width: 390, height: 844},
