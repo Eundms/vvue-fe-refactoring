@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionButton } from '@components/atoms/button/ActionButton';
 import {
   forwardRef, useEffect, useId, useImperativeHandle, useRef, useState,
   type KeyboardEvent, type PointerEvent, type ReactNode,
@@ -172,15 +173,12 @@ const ProfilePhotoPicker = forwardRef<ProfilePhotoPickerHandle, {
             event.target.value = '';
             if (selected) selectPhoto(selected);
           }} />
-        <label htmlFor={inputId} className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg bg-[#E5F0FF] px-4 text-sm font-semibold text-navy-700 peer-focus-visible:ring-2 peer-focus-visible:ring-navy-400 peer-disabled:opacity-50">
+        <label htmlFor={inputId} className="vvue-primary-button vvue-action vvue-action--secondary cursor-pointer peer-focus-visible:ring-2 peer-focus-visible:ring-navy-400 peer-disabled:opacity-50">
           <IoImages size={18} aria-hidden="true" />
           {image ? '다른 사진 선택' : '사진 선택'}
         </label>
       </div>
-      {file && <button type="button" disabled={disabled} onClick={clearPhoto}
-        className="min-h-[44px] rounded-lg px-2 text-sm font-medium text-gray-600 hover:text-navy-700 disabled:opacity-50">
-        사진 선택 취소
-      </button>}
+      {file && <ActionButton variant="quiet" disabled={disabled} onClick={clearPhoto}>사진 선택 취소</ActionButton>}
     </div>
     {status === 'loading' && <p className="text-sm text-gray-600" role="status">사진을 불러오는 중이에요.</p>}
     {status === 'error' && <p className="text-sm text-red-700" role="alert">사진을 열 수 없어요. 다른 사진을 선택해 주세요.</p>}

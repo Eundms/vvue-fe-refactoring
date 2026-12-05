@@ -1,11 +1,11 @@
 'use client';
 
+import { RedirectButton } from '@components/atoms/iconButtons/RedirectButton';
 import { ActionButton } from '@components/atoms/button/ActionButton';
-import Link from 'next/link';
 import {useRouter} from 'next/navigation';
 import {useState} from 'react';
 import useSWR from 'swr';
-import {IoArrowBack, IoCheckmarkCircle} from 'react-icons/io5';
+import {IoCheckmarkCircle} from 'react-icons/io5';
 import {getMarriedInfoApi} from 'apis/marriedApi';
 import {getEachMemoryApi, PlaceProps} from 'apis/memoryApi';
 import {usePaired} from 'context/CoupleGate';
@@ -39,8 +39,8 @@ export default function AnniversaryPage() {
       ? '지금은 열려 있는 기념일 추억이 없어요.' : '그날의 추억을 불러오고 있어요.';
   return <main className="relative flex h-full flex-col bg-white text-navy-900">
     <header className="flex shrink-0 items-center gap-3 border-b px-3 py-2">
-      {planning ? <button onClick={()=>setPlanning(false)} aria-label="추억으로 돌아가기" className="p-3"><IoArrowBack/></button>
-        : <Link href="/main" aria-label="홈으로" className="p-3"><IoArrowBack/></Link>}
+      {planning ? <RedirectButton onClick={()=>setPlanning(false)} label="추억으로 돌아가기" />
+        : <RedirectButton href="/main" label="홈으로" />}
       <h1 className="font-semibold">{planning ? '올해 결혼기념일 일정' : '그때 우리'}</h1>
     </header>
     {ready && planning ? <ScheduleCreateForm name="결혼기념일" date={event.dates!.current}

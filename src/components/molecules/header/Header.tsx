@@ -4,7 +4,7 @@ import FontSelector from '@components/atoms/fontSelector/FontSelector';
 import { usePathname, useSearchParams } from 'next/navigation';
 import React from 'react';
 import Link from 'next/link';
-import { IoArrowBack, IoSettingsOutline } from 'react-icons/io5';
+import { IoSettingsOutline } from 'react-icons/io5';
 import { menus } from 'constants/nav';
 import { cls } from 'utils/cls';
 import { RedirectButton } from '@components/atoms/iconButtons/RedirectButton';
@@ -49,9 +49,7 @@ const Header = () => {
             <FontSelector fontInfo='jua-regular-xl'>
               {pathname === '/settings' || (pathname === '/myvvue' && secondPathname === 'profile-photo') ? (
                 <>
-                  <Link href="/myvvue" aria-label="나의쀼로 돌아가기" className="absolute left-2 top-1 inline-flex h-11 w-11 items-center justify-center">
-                    <IoArrowBack size={20} aria-hidden="true" />
-                  </Link>
+                  <RedirectButton href="/myvvue" label="나의쀼로 돌아가기" className="absolute left-2 top-1" />
                   <h1>{pathname === '/settings' ? '설정' : '프로필 사진 변경'}</h1>
                 </>
               ) : pathname === '/notification' ||
