@@ -73,8 +73,9 @@ const Header = () => {
                   <div className={cls('absolute left-4 top-4')}>
                     <RedirectButton />
                   </div>
-                  {secondPathname === 'create' ? '추억 작성하기' : thirdPathname === 'edit' ? '내 추억 수정하기' : `${headerMemory}`}
-                  {/* {headerMemory} */}
+                  {secondPathname === 'create' ? '추억 작성하기' : thirdPathname === 'edit' ? '내 추억 수정하기' : (
+                    <h1 className="vvue-type-memory-name mx-14">{headerMemory}</h1>
+                  )}
                 </>
               ) : pathname === '/user' ? (
                 secondPathname === 'profile' ? (
