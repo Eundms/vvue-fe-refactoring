@@ -9,7 +9,7 @@ interface IBottomButtonProps {
   form?: string;
 }
 
-export type LABEL_TYPE = 'default' | '연결하기' | '시작하기' | '수정하기' | '저장하기';
+export type LABEL_TYPE = 'default' | '연결하기' | '시작하기' | '수정하기' | '저장하기' | '이날 장소 저장';
 
 export const BottomButton = ({ onClick, label, ...etc }: IBottomButtonProps) => {
   return (

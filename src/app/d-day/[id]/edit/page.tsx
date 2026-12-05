@@ -10,7 +10,6 @@ import { DateItem } from '@components/atoms/item/DateItem';
 import { BottomButton } from '@components/atoms/button/BottomButton';
 import moment from 'moment';
 import { toast } from 'react-toastify';
-import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { getEachScheduleApi } from 'apis/schedulesApi';
 import { updateVisitPlaces, updateScheduleApi, NewScheduleProps } from 'apis/schedulesApi';
@@ -32,7 +31,7 @@ export default function DDayCreate() {
   const id = pathname.split('/')[2];
   const scheduleId = Number(id);
   const date = useSearchParams().get('date');
-  const visit = date && nowRepeat !== 'NONREPEAT';
+  const visit = Boolean(date);
 
   useEffect(() => {
     let active = true;
@@ -44,6 +43,10 @@ export default function DDayCreate() {
       console.log(response);
 
       if (!response?.id) { setUnavailable(true); return; }
+      if (date && response.repeatCycle === 'NONREPEAT') {
+        router.replace(`/d-day/${scheduleId}/edit`);
+        return;
+      }
       setInputValue(response.scheduleName);
       setValue(response.scheduleDate);
       setPlaces(stopsFor(response));
@@ -53,7 +56,7 @@ export default function DDayCreate() {
 
     void fetchData(scheduleId).catch(()=>{ if (active) setUnavailable(true); });
     return () => { active = false; };
-  }, [scheduleId, date, attempt]);
+  }, [scheduleId, date, attempt, router]);
 
   // 일정명 입력 함수
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -107,9 +110,8 @@ export default function DDayCreate() {
   return (
     <div className='h-full overflow-y-auto pb-20'>
       <div className='mx-[8px]'>
-        {visit ? <header className="flex items-center justify-between gap-3 bg-white px-3 py-4">
+        {visit ? <header className="bg-white px-3 py-4">
           <div><strong>{inputValue}</strong><p className="text-sm text-gray-600">{date} 방문 계획</p></div>
-          <Link className="text-sm text-navy-700" href={`/d-day/${scheduleId}/edit`}>전체 일정 수정</Link>
         </header> : <>
         <InputItem value={inputValue} onChange={handleInputChange} inputType='INPUT'>
           일정명
@@ -132,7 +134,7 @@ export default function DDayCreate() {
         <PlannedPlaceInputs places={places} onChange={setPlaces} />
       </div>
 
-      <BottomButton onClick={handleSaveInput} label='수정하기' />
+      <BottomButton onClick={handleSaveInput} label={visit ? '이날 장소 저장' : '수정하기'} />
     </div>
   );
 }

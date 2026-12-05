@@ -1,7 +1,7 @@
 'use client';
 
 import FontSelector from '@components/atoms/fontSelector/FontSelector';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import React from 'react';
 import Link from 'next/link';
 import { IoArrowBack, IoSettingsOutline } from 'react-icons/io5';
@@ -11,6 +11,11 @@ import { RedirectButton } from '@components/atoms/iconButtons/RedirectButton';
 import { NotificationButton } from '@components/atoms/iconButtons/NotificationButton';
 import { useAtomValue } from 'jotai';
 import { headerMemoryAtom } from 'stores/headerStore';
+
+function ScheduleEditTitle() {
+  const date = useSearchParams().get('date');
+  return <>{date ? '이날 장소 수정' : '일정 수정하기'}</>;
+}
 
 const Header = () => {
   const headerMemory = useAtomValue(headerMemoryAtom);
@@ -59,7 +64,7 @@ const Header = () => {
                   {pathname === '/notification' && '내 알림'}
                   {pathname === '/favorites' && '즐겨찾기'}
                   {pathname === '/d-day' &&
-                    (secondPathname === 'create' ? '일정 추가하기' : thirdPathname === 'edit' ? '일정 수정하기' : '일정 상세')}
+                    (secondPathname === 'create' ? '일정 추가하기' : thirdPathname === 'edit' ? <ScheduleEditTitle /> : '일정 상세')}
                 </>
               ) : pathname === '/memory' ? (
                 <>

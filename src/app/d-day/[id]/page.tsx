@@ -21,13 +21,21 @@ export default function ScheduleDetail({params}: {params:{id:string}}) {
     <header className="mb-5 flex items-start justify-between gap-3">
       <div><h1 className="break-words text-xl text-navy-900" style={{fontFamily:'Jua, sans-serif'}}>{data.scheduleName}</h1>
         <p className="mt-1 text-sm text-[#687282]"><time>{date || data.scheduleDate}</time> · {cycle}</p></div>
-      <Link href={`/d-day/${data.id}/edit${date ? '?date='+encodeURIComponent(date) : ''}`} aria-label="일정 수정" title="일정 수정"
+      <Link href={`/d-day/${data.id}/edit`} aria-label="일정 수정" title="일정 수정"
         className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-navy-700 hover:bg-navy-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-navy-500">
         <IoPencilOutline size={18} aria-hidden="true" />
       </Link>
     </header>
     <section aria-labelledby="planned-heading">
-      <h2 id="planned-heading" className="mb-2" style={{fontFamily:'Jua, sans-serif'}}>방문 예정 장소</h2>
+      <div className="mb-2 flex items-center justify-between gap-3">
+        <h2 id="planned-heading" style={{fontFamily:'Jua, sans-serif'}}>방문 예정 장소</h2>
+        {date && data.repeatCycle !== 'NONREPEAT' && (
+          <Link href={`/d-day/${data.id}/edit?date=${encodeURIComponent(date)}`}
+            className="inline-flex min-h-[44px] items-center rounded-lg px-2 text-sm text-navy-700 focus-visible:outline">
+            이날 장소 수정
+          </Link>
+        )}
+      </div>
       {stops.some(p => p.lat != null && p.lng != null) && <VisitMap stops={stops}/>}
       {stops.length ? <ol className="divide-y divide-navy-50">{stops.map((stop,i) =>
         <li key={i} className="flex items-start gap-2 py-3"><span aria-hidden="true" style={{fontFamily:'Jua, sans-serif'}} className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-navy-600 text-sm text-white">{i+1}</span>

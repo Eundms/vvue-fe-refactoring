@@ -83,6 +83,7 @@ test('서울 성동구 최신 방문 열기와 공유 사진을 쓴 방문 삭�
         await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('서울특별시 성동구 뚝섬로');
         await expect(page.getByRole('link', {name:'카카오맵으로 보기'})).toHaveAttribute('href',
           'https://map.kakao.com/link/map/' + encodeURIComponent(placeName) + ',37.546,127.04');
+        await expect(page.getByRole('link', {name:'이날 장소 수정'})).toHaveCount(0);
         await page.getByRole('link', {name:'일정 수정'}).click();
         await expect(page).toHaveURL(new RegExp('/d-day/' + scheduleId + '/edit$'));
         await expect(page.getByText('서울특별시 성동구 뚝섬로', {exact:true})).toBeVisible();
@@ -314,7 +315,7 @@ test('나의쀼에서 알림함과 서비스 설정으로 각각 이동한다', 
 
 test('반복 일정의 방문 장소와 추억 기본 장소는 회차별로 유지된다', async ({page}) => {
   await login(page, 'sky');
-  const title = '월말 데이트 ' + randomUUID().slice(0, 8);
+  let title = '월말 데이트 ' + randomUUID().slice(0, 8);
   const original = '서울숲';
   const replacement = '북서울미술관';
   const {scheduleId} = await api(page, '/schedules', 'POST', {
@@ -329,10 +330,23 @@ test('반복 일정의 방문 장소와 추억 기본 장소는 회차별로 유
   try {
     await openVisit('2025-03-31');
     await page.getByRole('link', {name:'일정 수정'}).click();
+    await expect(page).toHaveURL(new RegExp('/d-day/' + scheduleId + '/edit$'));
+    await expect(page.getByRole('button', {name:'2025-01-31'})).toBeVisible();
+    await expect(page.getByRole('button', {name:'매달 반복'})).toBeVisible();
+    const scheduleName = page.getByRole('textbox').first();
+    await expect(scheduleName).toHaveValue(title);
+    title += ' 수정';
+    await scheduleName.fill(title);
+    await page.getByRole('button', {name:'수정하기', exact:true}).click();
+    await expect(page.getByRole('heading', {name:title})).toBeVisible();
+    await openVisit('2025-03-31');
+    await page.getByRole('link', {name:'이날 장소 수정'}).click();
+    await expect(page.getByText('2025-03-31 방문 계획')).toBeVisible();
+    await expect(page.getByText('반복 유무', {exact:true})).toHaveCount(0);
     await page.getByRole('button', {name:original, exact:true}).click();
     await page.getByLabel('장소 이름').fill(replacement);
     await page.getByRole('button', {name:'이름만 저장'}).click();
-    await page.getByRole('button', {name:'수정하기'}).click();
+    await page.getByRole('button', {name:'이날 장소 저장'}).click();
     await expect(page.getByRole('heading', {name:title})).toBeVisible();
 
     for (const [date, first] of [['2025-03-31', replacement], ['2025-05-31', original], ['2025-01-31', original]]) {
