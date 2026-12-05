@@ -11,7 +11,7 @@ export interface UserProps {
   picture: {
     id: number;
     url: string;
-  };
+  } | null;
 }
 
 export type GenderType = 'MALE' | 'FEMALE';
@@ -31,7 +31,7 @@ export const getUserInfoApi = async () => {
   return res;
 };
 
-export const modifyUserInfoApi = async (props: ModifyUserProps) => {
+export const modifyUserInfoApi = async (props: ModifyUserProps | Pick<Required<ModifyUserProps>, 'pictureId'>) => {
   const res = await axios.put<UserProps>(`${apiUrl}`, props);
   return res;
 };

@@ -1,0 +1,50 @@
+.zoom {
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  flex: 1;
+  height: 40px;
+  min-width: 0;
+}
+
+.zoom::-webkit-slider-runnable-track {
+  background: #b7d5ff;
+  border-radius: 9999px;
+  height: 4px;
+}
+
+.zoom::-moz-range-track {
+  background: #b7d5ff;
+  border-radius: 9999px;
+  height: 4px;
+}
+
+.zoom::-webkit-slider-thumb {
+  appearance: none;
+  background: #2e86ff;
+  border: 2px solid white;
+  border-radius: 50%;
+  height: 20px;
+  margin-top: -8px;
+  width: 20px;
+}
+
+.zoom::-moz-range-thumb {
+  background: #2e86ff;
+  border: 2px solid white;
+  border-radius: 50%;
+  box-sizing: border-box;
+  height: 20px;
+  width: 20px;
+}
+
+.zoom:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid #2e86ff;
+  outline-offset: 2px;
+}
+
+.zoom:disabled {
+  cursor: default;
+  opacity: 0.5;
+}

@@ -1,6 +1,6 @@
 import { uploadImageApi, uploadMultiImageApi, USED_FOR } from 'apis/pictureApi';
 
-export const getImageId = async (file: FileList, usedFor : USED_FOR) => {
+export const getImageId = async (file: File | FileList, usedFor : USED_FOR) => {
   const result = await uploadImageApi(file, usedFor);
   if (result.status === 200) {
     return result.data.pictureId;

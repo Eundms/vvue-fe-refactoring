@@ -5,10 +5,11 @@ import { InputItem } from '@components/atoms/item/InputItem';
 import { DateItem } from '@components/atoms/item/DateItem';
 import moment from 'moment';
 import FontSelector from '@components/atoms/fontSelector/FontSelector';
-import Image from 'next/image';
 import useSWR from 'swr';
-import { ModifyUserProps, getUserInfoApi, modifyUserInfoApi } from 'apis/userApi';
-import { IoImage } from 'react-icons/io5';
+import { getUserInfoApi, modifyUserInfoApi } from 'apis/userApi';
+import ProfilePhotoPicker, {
+  type PhotoStatus, type ProfilePhotoPickerHandle,
+} from '@components/molecules/profileInfo/ProfilePhotoPicker';
 import { getImageId } from 'utils/uploadImage';
 import Modal from '@components/atoms/modal/Modal';
 import AgreeDisagreeButton from '@components/atoms/button/AgreeDisagreeButton';
@@ -41,25 +42,16 @@ export default function UserProfilePage() {
   const userInfoData = useSWR('userinfo', () => getUserInfoApi());
   const { data } = userInfoData;
   const router = useRouter();
-  const [profileImage, setProfileImage] = useState<string>('');
-  const [profileImageFile, setProfileImageFile] = useState<FileList>();
+  const photoPicker = useRef<ProfilePhotoPickerHandle>(null);
+  const saving = useRef(false);
+  const [photoStatus, setPhotoStatus] = useState<PhotoStatus>('empty');
+  const [busy, setBusy] = useState(false);
   const [nicknameDraft, setNicknameDraft] = useState<string>();
   const nickname = nicknameDraft ?? data?.data?.nickname ?? '';
   const [birthday, setBirthday] = useState(new Date());
   const selectedBirthday = moment(birthday).format('YYYY-MM-DD');
   const [gender, setGender] = useState<GenderType>();
   const [openModal, setOpenModal] = useState<boolean>(false);
-  const handleProfileImage = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const targetFiles = event.target.files as FileList;
-    const targetFilesArray = Array.from(targetFiles);
-    console.log(targetFilesArray);
-    const selectedFiles = targetFilesArray.map((file) => {
-      return URL.createObjectURL(file);
-    });
-    console.log(selectedFiles);
-    setProfileImageFile(targetFiles);
-    setProfileImage(selectedFiles[0]);
-  };
   const handleNicknameChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setNicknameDraft(event.target.value);
   };
@@ -76,55 +68,33 @@ export default function UserProfilePage() {
 
   // 입력 값 저장
   const handleSaveInput = async () => {
+    if (saving.current || photoStatus === 'loading' || photoStatus === 'error') return;
     if (!selectedBirthday || !nickname.trim() || !gender) {
       setOpenModal(true);
       return;
     }
-    const pictureId = profileImageFile ? await getImageId(profileImageFile, 'USER_PROFILE') : undefined;
-    if (profileImageFile && !pictureId) { toast('사진을 저장하지 못했어요.'); return; }
-    const res = await modifyUserInfoApi({birthday: selectedBirthday, gender, nickname: nickname.trim(), pictureId});
-    if (res.status === 200) {
+    saving.current = true;
+    setBusy(true);
+    try {
+      const photo = await photoPicker.current?.exportPhoto();
+      const pictureId = photo ? await getImageId(photo, 'USER_PROFILE') : undefined;
+      if (photo && !pictureId) { toast('사진을 저장하지 못했어요.'); return; }
+      await modifyUserInfoApi({birthday: selectedBirthday, gender, nickname: nickname.trim(), pictureId});
       toast('프로필을 저장했어요.');
       router.replace(pendingInvite() ? '/invite' : '/main');
-    } else toast('프로필을 저장하지 못했어요.');
+    } catch {
+      toast('프로필을 저장하지 못했어요.');
+    } finally {
+      saving.current = false;
+      setBusy(false);
+    }
   };
 
   return (
     <>
       <main ref={scrollArea} className={styles.profile}>
       <div className='flex min-h-full flex-col items-center gap-2 px-4 pt-8 pb-[max(2rem,env(safe-area-inset-bottom))]'>
-      <form className='flex w-full justify-center items-center flex-shrink-0'>
-        <label
-          className=' border border-navy-50 w-[200px] h-[200px]  rounded-full flex justify-center items-center'
-          htmlFor='profileImage'
-        >
-          <div className='w-full h-full '>
-            {profileImage ? (
-              <Image
-                src={profileImage}
-                alt={'프로필 이미지'}
-                width={200}
-                height={200}
-                  className='rounded-full w-full h-full object-cover'
-                  
-              />
-            ) : (
-              <div
-                className={`text-2xl flex items-center justify-center gap-2 border rounded-full border-navy-100 text-navy-100 aspect-square `}
-              >
-                <IoImage />
-              </div>
-            )}
-          </div>
-        </label>
-        <input
-          type='file'
-          id='profileImage'
-          className='hidden'
-          accept='image/*'
-          onChange={handleProfileImage}
-        />
-      </form>
+      <ProfilePhotoPicker ref={photoPicker} disabled={busy} onStatusChange={setPhotoStatus} />
       <InputItem
         gender={gender}
         handleChooseMale={handleChooseMale}
@@ -146,7 +116,7 @@ export default function UserProfilePage() {
           입력하신 정보는 소중한 배우자에게만 보이며, 서비스 최적화를 위해서 사용됩니다.
         </FontSelector>
       </div>
-      <button type='button' onClick={handleSaveInput} className='mt-4 w-full rounded-lg bg-navy-400 py-2 text-white'>
+      <button type='button' onClick={handleSaveInput} disabled={busy || photoStatus === 'loading' || photoStatus === 'error'} className='mt-4 w-full rounded-lg bg-navy-400 py-2 text-white disabled:opacity-50'>
         <FontSelector fontInfo='pretendard-bold-lg'>시작하기</FontSelector>
       </button>
       </div>
