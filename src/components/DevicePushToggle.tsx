@@ -28,7 +28,7 @@ export default function DevicePushToggle() {
       setBusy(false);
     }
   }
-  return <section className="mx-2 mt-2 rounded-lg bg-white px-4 py-3 text-sm">
+  return <section className="mt-2 rounded-lg bg-white px-4 py-3 text-sm">
     <SettingSwitch label="이 기기에서 푸시 알림 받기" checked={enabled} disabled={busy || !supported} onChange={toggle} />
     {!busy && !supported && <p className="mt-2 text-gray-600">HTTPS로 접속해 주세요. iPhone에서는 홈 화면에 추가한 VVUE에서 켤 수 있어요.</p>}
     {message && <p role="status" className="mt-2 text-gray-600">{message}</p>}

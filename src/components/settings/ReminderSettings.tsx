@@ -34,7 +34,7 @@ export function useNotificationSettings() {
   return {data, busy, save, message:failed ? '저장하지 못했어요. 다시 시도해 주세요.' : error ? '설정을 불러오지 못했어요.' : ''};
 }
 
-export const card = 'mx-2 mt-2 rounded-lg bg-white px-4 py-3 text-sm';
+export const card = 'mt-2 rounded-lg bg-white px-4 py-3 text-sm';
 export default function ReminderSettings() {
   const {data, busy, save, message} = useNotificationSettings();
   return <section className={card}>
