@@ -47,6 +47,7 @@ export const ScheduleItem = ({
   const currentDate = moment(today, 'YYYY-MM-DD');
   const calendarSchedule = calendarPlan || calendarFix;
   const ddaySchedule = ddayFix || ddayPlan;
+  const ownMemoryId = calendarSchedule?.wroteMemory ? calendarSchedule.memoryId : undefined;
 
   // 일정을 꾹 눌렀을 때 수정/삭제 버튼이 뜨도록 만들기 위한 변수와 함수
   const [enabled, setEnabled] = React.useState(true);
@@ -119,7 +120,7 @@ export const ScheduleItem = ({
     <>
       {calendarType === 'CALENDAR' ? (
         <div>
-          {moment(calendarSchedule?.scheduleResDto.curDate, 'YYYY-MM-DD').isBefore(currentDate) ? (
+          {(ownMemoryId || moment(calendarSchedule?.scheduleResDto.curDate, 'YYYY-MM-DD').isBefore(currentDate)) ? (
             <div className='p-[16px] border-b border-b-[#9E9E9E] flex justify-between static'>
               <div className='flex'>
                 <div>
@@ -133,8 +134,8 @@ export const ScheduleItem = ({
               </div>
               <div className='inline-block ps-[4px]'>
                 <div className="flex gap-1">
-                  {calendarSchedule?.wroteMemory && calendarSchedule?.memoryId ? (
-                    <ActionIconButton action="view" label="추억 보기" href={`/memory/${calendarSchedule.memoryId}`} />
+                  {ownMemoryId ? (
+                    <ActionIconButton action="edit" label="내 추억 수정" href={`/memory/${ownMemoryId}/edit`} />
                   ) : (
                     <ActionIconButton action="add" label="추억 작성" href={`/memory/create?${new URLSearchParams({
                       scheduleId: String(scheduleId), scheduleName, scheduleDate
