@@ -120,3 +120,29 @@ test('KAN-8 닉네임 편집 중 키보드를 유지한 가로 회전', async ({
     await expect(page.getByText('모든 정보를 입력해 주세요!')).toBeVisible();
   }
 });
+
+test('낮은 달력에서 빈 날짜의 일정 추가와 목록 끝까지 터치로 도달한다', async ({page}) => {
+  await page.setViewportSize({width:360,height:520});
+  await login(page, 'sky');
+  const date = '2032-03-14';
+  const daily = '**/calendar-daily?*';
+  await page.route(daily, route => route.fulfill({json:{schedules:[]}}));
+  await page.goto('/calendar?date=' + date);
+  async function swipeTo(control: Locator) {
+    await control.waitFor();
+    for (let i=0; i<12 && !await reachable(control); i++) await swipeUp(page,110,380);
+    await expect.poll(() => reachable(control)).toBe(true);
+  }
+  const add = page.getByRole('link',{name:'일정 추가',exact:true});
+  await swipeTo(add);
+  await add.tap();
+  await expect(page).toHaveURL('/d-day/create?date=' + date);
+  await page.unroute(daily);
+  const schedules = Array.from({length:9}, (_,index) => ({scheduleResDto:{
+    id:index+1, curDate:date, scheduleDate:date, scheduleName:'터치 일정 '+index,
+    dateType:'NORMAL', repeatCycle:'NONREPEAT', plannedStops:[]
+  }}));
+  await page.route(daily, route => route.fulfill({json:{schedules}}));
+  await page.goto('/calendar?date=' + date);
+  await swipeTo(page.getByText('터치 일정 8',{exact:true}));
+});
