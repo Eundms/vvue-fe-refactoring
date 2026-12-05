@@ -49,3 +49,5 @@ next-env.d.ts
 *.secret.yml
 *.private-key
 *.js.map
+
+/public/vvue-reconnect.html

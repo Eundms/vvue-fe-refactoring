@@ -1,6 +1,6 @@
 import React from 'react';
 import { cls } from 'utils/cls';
-import FontSelector from '../fontSelector/FontSelector';
+import './primary-button.css';
 
 interface IBottomButtonProps {
   onClick: (e: any) => void;
@@ -22,11 +22,9 @@ export const BottomButton = ({ onClick, label, leadingAction, ...etc }: IBottomB
       <button
         onClick={onClick}
         {...etc}
-        className={cls(
-          'w-full py-2 rounded-lg text-white  bg-navy-400 justify-center content-center text-center disabled:opacity-50'
-        )}
+        className='vvue-primary-button w-full py-2 disabled:opacity-50'
       >
-        <FontSelector fontInfo='pretendard-bold-lg'>{label}</FontSelector>
+        {label}
       </button>
     </div>
   );

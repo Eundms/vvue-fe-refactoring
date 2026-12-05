@@ -1,0 +1,7 @@
+.vvue-primary-button {
+  background-color: #2e86ff;
+  color: white;
+  border-radius: 0.5rem;
+  font: 700 1.125rem/1.75rem system-ui, -apple-system, "Malgun Gothic", sans-serif;
+  text-align: center;
+}
