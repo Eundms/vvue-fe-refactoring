@@ -7,7 +7,8 @@ import LabelInput from '@components/atoms/input/LabelInput';
 import {MemoryCommentInput, MemoryForm} from '@components/memory/MemoryForm';
 import { MainWrapper } from '@components/atoms/wrapper/MainWrapper';
 import { GetEachMemoryProps, CreatePlaceProps, createMemoryApi, updateMemoryApi } from 'apis/memoryApi';
-import {useRef} from 'react';
+import {useRef, useState} from 'react';
+import {uploadMemoryPhotos} from './photoUpload';
 import {ActionButton, ActionLink} from '@components/atoms/button/ActionButton';
 import {uploadImageApi} from 'apis/pictureApi';
 import MemoryPhotos, {DraftPhoto} from './MemoryPhotos';
@@ -49,18 +50,7 @@ export default function MemoryEditor({scheduleId, scheduleName, scheduleDate, pl
     placeMemories:rows ?? (places.length ? places.map(placeRow) : [placeRow()]),
     comment:own?.comment ?? '', cover:(own?.picture ? [own.picture] : []) as DraftPhoto[],
   }});
-  async function photoId(photo: DraftPhoto) {
-    if (!(photo instanceof File)) return photo.id;
-    const cached = uploaded.current.get(photo);
-    if (cached) return cached;
-    const selection = new DataTransfer();
-    selection.items.add(photo);
-    const res = await uploadImageApi(selection.files, 'MARRIED_RELATED');
-    const id = res.data?.pictureId;
-    if (res.status !== 200 || !Number.isSafeInteger(id)) throw new Error('upload');
-    uploaded.current.set(photo, id);
-    return id as number;
-  }
+  const [saveLabel, setSaveLabel] = useState('저장하기');
   const { control, handleSubmit } = useFormReturn;
   const { fields, append, remove } = useFieldArray({
     name: 'placeMemories',
@@ -77,14 +67,17 @@ export default function MemoryEditor({scheduleId, scheduleName, scheduleDate, pl
     }
     saving.current = true;
     try {
-      const pictureId = draft.cover.length ? await photoId(draft.cover[0]) : null;
-      const placeMemories = [];
-      for (const row of draft.placeMemories.filter(row => row.placeName.trim())) {
-        const pictureIds = [];
-        for (const photo of row.photos) pictureIds.push(await photoId(photo));
-        placeMemories.push({entryId:row.entryId, rating:row.rating, comment:row.comment, pictureIds,
-          place:{...row.place, place_name:row.placeName.trim()} as CreatePlaceProps});
-      }
+      const rows = draft.placeMemories.filter(row => row.placeName.trim());
+      const photoId = await uploadMemoryPhotos([...draft.cover, ...rows.flatMap(row => row.photos)], uploaded.current,
+        async file => {
+          const res = await uploadImageApi(file, 'MARRIED_RELATED');
+          const id = res.data?.pictureId;
+          if (res.status !== 200 || !Number.isSafeInteger(id)) throw new Error('upload');
+          return id;
+        }, (done, total) => setSaveLabel(done < total ? `사진 올리는 중 · ${done}/${total}` : '추억 저장 중'));
+      const pictureId = draft.cover.length ? photoId(draft.cover[0]) : null;
+      const placeMemories = rows.map(row => ({entryId:row.entryId, rating:row.rating, comment:row.comment,
+        pictureIds:row.photos.map(photoId), place:{...row.place, place_name:row.placeName.trim()} as CreatePlaceProps}));
       const data = {comment:draft.comment, pictureId, placeMemories};
       const result = memory ? await updateMemoryApi(memory.id, data)
         : await createMemoryApi({...data, pictureId:pictureId!, scheduleId, scheduleName, scheduleDate});
@@ -96,6 +89,7 @@ export default function MemoryEditor({scheduleId, scheduleName, scheduleDate, pl
     } catch {
       toast.error('추억을 저장하지 못했어요. 다시 시도해 주세요.');
     } finally {
+      setSaveLabel('저장하기');
       saving.current = false;
     }
   });
@@ -103,6 +97,7 @@ export default function MemoryEditor({scheduleId, scheduleName, scheduleDate, pl
   return <MemoryForm
     id={memory ? "editMemory" : "createMemory"}
     disabled={useFormReturn.formState.isSubmitting}
+    saveLabel={saveLabel}
     onSubmit={saveHandler}
     overlay={component}
     cancel={memory && !useFormReturn.formState.isSubmitting &&
