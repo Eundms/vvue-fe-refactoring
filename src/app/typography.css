@@ -22,9 +22,15 @@
   font-family: var(--vvue-font-ui);
 }
 .vvue-type-title { font-size: 1.25rem; line-height: 1.4; font-weight: 700; }
+.vvue-type-header-title { font-size: 1.25rem; line-height: 1.4; }
+.vvue-type-tab-label { font-size: .8125rem; line-height: 1.5; }
+.vvue-type-header-title,
+.vvue-type-tab-label,
 .vvue-type-memory-name {
   font-family: Jua, var(--vvue-font-ui);
   font-weight: 400;
+}
+.vvue-type-memory-name {
   word-break: keep-all;
   overflow-wrap: anywhere;
 }

@@ -55,7 +55,7 @@ export const NavItemButton: FC<NavItemButtonProps> = ({ to = '/', label = 'defau
         <div className={cls('flex flex-col items-center')}>
           {pathname === to ? <IconComponent fontSize='24' /> : <UnClickComponent fontSize='24' />}
           <div className={cls('mt-1')}>
-            <FontSelector variant="caption">{label}</FontSelector>
+            <FontSelector variant="tab-label">{label}</FontSelector>
           </div>
         </div>
       </Link>
