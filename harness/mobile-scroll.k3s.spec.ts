@@ -1,7 +1,7 @@
 import {expect, test, type Locator, type Page} from '@playwright/test';
 import {api, login} from './k3sAccounts';
 
-test.use({isMobile:true, hasTouch:true, viewport:{width:375,height:667}});
+test.use({serviceWorkers:'block', isMobile:true, hasTouch:true, viewport:{width:375,height:667}});
 
 async function swipeUp(page: Page, x: number, y: number, stepSize = 15) {
   const session = await page.context().newCDPSession(page);

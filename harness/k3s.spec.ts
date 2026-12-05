@@ -343,7 +343,7 @@ test('반복 일정의 방문 장소와 추억 기본 장소는 회차별로 유
     await page.getByRole('link', {name:'이날 장소 수정'}).click();
     await expect(page.getByText('2025-03-31 방문 계획')).toBeVisible();
     await expect(page.getByText('반복 유무', {exact:true})).toHaveCount(0);
-    await page.getByRole('button', {name:original, exact:true}).click();
+    await page.getByRole('button', {name:original + ' 수정', exact:true}).click();
     await page.getByLabel('장소 이름').fill(replacement);
     await page.getByRole('button', {name:'이름만 저장'}).click();
     await page.getByRole('button', {name:'이날 장소 저장'}).click();
