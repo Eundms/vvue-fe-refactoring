@@ -1,4 +1,5 @@
-import { AppRouterInstance } from "next/dist/shared/lib/app-router-context";
+import type {useRouter} from "next/navigation";
+type AppRouterInstance = ReturnType<typeof useRouter>;
 
 export type LoginStatusType = 'init' | 'logged' | 'authed' | 'coded' | 'complete';
 export const loadingActions: Record<LoginStatusType, (router: AppRouterInstance) => void> = {

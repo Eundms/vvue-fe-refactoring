@@ -1,4 +1,5 @@
 'use client';
+import {useParams} from 'next/navigation';
 
 import {type FormEvent, useRef, useState} from 'react';
 import Link from 'next/link';
@@ -8,7 +9,8 @@ import Loading from '@components/atoms/loading/Loading';
 import {editMemoryNote, getEachMemoryApi} from 'apis/memoryApi';
 import {getUserInfoApi} from 'apis/userApi';
 
-export default function EditMemoryPage({params}: {params: {id: string}}) {
+export default function EditMemoryPage() {
+  const params = useParams<{id: string}>();
   const {id} = params;
   const router = useRouter();
   const {data: viewer, error: viewerError} = useSWR('myInfo', getUserInfoApi);

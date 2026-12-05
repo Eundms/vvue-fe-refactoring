@@ -16,14 +16,12 @@ const withPWA = require('next-pwa')({
 });
 const nextConfig = withPWA({
   reactStrictMode: true,
-  swcMinify: true,
   compiler: {
     styledComponents: true,
   },
   output: 'standalone',
 
   experimental: {
-    appDir: true,
     cpus: 2,
   },
   images: {

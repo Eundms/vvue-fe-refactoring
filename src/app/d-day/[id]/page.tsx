@@ -1,4 +1,5 @@
 'use client';
+import {useParams} from 'next/navigation';
 
 import Loading from '@components/atoms/loading/Loading';
 import ScheduleUnavailable from '@components/ScheduleUnavailable';
@@ -11,7 +12,8 @@ import VisitMap from '@components/VisitMap';
 import StopAddress from '@components/StopAddress';
 import {getEachScheduleApi, stopsFor} from 'apis/schedulesApi';
 
-export default function ScheduleDetail({params}: {params:{id:string}}) {
+export default function ScheduleDetail() {
+  const params = useParams<{id: string}>();
   const date = useSearchParams().get('date');
   const {data, isLoading, isValidating, mutate} = useSWR(['schedule-detail',params.id,date], () => getEachScheduleApi(Number(params.id),date), {revalidateOnMount:true});
   const stops = useMemo(() => data?.id ? stopsFor(data) : [], [data]);
