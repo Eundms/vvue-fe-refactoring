@@ -53,7 +53,7 @@ export default function PlannedPlaceInputs({ places, onChange }: Props) {
       <div className="flex flex-col gap-2 text-[#424242]">
         {places.map((place,i)=><div key={i} className="flex items-center gap-2 border-b border-navy-50 py-2">
           <span aria-hidden="true" style={{fontFamily:"Jua, sans-serif"}} className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-navy-600 text-sm text-white">{i+1}</span>
-          <button type="button" className="min-w-0 flex-1 truncate py-1 text-left text-sm font-semibold text-navy-900" onClick={()=>open(i)}><span className="block truncate">{place.name}</span><StopAddress stop={place}/>{place.memo && <span className="mt-0.5 block truncate text-xs font-normal text-[#676f7b]">{place.memo}</span>}</button>
+          <ActionButton variant="quiet" className="min-w-0 flex-1 flex-col !items-start !gap-0 text-left" aria-label={place.name + ' 수정'} onClick={()=>open(i)}><span className="block truncate">{place.name}</span><StopAddress stop={place}/>{place.memo && <span className="mt-0.5 block truncate text-xs font-normal text-[#676f7b]">{place.memo}</span>}</ActionButton>
           {i>0 && <button type="button" className="grid h-11 w-11 place-items-center rounded-lg bg-navy-50 text-navy-700" aria-label={place.name+' 위로'} onClick={()=>{
             const next=places.slice(); [next[i-1],next[i]]=[next[i],next[i-1]]; onChange(next);
           }}><IoChevronUp aria-hidden="true" size={18}/></button>}
