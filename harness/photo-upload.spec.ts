@@ -27,7 +27,12 @@ test('camera photos shrink and retries preserve order and uploaded IDs', async (
     let fail = true;
     const calls: string[] = [];
     let transferred = 0;
+    let active = 0;
+    let peak = 0;
     const upload = async (file:File) => {
+      peak = Math.max(peak, ++active);
+      await new Promise(resolve => setTimeout(resolve, 40));
+      active--;
       calls.push(file.name);
       if (fail && file.name === 'b.jpg') throw new Error('offline');
       transferred += file.size;
@@ -38,9 +43,10 @@ test('camera photos shrink and retries preserve order and uploaded IDs', async (
     fail = false;
     const id = await uploadMemoryPhotos(photos, cache, upload, () => {});
     const image = await createImageBitmap(await prepareMemoryPhoto(files[0]));
-    return {ids:photos.map(id), calls, rejected, original:jpeg.size * files.length, transferred, width:image.width, height:image.height};
+    return {peak, ids:photos.map(id), calls, rejected, original:jpeg.size * files.length, transferred, width:image.width, height:image.height};
   });
   console.log('JPEG bytes before/after', result.original, result.transferred);
+  expect(result.peak).toBe(1);
   expect(result.rejected).toBe(true);
   expect(result.calls.sort()).toEqual(['a.jpg','b.jpg','b.jpg','c.jpg']);
   expect(result.ids).toEqual([97,91,98,97,99]);
