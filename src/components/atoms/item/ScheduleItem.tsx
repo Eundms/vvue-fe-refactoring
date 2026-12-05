@@ -9,7 +9,8 @@ import ActionIconButton from '../button/ActionIconButton';
 import { useLongPress } from 'use-long-press';
 import FontSelector from '../fontSelector/FontSelector';
 import { useRouter } from 'next/navigation';
-import ModalWithButtons from '@components/organisms/modalWithButtons/ModalWithButtons';
+import ScheduleDeleteDialog from '@components/organisms/modalWithButtons/ScheduleDeleteDialog';
+import {ActionButton} from '@components/atoms/button/ActionButton';
 import { ScheduleProps, ScheduleTotalProps } from 'apis/schedulesApi';
 
 // 고정 일정 또는 새로 계획한 일정
@@ -135,11 +136,11 @@ export const ScheduleItem = ({
                   {calendarSchedule?.wroteMemory && calendarSchedule?.memoryId ? (
                     <ActionIconButton action="view" label="추억 보기" href={`/memory/${calendarSchedule.memoryId}`} />
                   ) : (
-                    <ActionIconButton action="edit" label="추억 작성" href={`/memory/create?${new URLSearchParams({
+                    <ActionIconButton action="add" label="추억 작성" href={`/memory/create?${new URLSearchParams({
                       scheduleId: String(scheduleId), scheduleName, scheduleDate
                     })}`} />
                   )}
-                  <ActionIconButton action="delete" label="일정 삭제" onClick={deleteSchedule} />
+                  {itemType === 'NORMAL' && <ActionIconButton action="delete" label="일정 삭제" onClick={deleteSchedule} />}
                 </div>
               </div>
             </div>
@@ -198,49 +199,25 @@ export const ScheduleItem = ({
             >
               <FontSelector fontInfo='pretendard-regular-lg'>
                 <div>
-                  <button
-                    onClick={clickUpdate}
-                    className='w-[85px] h-[46px] border-b border-gray-500 rounded-t-[8px] hover:bg-gray-200'
-                  >
-                    수정
-                  </button>
+                  <ActionButton variant="quiet" className="w-full" onClick={clickUpdate}>수정</ActionButton>
                 </div>
                 <div>
                   {itemType === 'NORMAL' ? (
-                    <button
-                      onClick={clickDelete}
-                      className='w-[85px] h-[46px] border-b border-gray-500 hover:bg-gray-200'
-                    >
-                      삭제
-                    </button>
+                    <ActionButton variant="quiet" className="w-full" onClick={clickDelete}>삭제</ActionButton>
                   ) : null}
                 </div>
                 <div>
-                  <button
-                    onClick={clickClose}
-                    className='w-[85px] h-[46px] rounded-b-[8px] hover:bg-gray-200'
-                  >
-                    닫기
-                  </button>
+                  <ActionButton variant="quiet" className="w-full" onClick={clickClose}>닫기</ActionButton>
                 </div>
               </FontSelector>
             </div>
           ) : null}
         </div>
       )}
-      {/* 삭제 눌렀을 때 뜨는 모달창들 */}
-      {openStatus === true ? (
-        <ModalWithButtons pageType='DDAY' openModal={openStatus} scheduleId={scheduleId}>
-          <div>예정된 일정을</div>
-          <div>삭제하시겠습니까?</div>
-        </ModalWithButtons>
-      ) : null}
-      {openDeleteStatus === true ? (
-        <ModalWithButtons pageType='DDAY' openModal={openDeleteStatus} scheduleId={scheduleId}>
-          <div>해당 일정과 추억을 함께</div>
-          <div>삭제하시겠습니까?</div>
-        </ModalWithButtons>
-      ) : null}
+      {(openStatus || openDeleteStatus) && scheduleId && <ScheduleDeleteDialog id={scheduleId}
+        repeating={selected?.repeatCycle !== 'NONREPEAT'}
+        onClose={() => { setOpenStatus(false); setOpenDeleteStatus(false); }}
+        onDeleted={() => window.location.reload()} />}
     </>
   );
 };

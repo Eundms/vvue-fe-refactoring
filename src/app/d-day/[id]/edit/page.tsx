@@ -135,7 +135,7 @@ export default function DDayCreate() {
         <PlannedPlaceInputs places={places} onChange={setPlaces} />
       </div>
 
-      <BottomButton onClick={handleSaveInput} label={visit ? '이날 장소 저장' : '수정하기'} />
+      <BottomButton onClick={handleSaveInput} label={visit ? '이날 장소 저장' : '저장하기'} />
     </div>
   );
 }

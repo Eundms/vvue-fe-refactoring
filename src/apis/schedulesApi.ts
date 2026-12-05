@@ -69,7 +69,7 @@ export const updateScheduleApi = async (scheduleId: number, props: NewSchedulePr
 // 특정 일정 삭제
 export const deleteScheduleApi = async (scheduleId: number) => {
   const res = await axios.delete(`${apiUrl}/${scheduleId}`);
-  console.log('일정 삭제!!');
+  if (!(res.status >= 200 && res.status < 300)) throw new Error('일정 삭제 실패');
   return res.data;
 };
 

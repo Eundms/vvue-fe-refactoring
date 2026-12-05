@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { ComponentPropsWithoutRef } from 'react';
 import './primary-button.css';
 
-type Variant = 'primary' | 'secondary' | 'quiet' | 'inverse';
+type Variant = 'primary' | 'secondary' | 'quiet' | 'inverse' | 'danger';
 type Appearance = { variant?: Variant; className?: string };
 
 function actionClass({ variant = 'primary', className = '' }: Appearance) {

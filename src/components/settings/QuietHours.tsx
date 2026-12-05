@@ -22,7 +22,7 @@ export default function QuietHours() {
       <label>종료 <input type="time" value={until} onChange={e=>setUntil(e.target.value)}/></label>
       <ActionButton variant="quiet" type="button" onClick={()=>setEditing(false)}>취소</ActionButton>
       <ActionButton type="button" disabled={!from || !until || from===until}
-        onClick={async()=>{if(await save('quiet',{start:from,end:until})) setEditing(false);}}>저장</ActionButton>
+        onClick={async()=>{if(await save('quiet',{start:from,end:until})) setEditing(false);}}>저장하기</ActionButton>
     </fieldset> : <div className="mt-2 flex items-center justify-between">
       <span>{start} – {end}</span><ActionButton variant="quiet" type="button" disabled={busy}
         onClick={()=>{setFrom(start);setUntil(end);setEditing(true);}}>시간 수정</ActionButton>

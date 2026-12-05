@@ -1,7 +1,7 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { IoPencilOutline } from 'react-icons/io5';
+import ActionIconButton from '@components/atoms/button/ActionIconButton';
 import { cls } from 'utils/cls';
 import defaultMainPage from '../../../assets/defaultMainImg.png';
 import MainUserInfoWrapper from '@components/atoms/wrapper/MainUserInfoWrapper';
@@ -91,16 +91,9 @@ export const MarriedUserInfo = () => {
             className="absolute bottom-20 left-4 right-16 z-30 flex min-h-[44px] items-center justify-between rounded-2xl bg-white px-4 text-sm font-semibold text-navy-900 shadow-sm">
             작년 결혼기념일, 다시 볼까요?<span aria-hidden="true">›</span>
           </Link>}
-          <Link
-            href="/user/marry/info"
-            aria-label="사진 · 결혼기념일 설정"
-            title="사진 · 결혼기념일 설정"
-            className="absolute bottom-20 right-3 z-30 flex h-11 w-11 items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-navy-600"
-          >
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/80 text-gray-700">
-              <IoPencilOutline size={15} aria-hidden="true" />
-            </span>
-          </Link>
+          <div className="absolute bottom-20 right-3 z-30">
+            <ActionIconButton action="edit" label="사진 · 결혼기념일 설정" href="/user/marry/info" />
+          </div>
         </>
       )}
     </div>

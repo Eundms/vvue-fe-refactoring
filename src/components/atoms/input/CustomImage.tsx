@@ -133,6 +133,7 @@ export const CustomImage = React.forwardRef<HTMLInputElement, CustomImageProps>(
               useForm={useForm}
             />
             <RemoveButton
+              aria-label={`사진 ${id + 1} 빼기`}
               color='gray'
               size={30}
               type='button'

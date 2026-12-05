@@ -87,7 +87,7 @@ test('서울 성동구 최신 방문 열기와 공유 사진을 쓴 방문 삭�
         await page.getByRole('link', {name:'일정 수정'}).click();
         await expect(page).toHaveURL(new RegExp('/d-day/' + scheduleId + '/edit$'));
         await expect(page.getByText('서울특별시 성동구 뚝섬로', {exact:true})).toBeVisible();
-        await page.getByRole('button', {name:'수정하기', exact:true}).click();
+        await page.getByRole('button', {name:'저장하기', exact:true}).click();
         await expect(page).toHaveURL(new RegExp('/d-day/' + scheduleId + '$'));
         await expect(page.getByText('서울특별시 성동구 뚝섬로', {exact:true})).toBeVisible();
         await page.goto('/memory/create?scheduleId=' + scheduleId + '&scheduleDate=' + date);
@@ -337,7 +337,7 @@ test('반복 일정의 방문 장소와 추억 기본 장소는 회차별로 유
     await expect(scheduleName).toHaveValue(title);
     title += ' 수정';
     await scheduleName.fill(title);
-    await page.getByRole('button', {name:'수정하기', exact:true}).click();
+    await page.getByRole('button', {name:'저장하기', exact:true}).click();
     await expect(page.getByRole('heading', {name:title})).toBeVisible();
     await openVisit('2025-03-31');
     await page.getByRole('link', {name:'이날 장소 수정'}).click();

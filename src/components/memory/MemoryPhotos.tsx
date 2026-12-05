@@ -1,5 +1,6 @@
 import {useEffect, useId, useState} from 'react';
 import {IoImagesOutline} from 'react-icons/io5';
+import RemoveButton from '@components/atoms/iconButtons/RemoveButton';
 import ImageView from '@components/atoms/image/ImageView';
 import {PictureProps} from 'apis/memoryApi';
 
@@ -27,9 +28,9 @@ export default function MemoryPhotos({label, photos, limit, onChange}: {
     <div className="mt-2 flex flex-wrap gap-2">
       {photos.map((photo, index) => <div key={photo instanceof File ? photo.name + index : photo.id} className="relative w-20">
         <Preview photo={photo} label={label + ' ' + (index + 1)} />
-        <button type="button" aria-label={label + ' ' + (index + 1) + ' 삭제'}
+        <RemoveButton size={24} color="currentColor" type="button" aria-label={label + ' ' + (index + 1) + ' 삭제'}
           className="absolute right-0 top-0 rounded-full bg-white px-2 text-gray-700"
-          onClick={() => onChange(photos.filter((_, i) => i !== index))}>×</button>
+          onClick={() => onChange(photos.filter((_, i) => i !== index))} />
       </div>)}
       {(photos.length < limit || limit === 1) && <label htmlFor={id}
         className="relative flex h-20 w-20 cursor-pointer flex-col items-center justify-center rounded-lg border border-navy-200 text-xs text-navy-600 focus-within:ring-2">

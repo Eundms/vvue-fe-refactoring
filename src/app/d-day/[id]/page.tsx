@@ -7,12 +7,14 @@ import ScheduleUnavailable from '@components/ScheduleUnavailable';
 import ActionIconButton from '@components/atoms/button/ActionIconButton';
 import {useSearchParams} from 'next/navigation';
 import useSWR from 'swr';
-import {useMemo} from 'react';
+import ScheduleDeleteDialog from '@components/organisms/modalWithButtons/ScheduleDeleteDialog';
+import {useMemo, useState} from 'react';
 import VisitMap from '@components/VisitMap';
 import StopAddress from '@components/StopAddress';
 import {getEachScheduleApi, stopsFor} from 'apis/schedulesApi';
 
 export default function ScheduleDetail() {
+  const [deleting,setDeleting] = useState(false);
   const params = useParams<{id: string}>();
   const date = useSearchParams().get('date');
   const {data, isLoading, isValidating, mutate} = useSWR(['schedule-detail',params.id,date], () => getEachScheduleApi(Number(params.id),date), {revalidateOnMount:true});
@@ -24,8 +26,13 @@ export default function ScheduleDetail() {
     <header className="mb-5 flex items-start justify-between gap-3">
       <div><h1 className="break-words text-xl text-navy-900" style={{fontFamily:'Jua, sans-serif'}}>{data.scheduleName}</h1>
         <p className="mt-1 text-sm text-[#687282]"><time>{date || data.scheduleDate}</time> · {cycle}</p></div>
+      <div className="flex">
       <ActionIconButton action="edit" label="일정 수정" href={`/d-day/${data.id}/edit`} />
+      {data.dateType === 'NORMAL' && <ActionIconButton action="delete" label="일정 삭제" onClick={()=>setDeleting(true)} />}
+      </div>
     </header>
+    {deleting && <ScheduleDeleteDialog id={data.id} repeating={data.repeatCycle !== 'NONREPEAT'} onClose={()=>setDeleting(false)}
+      onDeleted={()=>window.location.replace('/calendar?date='+encodeURIComponent(date || data.scheduleDate))}/>}
     <section aria-labelledby="planned-heading">
       <div className="mb-2 flex items-center justify-between gap-3">
         <h2 id="planned-heading" style={{fontFamily:'Jua, sans-serif'}}>방문 예정 장소</h2>
