@@ -66,7 +66,7 @@ export interface UserProps {
 export interface UserMemoriesProps {
   id: number;
   comment: string;
-  picture: PictureProps;
+  picture: PictureProps | null;
   user: UserProps;
 }
 
@@ -85,6 +85,7 @@ export interface PlaceProps {
 }
 
 export interface CommentProps {
+  pictures: PictureProps[];
   id: number;
   rating: number;
   comment: string;
@@ -132,3 +133,7 @@ export async function editMemoryNote(memoryId: number, kind: 'day' | 'place', en
   const response = await axios.put(`${apiUrl}/${memoryId}/notes/${kind}/${entryId}`, {comment});
   if (response.status !== 200) throw new Error('추억 수정 실패');
 }
+
+export const updateMemoryApi = (memoryId: number, data: {
+  comment: string; pictureId: number | null; placeMemories: (CreatePlaceMemoriesProps & {entryId?: number})[];
+}) => axios.put(`${apiUrl}/${memoryId}`, data);

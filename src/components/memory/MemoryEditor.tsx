@@ -1,0 +1,148 @@
+'use client';
+
+import FontSelector from '@components/atoms/fontSelector/FontSelector';
+import AddButton from '@components/atoms/iconButtons/AddButton';
+import RemoveButton from '@components/atoms/iconButtons/RemoveButton';
+import LabelInput from '@components/atoms/input/LabelInput';
+import {MemoryCommentInput, MemoryForm} from '@components/memory/MemoryForm';
+import { MainWrapper } from '@components/atoms/wrapper/MainWrapper';
+import { GetEachMemoryProps, CreatePlaceProps, createMemoryApi, updateMemoryApi } from 'apis/memoryApi';
+import {useRef} from 'react';
+import {ActionButton, ActionLink} from '@components/atoms/button/ActionButton';
+import {uploadImageApi} from 'apis/pictureApi';
+import MemoryPhotos, {DraftPhoto} from './MemoryPhotos';
+import { IoMapOutline } from 'react-icons/io5';
+import { useKakaoMaps } from 'context/KakaoMapsProvider';
+import {useSWRConfig} from 'swr';
+import { PlannedStop } from 'apis/schedulesApi';
+import SearchPlace from '@components/atoms/input/SearchPlaceKakao';
+import { useRouter } from 'next/navigation';
+import { useForm, useFieldArray } from 'react-hook-form';
+import { toast } from 'react-toastify';
+import useBottomSheet from 'utils/useBottomSheet';
+function placeRow({name, lat, lng}: PlannedStop = {name:''}) {
+  return {
+    place: {address_name:'', category_group_code:'', category_group_name:'', category_name:'', distance:'', id:'', phone:'', place_name:name, place_url:'', road_address_name:'', x:lng?.toString() ?? '', y:lat?.toString() ?? ''},
+    entryId:undefined as number | undefined, rating:-1, comment:'', placeName:name, photos: [] as DraftPhoto[],
+  };
+}
+
+export default function MemoryEditor({scheduleId, scheduleName, scheduleDate, places = [], memory, viewerId}: {
+  scheduleId:number; scheduleName:string; scheduleDate:string; places?:PlannedStop[]; memory?:GetEachMemoryProps; viewerId?:number;
+}) {
+  const router = useRouter();
+  const {mutate} = useSWRConfig();
+  const uploaded = useRef(new WeakMap<File, number>());
+  const mapsReady = useKakaoMaps() === 'ready';
+  const own = memory?.userMemories.find(row => row.user.id === viewerId);
+  const rows = memory?.placeMemories.flatMap(({place, comments}) => comments
+    .filter(entry => entry.user.id === viewerId)
+    .map(entry => ({
+      ...placeRow({name:place.placeName}), entryId:entry.id, rating:entry.rating, comment:entry.comment ?? '',
+      place:{...placeRow().place, id:place.id.startsWith('-') ? '' : place.id, place_name:place.placeName,
+        address_name:place.addressName, road_address_name:place.roadAddressName, category_group_code:place.categoryGroupCode,
+        category_group_name:place.categoryGroupName, category_name:place.categoryName, place_url:place.placeUrl,
+        phone:place.phone, x:place.x ?? '', y:place.y ?? ''},
+      photos:entry.pictures as DraftPhoto[],
+    })));
+  const useFormReturn = useForm({defaultValues:{
+    placeMemories:rows ?? (places.length ? places.map(placeRow) : [placeRow()]),
+    comment:own?.comment ?? '', cover:(own?.picture ? [own.picture] : []) as DraftPhoto[],
+  }});
+  async function photoId(photo: DraftPhoto) {
+    if (!(photo instanceof File)) return photo.id;
+    const cached = uploaded.current.get(photo);
+    if (cached) return cached;
+    const selection = new DataTransfer();
+    selection.items.add(photo);
+    const res = await uploadImageApi(selection.files, 'MARRIED_RELATED');
+    const id = res.data?.pictureId;
+    if (res.status !== 200 || !Number.isSafeInteger(id)) throw new Error('upload');
+    uploaded.current.set(photo, id);
+    return id as number;
+  }
+  const { control, handleSubmit } = useFormReturn;
+  const { fields, append, remove } = useFieldArray({
+    name: 'placeMemories',
+    control,
+  });
+  const saving = useRef(false);
+  const saveHandler = handleSubmit(async draft => {
+    if (saving.current) return;
+    if (!memory && (!draft.cover.length || !draft.comment.trim())) {
+      toast.error('이날의 대표 사진과 소감을 입력해 주세요.'); return;
+    }
+    if (draft.placeMemories.some(row => !row.placeName.trim() && (row.comment || row.photos.length || row.rating > 0))) {
+      toast.error('추억을 남긴 장소의 이름을 입력해 주세요.'); return;
+    }
+    saving.current = true;
+    try {
+      const pictureId = draft.cover.length ? await photoId(draft.cover[0]) : null;
+      const placeMemories = [];
+      for (const row of draft.placeMemories.filter(row => row.placeName.trim())) {
+        const pictureIds = [];
+        for (const photo of row.photos) pictureIds.push(await photoId(photo));
+        placeMemories.push({entryId:row.entryId, rating:row.rating, comment:row.comment, pictureIds,
+          place:{...row.place, place_name:row.placeName.trim()} as CreatePlaceProps});
+      }
+      const data = {comment:draft.comment, pictureId, placeMemories};
+      const result = memory ? await updateMemoryApi(memory.id, data)
+        : await createMemoryApi({...data, pictureId:pictureId!, scheduleId, scheduleName, scheduleDate});
+      if (result.status !== 200) throw new Error('save');
+      const id = memory?.id ?? result.data.memoryId;
+      if (memory) await mutate(String(id));
+      toast.success(memory ? '추억을 수정했어요.' : '추억을 작성했어요.');
+      router.replace('/memory/' + id);
+    } catch {
+      toast.error('추억을 저장하지 못했어요. 다시 시도해 주세요.');
+    } finally {
+      saving.current = false;
+    }
+  });
+  const { openPopup, closePopup, component } = useBottomSheet();
+  return <MemoryForm
+    id={memory ? "editMemory" : "createMemory"}
+    disabled={useFormReturn.formState.isSubmitting}
+    onSubmit={saveHandler}
+    overlay={component}
+    cancel={memory && !useFormReturn.formState.isSubmitting &&
+      <ActionLink variant="quiet" href={'/memory/' + memory.id} replace className="shrink-0">취소</ActionLink>}
+    places={<fieldset className="contents" disabled={useFormReturn.formState.isSubmitting}>
+      {fields.map((field, index) => {
+        return (
+          <MainWrapper primary round='all' key={field.id}>
+            <RemoveButton type="button" aria-label={`방문 장소 ${index + 1} 빼기`} onClick={() => remove(index)} />
+            <div className="w-full rounded-lg bg-white p-3">
+              <div className="flex flex-wrap items-center gap-x-3">
+                <label htmlFor={field.id + '-name'}>
+                  <FontSelector fontInfo="jua-regular-16px">장소</FontSelector>
+                </label>
+                {mapsReady && (
+                  <ActionButton variant="quiet" type="button"
+                    onClick={() => openPopup(<SearchPlace idx={index} useForm={useFormReturn} closePopup={closePopup}/>)}>
+                    <IoMapOutline size={16} aria-hidden="true" />지도에서 장소 찾기
+                  </ActionButton>
+                )}
+              </div>
+              <input id={field.id + '-name'} aria-label={`방문 장소 ${index + 1}`} maxLength={120}
+                placeholder="장소 이름" className="mt-1.5 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2.5 text-base text-slate-900 focus:border-navy-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy-100"
+                {...useFormReturn.register(`placeMemories.${index}.placeName`, {onChange: () => useFormReturn.setValue(`placeMemories.${index}.place`,placeRow().place)})}/>
+            </div>
+            <MemoryPhotos label="사진" limit={5} photos={useFormReturn.watch(`placeMemories.${index}.photos`)}
+              onChange={photos => useFormReturn.setValue(`placeMemories.${index}.photos`, photos)}/>
+            <LabelInput inputType="rating" labelName="별점" panelRound="all"
+              inputName={`placeMemories.${index}.rating`} useForm={useFormReturn} idx={index} />
+            <MemoryCommentInput maxLength={255} kind="place" id={field.id + '-comment'}
+              inputName={`placeMemories.${index}.comment`} form={useFormReturn} />
+          </MainWrapper>
+        );
+      })}
+      <AddButton onClick={() => append(placeRow())} />
+    </fieldset>}
+    day={<fieldset className="contents" disabled={useFormReturn.formState.isSubmitting}>
+      <MemoryPhotos label="이날의 대표 사진" limit={1} photos={useFormReturn.watch('cover')}
+        onChange={photos => useFormReturn.setValue('cover', photos)}/>
+      <MemoryCommentInput maxLength={255} kind="day" id="create-memory-day-comment" inputName="comment" form={useFormReturn} />
+    </fieldset>}
+  />;
+}
