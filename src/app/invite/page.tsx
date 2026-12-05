@@ -70,11 +70,14 @@ export default function Invitation() {
       if (nickname && !error) void respond('defer');
       else { forgetInvite(); router.replace('/main'); }
     }}>홈으로</button>} title={title} description={description}>
+      {guest && !error && <p className="mb-3 text-center text-sm text-gray-700">
+        이메일 인증이나 비밀번호 재설정을 다른 브라우저에서 마쳤다면, 처음 받은 초대 링크를 다시 열어 주세요.
+      </p>}
       {notice && <p role="status" className="mb-2 text-center text-sm">{notice}</p>}
       <ActionButton type="button" className="w-full"
         disabled={busy || (!error && !guest && !nickname)}
         onClick={() => {
-          if (error) { forgetInvite(); router.replace('/auth'); }
+          if (error) { forgetInvite(); router.replace('/main'); }
           else if (guest) void signIn('keycloak', { callbackUrl: '/auth' });
           else void respond('accept');
         }}>
