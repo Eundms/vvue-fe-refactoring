@@ -1,10 +1,10 @@
 'use client';
 
-import { BottomButton } from '@components/atoms/button/BottomButton';
 import FontSelector from '@components/atoms/fontSelector/FontSelector';
 import AddButton from '@components/atoms/iconButtons/AddButton';
 import RemoveButton from '@components/atoms/iconButtons/RemoveButton';
-import LabelInput, { LabelInputPropsType } from '@components/atoms/input/LabelInput';
+import LabelInput from '@components/atoms/input/LabelInput';
+import {MemoryCommentInput, MemoryForm} from '@components/memory/MemoryForm';
 import { MainWrapper } from '@components/atoms/wrapper/MainWrapper';
 import { CreateMemoryProps, createMemoryApi } from 'apis/memoryApi';
 import moment from 'moment';
@@ -53,7 +53,7 @@ export default function CreateMemoryPage() {
   const {data: schedule, isLoading} = useSWR(scheduleId > 0 ? ['memory-plan',scheduleId,scheduleDate] : null, () => getEachScheduleApi(scheduleId,scheduleDate));
   if (isLoading) return <p className="p-4">일정을 불러오고 있어요.</p>;
   if (!schedule?.id) return <p className="p-4">일정을 확인해 주세요.</p>;
-  return <MemoryForm key={scheduleId + ':' + scheduleDate} scheduleId={scheduleId} scheduleName={schedule.scheduleName} scheduleDate={scheduleDate} places={stopsFor(schedule)} />;
+  return <CreateMemoryForm key={scheduleId + ':' + scheduleDate} scheduleId={scheduleId} scheduleName={schedule.scheduleName} scheduleDate={scheduleDate} places={stopsFor(schedule)} />;
 }
 
 function placeRow({name, lat, lng}: PlannedStop = {name:''}) {
@@ -63,7 +63,7 @@ function placeRow({name, lat, lng}: PlannedStop = {name:''}) {
   };
 }
 
-function MemoryForm({scheduleId, scheduleName, scheduleDate, places}: {scheduleId:number; scheduleName:string; scheduleDate:string; places:PlannedStop[]}) {
+function CreateMemoryForm({scheduleId, scheduleName, scheduleDate, places}: {scheduleId:number; scheduleName:string; scheduleDate:string; places:PlannedStop[]}) {
   const router = useRouter();
   const mapsReady = useKakaoMaps() === 'ready';
   const useFormReturn = useForm({defaultValues: {
@@ -111,112 +111,46 @@ function MemoryForm({scheduleId, scheduleName, scheduleDate, places}: {scheduleI
     }
   });
   const { openPopup, closePopup, component } = useBottomSheet();
-  const PlaceMemoryInput: LabelInputPropsType[] = [
-    {
-      inputType: 'image',
-      labelName: '사진',
-      inputName: 'pictures',
-    },
-    {
-      inputType: 'rating',
-      labelName: '별점',
-      inputName: 'rating',
-    },
-    {
-      inputType: 'textarea',
-      labelName: '이곳에서의 추억',
-      placeholder: '이곳에서 둘이 무엇을 했나요?',
-      inputName: 'comment',
-    },
-  ];
-  const UserMemoryInput: LabelInputPropsType[] = [
-    {
-      inputType: 'image',
-      labelName: '이날의 대표 사진',
-      inputName: 'picture',
-      inputStyle: 'user',
-    },
-    {
-      inputType: 'textarea',
-      labelName: '하루를 돌아보며',
-      placeholder: '하루를 돌아보면 어떤 기억이 남나요?',
-      inputName: 'comment',
-      inputStyle: 'user',
-    },
-  ];
-  return (
-    <div className='vvue-scroll h-full'>
-      <form onSubmit={saveHandler} id='createMemory'>
-        {component}
-        <div className=' w-100 flex flex-col justify-center items-stretch gap-8 p-4 pb-16'>
-          <div className='w-full'>
-            <div className='mb-4'>
-              <FontSelector fontInfo='jua-regular-24px'>오늘의 장소</FontSelector>
+  return <MemoryForm
+    id="createMemory"
+    onSubmit={saveHandler}
+    overlay={component}
+    places={<>
+      {fields.map((field, index) => {
+        return (
+          <MainWrapper primary round='all' key={field.id}>
+            <RemoveButton type="button" aria-label={`방문 장소 ${index + 1} 빼기`} onClick={() => remove(index)} />
+            <div className="w-full rounded-lg bg-white p-3">
+              <div className="flex flex-wrap items-center gap-x-3">
+                <label htmlFor={field.id + '-name'}>
+                  <FontSelector fontInfo="jua-regular-16px">장소</FontSelector>
+                </label>
+                {mapsReady && (
+                  <button type="button" className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-navy-700 hover:bg-navy-50 focus-visible:ring-2 focus-visible:ring-navy-400"
+                    onClick={() => openPopup(<SearchPlace idx={index} useForm={useFormReturn} closePopup={closePopup}/>)}>
+                    <IoMapOutline size={16} aria-hidden="true" />지도에서 장소 찾기
+                  </button>
+                )}
+              </div>
+              <input id={field.id + '-name'} aria-label={`방문 장소 ${index + 1}`} maxLength={120}
+                placeholder="장소 이름" className="mt-1.5 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2.5 text-base text-slate-900 focus:border-navy-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy-100"
+                {...useFormReturn.register(`placeMemories.${index}.placeName`, {onChange: () => useFormReturn.setValue(`placeMemories.${index}.place`,placeRow().place)})}/>
             </div>
-
-            <div className='w-full flex flex-col justify-center items-center gap-2'>
-              {fields.map((field, index) => {
-                return (
-                  <MainWrapper primary round='all' key={field.id}>
-                    <RemoveButton type="button" aria-label={`방문 장소 ${index + 1} 빼기`} onClick={() => remove(index)} />
-                    <div className="w-full rounded-lg bg-white p-3">
-                      <div className="flex flex-wrap items-center gap-x-3">
-                        <label htmlFor={field.id + '-name'}>
-                          <FontSelector fontInfo="jua-regular-16px">장소</FontSelector>
-                        </label>
-                        {mapsReady && (
-                          <button type="button" className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-navy-700 hover:bg-navy-50 focus-visible:ring-2 focus-visible:ring-navy-400"
-                            onClick={() => openPopup(<SearchPlace idx={index} useForm={useFormReturn} closePopup={closePopup}/>)}>
-                            <IoMapOutline size={16} aria-hidden="true" />지도에서 장소 찾기
-                          </button>
-                        )}
-                      </div>
-                      <input id={field.id + '-name'} aria-label={`방문 장소 ${index + 1}`} maxLength={120}
-                        placeholder="장소 이름" className="mt-1.5 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2.5 text-base text-slate-900 focus:border-navy-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy-100"
-                        {...useFormReturn.register(`placeMemories.${index}.placeName`, {onChange: () => useFormReturn.setValue(`placeMemories.${index}.place`,placeRow().place)})}/>
-                    </div>
-                    {PlaceMemoryInput.map((d) => (
-                      <LabelInput
-                        {...d}
-                        panelRound="all"
-                        inputName={`placeMemories.${index}.${d.inputName}`}
-                        useForm={useFormReturn}
-                        key={`${field.id} ${d.inputName}`}
-                        isRequired={d.isRequired}
-                        registerOptions={d.registerOptions}
-                        idx={index}
-                      />
-                    ))}
-                  </MainWrapper>
-                );
-              })}
-              <AddButton
-                onClick={() => {
-                  append(placeRow());
-                }}
-              />
-            </div>
-          </div>
-          <div className='w-full'>
-            <div className='mb-4'>
-              <FontSelector fontInfo='jua-regular-24px'>이날의 추억</FontSelector>
-            </div>
-            <MainWrapper primary round='all'>
-              {UserMemoryInput.map((d) => (
-                <LabelInput
-                  {...d}
-                  inputName={d.inputName}
-                  useForm={useFormReturn}
-                  key={d.inputName}
-                  isRequired={d.isRequired}
-                  registerOptions={d.registerOptions}
-                />
-              ))}
-            </MainWrapper>
-          </div>
-        </div>
-      </form>
-      <BottomButton form='createMemory' type='submit' onClick={() => {}} label={'저장하기'} />
-    </div>
-  );
+            <LabelInput inputType="image" labelName="사진" panelRound="all"
+              inputName={`placeMemories.${index}.pictures`} useForm={useFormReturn} idx={index} />
+            <LabelInput inputType="rating" labelName="별점" panelRound="all"
+              inputName={`placeMemories.${index}.rating`} useForm={useFormReturn} idx={index} />
+            <MemoryCommentInput kind="place" id={field.id + '-comment'}
+              inputName={`placeMemories.${index}.comment`} form={useFormReturn} />
+          </MainWrapper>
+        );
+      })}
+      <AddButton onClick={() => append(placeRow())} />
+    </>}
+    day={<>
+      <LabelInput inputType="image" labelName="이날의 대표 사진" inputStyle="user"
+        inputName="picture" useForm={useFormReturn} />
+      <MemoryCommentInput kind="day" id="create-memory-day-comment" inputName="comment" form={useFormReturn} />
+    </>}
+  />;
 }

@@ -7,6 +7,7 @@ interface IBottomButtonProps {
   label: LABEL_TYPE;
   type?: 'button' | 'submit' | 'reset' | undefined;
   form?: string;
+  disabled?: boolean;
 }
 
 export type LABEL_TYPE = 'default' | '연결하기' | '시작하기' | '수정하기' | '저장하기' | '이날 장소 저장';
@@ -20,7 +21,7 @@ export const BottomButton = ({ onClick, label, ...etc }: IBottomButtonProps) => 
         onClick={onClick}
         {...etc}
         className={cls(
-          'w-full py-2 rounded-lg text-white  bg-navy-400 justify-center content-center text-center'
+          'w-full py-2 rounded-lg text-white  bg-navy-400 justify-center content-center text-center disabled:opacity-50'
         )}
       >
         <FontSelector fontInfo='pretendard-bold-lg'>{label}</FontSelector>

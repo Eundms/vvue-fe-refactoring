@@ -15,7 +15,7 @@ export interface CustomTextareaProps
 // eslint-disable-next-line react/display-name
 export const CustomTextarea = React.forwardRef<HTMLTextAreaElement, CustomTextareaProps>(
   (props, ref) => {
-    const { className = '', inputStyle = 'main', maxLength = 300, ...etc } = props;
+    const { className = '', inputStyle = 'main', maxLength, ...etc } = props;
     const textareaRef = useRef<HTMLTextAreaElement | null>(null);
     useImperativeHandle(ref, () => textareaRef.current!);
     const resizeHeight = useCallback(() => {
@@ -28,7 +28,7 @@ export const CustomTextarea = React.forwardRef<HTMLTextAreaElement, CustomTextar
         className={cls(
           'text-[#757575] resize-none h-full w-full flex flex-col rounded-lg bg-[#E5F0FF] justify-center items-center p-2 focus:border-2 focus:outline-none focus:ring ring-[#E5F0FF] focus:border-[#B7D5FF] min-h-40 overflow-hidden'
         )}
-        maxLength={inputStyle === 'place' ? 300 : 1000}
+        maxLength={maxLength ?? (inputStyle === 'place' ? 300 : 1000)}
         rows={3}
         {...etc}
         ref={textareaRef}

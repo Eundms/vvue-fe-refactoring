@@ -80,7 +80,7 @@ export const LabelInput = (
   const { register } = useForm;
   const Panel = inputType === 'rating' ? 'div' : 'label';
   return (
-    <Panel htmlFor={inputType === 'rating' ? undefined : labelName} className='w-full'>
+    <Panel htmlFor={inputType === 'rating' ? undefined : (props.inputType === 'textarea' ? props.id : labelName)} className='w-full'>
       <MainWrapper round={panelRound ?? (labelName === '장소' ? 'top' : labelName === '후기' ? 'bottom' : 'no')}>
         <div className='w-full flex flex-col justify-center items-center gap-2'>
           <div className='w-full'>
