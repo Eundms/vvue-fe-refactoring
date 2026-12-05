@@ -1,4 +1,5 @@
 import axios, { query } from 'apis';
+import type {UserProps} from './userApi';
 import { PictureProps } from './memoryApi';
 
 const apiUrl = '/married';
@@ -37,3 +38,11 @@ export const modifyMarriedInfoApi = async (props: ModifyMarriedInfoProps) => {
   const res = await axios.put<ModifyMarriedInfoProps>(`${apiUrl}/info`, props);
   return res;
 };
+
+type PartnerProfile = Pick<UserProps, 'nickname' | 'picture' | 'birthday' | 'statusMessage'>;
+
+export async function getPartnerProfileApi() {
+  const response = await axios.get<PartnerProfile>(`${apiUrl}/partner-profile`);
+  if (response.status !== 200) throw new Error('상대방 프로필을 불러오지 못했어요.');
+  return response.data;
+}
