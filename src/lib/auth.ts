@@ -8,17 +8,17 @@ const privateOidc = (process.env.KEYCLOAK_INTERNAL_ISSUER || issuer) + '/protoco
 type PublicSession = { userId: number; stage: string; accessToken: string };
 type ServerSession = { vvue: PublicSession; validUntil: number; providerRefresh: string };
 
-async function exchange(access: string, refresh: string): Promise<ServerSession> {
-  const response = await fetch((process.env.VVUE_INTERNAL_API || 'http://localhost:8080/back/api') + '/auth', {
+async function exchange(access: string, refresh: string, userId?: number): Promise<ServerSession> {
+  const response = await fetch((process.env.VVUE_INTERNAL_API || 'http://localhost:8080/back/api') + (userId === undefined ? '/auth' : '/auth/session/' + userId), {
     method: 'POST', headers: { Authorization: 'Bearer ' + access }, cache: 'no-store',
   });
   if (!response.ok) throw new Error('VVUE 계정 연결 실패');
-  const {userId, stage, accessToken} = await response.json();
+  const {userId: accountId, stage, accessToken} = await response.json();
   const {exp} = JSON.parse(Buffer.from(accessToken.split('.')[1], 'base64url').toString());
-  return {vvue: {userId, stage, accessToken}, validUntil: exp * 1000, providerRefresh: refresh};
+  return {vvue: {userId: accountId, stage, accessToken}, validUntil: exp * 1000, providerRefresh: refresh};
 }
 
-async function renew(refresh: string) {
+async function renew(refresh: string, userId: number) {
   const r = await fetch(privateOidc + '/token', {
     method: 'POST', cache: 'no-store',
     body: new URLSearchParams({client_id:'vvue-web', grant_type:'refresh_token', refresh_token:refresh}),
@@ -28,7 +28,7 @@ async function renew(refresh: string) {
     throw new Error('인증 서버에 연결하지 못했습니다.');
   }
   const next = await r.json();
-  return exchange(next.access_token, next.refresh_token || refresh);
+  return exchange(next.access_token, next.refresh_token || refresh, userId);
 }
 
 const pending = new Map<string, ReturnType<typeof renew>>();
@@ -55,7 +55,9 @@ const authOptions: NextAuthOptions = {
       const refresh = token.providerRefresh;
       let task = pending.get(refresh);
       if (!task) {
-        task = renew(refresh).finally(() => pending.delete(refresh));
+        const userId = (token.vvue as PublicSession | undefined)?.userId;
+        if (!userId) return {};
+        task = renew(refresh, userId).finally(() => pending.delete(refresh));
         pending.set(refresh, task);
       }
       const updated = await task;
