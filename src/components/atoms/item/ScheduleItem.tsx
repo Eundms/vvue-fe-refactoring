@@ -197,7 +197,7 @@ export const ScheduleItem = ({
                 transform: 'translate(-50%, 0%)', // 가운데 정렬을 위한 transform 속성 추가
               }}
             >
-              <FontSelector fontInfo='pretendard-regular-lg'>
+              <FontSelector variant="body">
                 <div>
                   <ActionButton variant="quiet" className="w-full" onClick={clickUpdate}>수정</ActionButton>
                 </div>

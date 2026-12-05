@@ -25,13 +25,13 @@ export const InputItem = (props: InputItemProps) => {
   return (
     <div className='w-full h-full flex flex-col justify-center items-center gap-2 px-2 py-4 bg-white'>
       <div className='w-full flex flex-col justify-center gap-2'>
-        <FontSelector fontInfo='jua-regular-16px'>
+        <FontSelector variant="label">
           {props.inputId ? <label htmlFor={props.inputId}>{props.children}</label> : props.children}
         </FontSelector>
       </div>
       {props.inputType === 'INPUT' ? (
         <div className='w-full'>
-          <FontSelector fontInfo='pretendard-regular-md'>
+          <FontSelector variant="body">
             <input
               id={props.inputId}
               disabled={props.disabled}

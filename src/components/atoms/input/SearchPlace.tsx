@@ -30,7 +30,7 @@
 //     <Map>
 //       <div className='flex flex-col w-full h-full gap-2 p-2'>
 //         <div>
-//           <FontSelector fontInfo='jua-regular-24px'>장소</FontSelector>
+//           <FontSelector variant="section">장소</FontSelector>
 //         </div>
 //         <div className='relative flex justify-center items-center'>
 //           <input

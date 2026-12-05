@@ -48,7 +48,7 @@ export default function AnniversaryPage() {
     : <div className="vvue-scroll flex-1 overflow-y-auto px-5 py-5">
       {!ready ? <p role="status">{message}</p> : <>
         <p className="mb-1 text-sm text-gray-600">{event.dates!.previous.replaceAll('-', '. ')}</p>
-        <h2 className="mb-6 text-2xl" style={{fontFamily:'Jua, sans-serif'}}>작년 결혼기념일</h2>
+        <h2 className="mb-6 vvue-type-section">작년 결혼기념일</h2>
         {memories!.map(memory => <section key={memory.id} className="mb-8 space-y-4">
           <h3 className="font-bold">{memory.scheduleInfo.name}</h3>
           {memory.userMemories.map(note => <div key={note.id} className="space-y-2">

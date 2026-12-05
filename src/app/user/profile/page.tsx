@@ -113,7 +113,7 @@ export default function UserProfilePage() {
       </DateItem>
 
       <div className=' text-gray-700 text-center '>
-        <FontSelector fontInfo='pretendard-thin-base'>
+        <FontSelector variant="body">
           입력하신 정보는 소중한 배우자에게만 보이며, 서비스 최적화를 위해서 사용됩니다.
         </FontSelector>
       </div>
@@ -125,7 +125,7 @@ export default function UserProfilePage() {
       <Modal openModal={openModal}>
         <div className='flex justify-center items-center w-full flex-col p-4 gap-4'>
           <div className='w-full text-center flex justify-center'>
-            <FontSelector fontInfo='pretendard-regular-lg'>모든 정보를 입력해 주세요!</FontSelector>
+            <FontSelector variant="body">모든 정보를 입력해 주세요!</FontSelector>
           </div>
           <div className=' w-full flex justify-center items-center'>
             <AgreeDisagreeButton

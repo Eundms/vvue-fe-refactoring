@@ -69,7 +69,7 @@ const MemoryAlbum = () => {
           <div className={cls('w-full absolute top-1/2 transform -translate-y-1/2 flex justify-center items-center text-center')}>
           <div className={cls('text-center')}>
             <Image src={LogoGray} alt='회색 로고' width={120} />
-            <FontSelector fontInfo='jua-regular-xl'>
+            <FontSelector variant="title">
               <div className={cls('text-gray-600 mt-2')}>추억 없음</div>
             </FontSelector>
           </div>

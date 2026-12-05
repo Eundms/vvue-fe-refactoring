@@ -58,7 +58,7 @@ export default function CoupleGate({children}: {children: React.ReactNode}) {
       <div className="grid h-20 w-20 place-items-center rounded-3xl bg-[#E5F0FF]">
         <Image src={logo} alt="" width={52} height={52}/>
       </div>
-      <h1 className="mt-5 text-xl text-gray-800" style={{fontFamily:'Jua, sans-serif'}}>잠시 연결이 끊겼어요</h1>
+      <h1 className="mt-5 text-gray-800 vvue-type-title">잠시 연결이 끊겼어요</h1>
       <p className="mt-2 text-sm leading-6 text-gray-600" role="status">{retrying ? '다시 연결하고 있어요.' : '인터넷 연결을 확인한 뒤 다시 시도해 주세요.'}</p>
       <ActionButton disabled={retrying} type="button" className="mt-6"
         onClick={()=>{setCheck({...check,stage:'retrying'});setAttempt(n=>n+1);}}>
@@ -69,7 +69,7 @@ export default function CoupleGate({children}: {children: React.ReactNode}) {
   if (!paired && check.stage === 'authed' && (path === '/calendar' || path === '/memory-map' || path.startsWith('/memory/') || path.startsWith('/d-day/'))) {
     const feature = path.includes('memory') ? '추억 지도' : '달력';
     return <main className="flex h-full flex-col items-center justify-center gap-5 bg-white px-6 text-center">
-      <h1 className="text-2xl" style={{fontFamily:'Jua, sans-serif'}}>{feature}</h1>
+      <h1 className="vvue-type-title">{feature}</h1>
       <p className="text-sm text-gray-700">상대방과 연결하면 사용할 수 있어요.</p>
       <ActionLink href="/user/marry/code">상대방 초대하기</ActionLink>
       <ActionLink variant="quiet" href="/main">홈으로</ActionLink></main>;

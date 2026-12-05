@@ -32,7 +32,7 @@ export const DateItem = (props: DateItemProps) => {
   return (
     <div className='w-full h-full flex flex-col justify-center items-center gap-2 px-2 py-4 bg-white rounded-lg'>
       <div className='w-full flex flex-col justify-center gap-2'>
-        <FontSelector fontInfo='jua-regular-16px'>{props.children}</FontSelector>
+        <FontSelector variant="label">{props.children}</FontSelector>
       </div>
       <div className='w-full'>
         <button type='button'
@@ -53,7 +53,7 @@ export const DateItem = (props: DateItemProps) => {
           <div>
             <div className='flex justify-between rounded-lg bg-[#E5F0FF] text-[#757575] items-center p-2 focus:border-2 focus:outline-none focus:ring ring-[#E5F0FF] focus:border-[#B7D5FF]'>
               <div className='inline-block align-middle'>
-                <FontSelector fontInfo='pretendard-regular-14px]'>{selectedDate}</FontSelector>
+                <FontSelector variant="caption">{selectedDate}</FontSelector>
               </div>
               <div className='text-[24px] inline-block align-middle'>
                 <IoCalendarClearOutline />

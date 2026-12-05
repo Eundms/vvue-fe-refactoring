@@ -10,7 +10,7 @@ interface ICategoryButtonProps {
 const CategoryButton = ({ onClick, label, ...etc }: ICategoryButtonProps) => {
   return (
     <div onClick={onClick} {...etc} className={cls(`py-1 rounded-lg text-gray-900 bg-white`)}>
-      <FontSelector fontInfo='pretendard-bold-lg'>{label}</FontSelector>
+      <FontSelector variant="section">{label}</FontSelector>
     </div>
   );
 };

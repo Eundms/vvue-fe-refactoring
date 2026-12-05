@@ -27,7 +27,7 @@ export default function VisitMap({stops, compact = false, onSelectStop, selected
       {stops.map((stop,i) => {
         if (stop.lat == null || stop.lng == null) return null;
         const label = `${i+1}번째 장소 ${stop.name}`;
-        const face = <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border-2 border-white bg-navy-600 text-sm leading-none text-white shadow-md" style={{fontFamily:'Jua, sans-serif'}}>{i+1}</span>;
+        const face = <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border-2 border-white bg-navy-600 text-sm leading-none text-white shadow-md font-semibold">{i+1}</span>;
         return <CustomOverlayMap key={i} position={{lat:stop.lat,lng:stop.lng}} yAnchor={onSelectStop ? 0.5 : 1} clickable={!!onSelectStop}>
           {onSelectStop ? <button type="button" aria-label={label} aria-pressed={selectedIndex === i} title={stop.name}
             className="grid h-10 w-10 place-items-center rounded-full focus-visible:outline focus-visible:outline-navy-600"

@@ -56,7 +56,7 @@ const NotificationInfo = () => {
         ) : (
           <div className={cls('flex items-center justify-center pt-12')}>
             <div className={cls('text-center')}>
-              <FontSelector fontInfo='jua-regular-xl'>
+              <FontSelector variant="title">
                 <div className={cls('text-gray-600 mt-2')}>알림 없음</div>
               </FontSelector>
             </div>

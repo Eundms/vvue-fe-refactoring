@@ -26,7 +26,7 @@ export interface recommendPlaceProps {
 const RecommendPlaceItem = ({ recommendPlace }: { recommendPlace: recommendPlaceProps }) => {
   return (
     <div className={cls('mx-4 bg-navy-50 rounded-lg mb-2 p-4')}>
-      <FontSelector fontInfo='jua-semiBold-2xl'>{recommendPlace.placeName}</FontSelector>
+      <FontSelector variant="section">{recommendPlace.placeName}</FontSelector>
 
       <div className='flex items-center'>
         <div className='text-yellow-400'>
@@ -36,7 +36,7 @@ const RecommendPlaceItem = ({ recommendPlace }: { recommendPlace: recommendPlace
       </div>
 
       <div className='flex items-center'>
-        <FontSelector fontInfo='pretendard-regular-base'>
+        <FontSelector variant="body">
           <div>{recommendPlace.roadAddressName}</div>
           <div>{recommendPlace.phone}</div>
           <div>방문횟수: {recommendPlace.visitCount}</div>

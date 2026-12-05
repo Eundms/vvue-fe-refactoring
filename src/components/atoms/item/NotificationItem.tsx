@@ -29,10 +29,10 @@ const NotificationItem = ({ notification }: NotificationItemProps) => {
       </span>
       <div className="min-w-0 flex-1">
         <div className="break-keep [overflow-wrap:anywhere]">
-          <FontSelector fontInfo="pretendard-regular-base">{notification.content.body}</FontSelector>
+          <FontSelector variant="body">{notification.content.body}</FontSelector>
         </div>
         <div className="mt-1 text-gray-600">
-          <FontSelector fontInfo="pretendard-ExtraLight-sm">{elapsed}</FontSelector>
+          <FontSelector variant="caption">{elapsed}</FontSelector>
         </div>
       </div>
     </Link>

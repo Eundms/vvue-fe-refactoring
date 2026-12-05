@@ -99,7 +99,7 @@ export default function MainCalendar({
       />
       {bottomType === 'NO' ? (
         <div className='text-[#424242] ps-[16px] py-[16px] border-b border-b-[#9E9E9E]'>
-          <FontSelector fontInfo='pretendard-bold-md'>{selectedDate}</FontSelector>
+          <FontSelector variant="label">{selectedDate}</FontSelector>
         </div>
       ) : null}
     </div>

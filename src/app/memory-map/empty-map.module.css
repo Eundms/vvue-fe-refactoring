@@ -81,7 +81,7 @@
 }
 .sheet[data-dragging] { transition: none; }
 .sheetHead { flex: none; padding: 0 20px 12px; border-bottom: 1px solid #e5ebef; touch-action: none; user-select: none; cursor: grab; }
-.sheetHead h2 { font: 20px Jua,sans-serif; overflow-wrap: anywhere; }
+.sheetHead h2 { font: 600 1.125rem/1.45 var(--vvue-font-ui); overflow-wrap: anywhere; }
 .grip { display: grid; place-items: center; width: 80px; height: 44px; margin: 0 auto; cursor: grab; }
 .grip span { width: 36px; height: 4px; border-radius: 4px; background: #b3bdc6; }
 .grip:focus-visible { outline: 2px solid #467caa; outline-offset: -4px; border-radius: 12px; }
@@ -99,7 +99,7 @@
 .photoControls { display: flex; align-items: center; justify-content: center; gap: 6px; color: #53687a; font-size: 12px; font-variant-numeric: tabular-nums; }
 .photoControls button { display: grid; place-items: center; width: 38px; height: 38px; }
 .photoControls button:disabled { opacity: .3; }
-.thread { display: grid; gap: 14px; margin: 12px 0 4px; font-family: Pretendard, "Apple SD Gothic Neo", sans-serif; }
+.thread { display: grid; gap: 14px; margin: 12px 0 4px; font-family: inherit; }
 .review { justify-self: start; display: grid; justify-items: start; gap: 4px; max-width: 84%; min-width: 0; }
 .review[data-own] { justify-self: end; justify-items: end; }
 .author { padding: 0 3px; color: #485666; font-size: 13px; line-height: 18px; font-weight: 600; overflow-wrap: anywhere; }
@@ -107,7 +107,7 @@
 .review[data-own] .bubble { border-radius: 15px 4px 15px 15px; background: #e6f1fc; }
 .pending { padding: 0 3px; color: #596779; font-size: 13px; line-height: 1.5; }
 
-.filters { display: grid; gap: 10px; padding: 16px 0 12px; border-bottom: 1px solid #e6ebef; font-family: Pretendard, "Apple SD Gothic Neo", sans-serif; }
+.filters { display: grid; gap: 10px; padding: 16px 0 12px; border-bottom: 1px solid #e6ebef; font-family: inherit; }
 .searchField { display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 13px; border-radius: 12px; background: #f2f6fa; color: #5a7186; }
 .searchField input { flex: 1; min-width: 0; background: transparent; font-size: 14px; color: #283f51; outline: none; }
 .searchField input::placeholder { color: #586e80; }

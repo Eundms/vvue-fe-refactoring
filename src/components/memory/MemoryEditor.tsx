@@ -110,7 +110,7 @@ export default function MemoryEditor({scheduleId, scheduleName, scheduleDate, pl
             <div className="w-full rounded-lg bg-white p-3">
               <div className="flex flex-wrap items-center gap-x-3">
                 <label htmlFor={field.id + '-name'}>
-                  <FontSelector fontInfo="jua-regular-16px">장소</FontSelector>
+                  <FontSelector variant="label">장소</FontSelector>
                 </label>
                 {mapsReady && (
                   <ActionButton variant="quiet" type="button"

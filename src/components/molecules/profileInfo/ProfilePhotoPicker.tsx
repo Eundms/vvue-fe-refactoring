@@ -134,7 +134,7 @@ const ProfilePhotoPicker = forwardRef<ProfilePhotoPickerHandle, {
     move(x, y);
   }
 
-  return <div className="flex w-full max-w-sm flex-col items-center gap-4" style={{fontFamily: 'Pretendard, sans-serif'}}>
+  return <div className="flex w-full max-w-sm flex-col items-center gap-4">
     <div className="aspect-square w-full max-w-[224px] overflow-hidden rounded-full border border-navy-100 bg-navy-50">
       {image ? <canvas ref={canvas} width={SIZE} height={SIZE} tabIndex={disabled ? -1 : 0}
         aria-label="원형 프로필 사진 미리보기" aria-describedby={instructionsId}

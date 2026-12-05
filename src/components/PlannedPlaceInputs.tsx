@@ -46,13 +46,13 @@ export default function PlannedPlaceInputs({ places, onChange }: Props) {
     const next = places.slice(); next[index] = {...draft,name:draft.name.trim()};
     onChange(next); dialog.current?.close();
   }
-  return <section style={{fontFamily:"Pretendard, sans-serif"}} aria-label="방문 예정 장소" className="flex w-full flex-col gap-2 bg-white px-2 py-4">
-    <FontSelector fontInfo="jua-regular-16px">방문 예정 장소</FontSelector>
+  return <section aria-label="방문 예정 장소" className="flex w-full flex-col gap-2 bg-white px-2 py-4">
+    <FontSelector variant="label">방문 예정 장소</FontSelector>
     {places.some(p=>p.lat!=null) && <VisitMap stops={places}/>}
 
       <div className="flex flex-col gap-2 text-[#424242]">
         {places.map((place,i)=><div key={i} className="flex items-center gap-2 border-b border-navy-50 py-2">
-          <span aria-hidden="true" style={{fontFamily:"Jua, sans-serif"}} className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-navy-600 text-sm text-white">{i+1}</span>
+          <span aria-hidden="true" className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-navy-600 text-sm text-white font-semibold">{i+1}</span>
           <ActionButton variant="quiet" className="min-w-0 flex-1 flex-col !items-start !gap-0 text-left" aria-label={place.name + ' 수정'} onClick={()=>open(i)}><span className="block truncate">{place.name}</span><StopAddress stop={place}/>{place.memo && <span className="mt-0.5 block truncate text-xs font-normal text-[#676f7b]">{place.memo}</span>}</ActionButton>
           {i>0 && <button type="button" className="grid h-11 w-11 place-items-center rounded-lg bg-navy-50 text-navy-700" aria-label={place.name+' 위로'} onClick={()=>{
             const next=places.slice(); [next[i-1],next[i]]=[next[i],next[i-1]]; onChange(next);
@@ -63,7 +63,7 @@ export default function PlannedPlaceInputs({ places, onChange }: Props) {
       </div>
     <dialog ref={dialog} onClose={()=>setOpened(false)} aria-labelledby="visit-picker-title" className="fixed inset-x-0 bottom-0 top-auto mx-auto mb-0 max-h-[90dvh] w-full max-w-lg overflow-auto rounded-t-3xl bg-white p-5 backdrop:bg-black/30">
       <header className="mb-4 flex items-center justify-between">
-        <h2 id="visit-picker-title" style={{fontFamily:'Jua, sans-serif'}} className="text-lg">방문 장소 선택</h2>
+        <h2 id="visit-picker-title" className="vvue-type-section">방문 장소 선택</h2>
         <ActionButton variant="quiet" aria-label="닫기" onClick={()=>dialog.current?.close()}>
           <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/></svg>
         </ActionButton>

@@ -31,7 +31,7 @@ export default function UnpairedHome() {
   }, [saved]);
   return <main className="h-full overflow-y-auto bg-white px-5 py-5 text-gray-900">
     <section className="flex items-center justify-between rounded-2xl bg-navy-50 px-5 py-4">
-      <div><h1 className="text-2xl" style={{fontFamily:'Jua, sans-serif'}}>우리의 일정과 추억</h1>
+      <div><h1 className="vvue-type-title">우리의 일정과 추억</h1>
         <p className="mt-2 text-sm text-gray-700">함께 기록할 상대방을 초대해 보세요.</p></div>
       <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full bg-white">
         <Image src={couple} alt="" fill sizes="80px" className="object-cover object-[50%_67%]" /></div>

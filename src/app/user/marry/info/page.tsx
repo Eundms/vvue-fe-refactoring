@@ -52,7 +52,7 @@ export default function HomeSettings() {
   return <main className="h-full overflow-y-auto bg-white text-gray-900">
     <form onSubmit={save} className="flex min-h-full flex-col px-4 pb-6 pt-12 sm:pt-20">
       <section className="pb-2">
-        <h1 className="mb-2"><FontSelector fontInfo="jua-regular-md">홈 화면</FontSelector></h1>
+        <h1 className="mb-2"><FontSelector variant="label">홈 화면</FontSelector></h1>
         <label className="relative mx-auto flex h-[200px] w-[200px] cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-navy-50 text-navy-200 focus-within:ring-2 focus-within:ring-navy-400">
           {photo ? <StoredImage src={photo} alt="홈 사진 미리보기" fill unoptimized className="object-cover" /> : <IoImages size={24} aria-hidden />}
           <input aria-label="홈 사진 선택" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" className="sr-only" onChange={e=>{if(e.target.files?.length)setFiles(e.target.files);}} />
