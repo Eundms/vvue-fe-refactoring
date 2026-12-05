@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import {useSearchParams} from 'next/navigation';
+import React, { useEffect, useMemo, useState } from 'react';
+import {useRouter, useSearchParams} from 'next/navigation';
 import moment from "moment-timezone";
 import {calendarCell, calendarDay} from 'utils/calendarDay';
 import MainCalendar from '@components/molecules/calendar/MainCalendar';
@@ -20,15 +20,20 @@ export default function Calendar() {
   // useState를 사용하기 위해선 'use client' 작성해야 함
   const [isLoading, setIsLoading] = useState(true);
   
-  const requestedDate = useSearchParams().get('date');
-  const [value, setValue] = useState(() => calendarCell(requestedDate));
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const requestedDate = searchParams.get('date');
+  const value = useMemo(() => calendarCell(requestedDate), [requestedDate]);
   const [nowScheduleList, setNowScheduleList] = useState<ScheduleTotalProps[]>([]);
   const selectedDate = calendarDay(value);
   const setScheduleMemory = useSetAtom(ScheduleAtom);
   setScheduleMemory(selectedDate);
 
   const handleDateChange = (date: Date) => {
-    setValue(date);
+    const params = new URLSearchParams(searchParams.toString());
+    params.set('date', calendarDay(date));
+    // Keep the selection on this history entry so returning from a detail restores it.
+    router.replace('/calendar?' + params.toString(), {scroll: false});
   };
 
   useEffect(() => {
