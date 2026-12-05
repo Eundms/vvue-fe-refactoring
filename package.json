@@ -7,9 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build",
-    "harness": "storybook build --config-dir harness/storybook --output-dir harness-static --disable-telemetry && playwright test -c harness/playwright.config.ts",
+    "storybook": "NEXT_PRIVATE_LOCAL_WEBPACK=true storybook dev -p 6006",
+    "build-storybook": "NEXT_PRIVATE_LOCAL_WEBPACK=true storybook build",
+    "harness": "NEXT_PRIVATE_LOCAL_WEBPACK=true storybook build --config-dir harness/storybook --output-dir harness-static --disable-telemetry && playwright test -c harness/playwright.config.ts",
     "harness:k3s": "playwright test -c harness/k3s.config.ts"
   },
   "dependencies": {
@@ -61,18 +61,19 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.56.1",
-    "@storybook/addon-essentials": "7.4.0",
-    "@storybook/addon-interactions": "7.4.0",
-    "@storybook/addon-links": "7.4.0",
+    "@storybook/addon-essentials": "8.6.14",
+    "@storybook/addon-interactions": "8.6.14",
+    "@storybook/addon-links": "8.6.19",
     "@storybook/addon-onboarding": "1.0.8",
     "@storybook/addon-styling": "^1.3.7",
-    "@storybook/blocks": "7.4.0",
-    "@storybook/nextjs": "7.4.0",
-    "@storybook/react": "7.4.0",
+    "@storybook/blocks": "8.6.14",
+    "@storybook/nextjs": "8.6.19",
+    "@storybook/react": "8.6.19",
     "@storybook/testing-library": "0.2.0",
     "@types/next-auth": "^3.15.0",
     "ajv": "^8.20.0",
     "eslint-plugin-storybook": "^0.6.13",
-    "storybook": "7.4.0"
+    "storybook": "8.6.19",
+    "webpack": "5.105.4"
   }
 }
