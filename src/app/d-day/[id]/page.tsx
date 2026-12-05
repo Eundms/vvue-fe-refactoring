@@ -1,5 +1,6 @@
 'use client';
 
+import Loading from '@components/atoms/loading/Loading';
 import ScheduleUnavailable from '@components/ScheduleUnavailable';
 import Link from 'next/link';
 import {useSearchParams} from 'next/navigation';
@@ -14,7 +15,7 @@ export default function ScheduleDetail({params}: {params:{id:string}}) {
   const date = useSearchParams().get('date');
   const {data, isLoading, isValidating, mutate} = useSWR(['schedule-detail',params.id,date], () => getEachScheduleApi(Number(params.id),date), {revalidateOnMount:true});
   const stops = useMemo(() => data?.id ? stopsFor(data) : [], [data]);
-  if (isLoading || (!data?.id && isValidating)) return <p role="status" className="p-4">일정을 불러오는 중이에요.</p>;
+  if (isLoading || (!data?.id && isValidating)) return <Loading label="일정을 불러오는 중이에요." />;
   if (!data?.id) return <ScheduleUnavailable date={date} retry={()=>void mutate()} />;
   const cycle = data.repeatCycle === 'YEARLY' ? '매년 반복' : ['MONTHLY','MONTLY'].includes(data.repeatCycle) ? '매달 반복' : '반복 없음';
   return <main className="vvue-scroll h-full overflow-y-auto bg-white px-4 py-5" style={{fontFamily:'Pretendard, sans-serif'}}>

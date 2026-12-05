@@ -1,6 +1,7 @@
 // 각 일정의 수정 페이지
 'use client';
 
+import Loading from '@components/atoms/loading/Loading';
 import ScheduleUnavailable from '@components/ScheduleUnavailable';
 import React, { useEffect, useState } from 'react';
 import { InputItem } from '@components/atoms/item/InputItem';
@@ -106,7 +107,7 @@ export default function DDayCreate() {
   };
 
   if (unavailable) return <ScheduleUnavailable date={date} retry={()=>setAttempt(n=>n+1)} />;
-  if (!loaded) return <p role="status" className="p-4">일정을 불러오는 중이에요.</p>;
+  if (!loaded) return <Loading label="일정을 불러오는 중이에요." />;
   return (
     <div className='h-full overflow-y-auto pb-20'>
       <div className='mx-[8px]'>
