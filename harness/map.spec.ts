@@ -1,4 +1,5 @@
 import {test, expect} from '@playwright/test';
+test.use({hasTouch:true, isMobile:true});
 const story = (name: string) => '/iframe.html?id=harness-memory-map--' + name + '&viewMode=story';
 test('로딩, 빈 지도, 요청 실패를 구별한다', async ({page}) => {
   await page.goto(story('loading'));
@@ -33,4 +34,40 @@ test('검색과 두 지역 필터를 조합하고 최신 방문을 연다', asyn
   await expect(visits.first().getByText('2 / 2')).toBeVisible();
   await expect(visits.last().getByText('1 / 2')).toBeVisible();
   await expect(visits.first().getByRole('link')).toHaveAttribute('href', '/memory/11');
+});
+
+test('장소 패널이 화면 하단 전체 너비를 쓰고 본문 스크롤과 닫기 제스처를 구분한다', async ({page}) => {
+  await page.goto(story('two-visits'));
+  const trigger = page.getByRole('list', {name:'최근 방문순 장소'}).getByRole('button').first();
+  const dialog = page.getByRole('dialog');
+  const touch = await page.context().newCDPSession(page);
+  async function swipe(x:number, y:number, dy:number) {
+    await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+    for (let step = 1; step <= 8; step++) {
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)));
+      await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y+dy*step/8}]});
+    }
+    await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  }
+  for (const width of [320,390,430]) {
+    await page.setViewportSize({width,height:740});
+    await trigger.click();
+    const panel = dialog.locator(':scope > div');
+    const bounds = (await panel.boundingBox())!;
+    expect(bounds.x).toBe(0);
+    expect(bounds.width).toBe(width);
+    expect(bounds.y + bounds.height).toBeCloseTo(740,0);
+    const body = panel.locator(':scope > div');
+    const review = (await body.getByText('하늘의 2025-05-11 후기').boundingBox())!;
+    await swipe(review.x + 10, review.y + 10, -140);
+    await expect.poll(() => body.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+    const grip = (await dialog.getByRole('button',{name:'장소 추억 닫기'}).boundingBox())!;
+    await swipe(width/2, grip.y + 16, 20);
+    await expect(dialog).toBeVisible();
+    await swipe(width/2, grip.y + 16, 110);
+    await expect(dialog).toHaveCount(0);
+  }
+  await trigger.click();
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
 });

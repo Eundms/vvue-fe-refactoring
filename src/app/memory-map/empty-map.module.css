@@ -52,11 +52,43 @@
 .photoPin::after { content: ''; position: absolute; bottom: 1px; left: calc(50% - 7px); border: 7px solid transparent; border-top-color: white; border-bottom: 0; }
 .pinFace { display: grid; place-items: center; width: 48px; height: 48px; overflow: hidden; border: 3px solid white; border-radius: 16px; background: #e5f0ff; color: #31536b; }
 .pinFace img { width: 100%; height: 100%; object-fit: cover; }
-.sheet { position: fixed; inset: auto 0 0; margin: 0 auto; width: min(100%, 500px); max-height: 72dvh; padding: 0 20px 20px; border-radius: 22px 22px 0 0; background: white; color: #303e48; }
-.sheet::backdrop { background: #20304455; }
-.sheetHead { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 0; background: white; }
-.sheetHead h2 { font: 20px Jua,sans-serif; }
+.sheetLayer {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+.sheetLayer[open] { display: flex; align-items: flex-end; justify-content: center; }
+.sheetLayer::backdrop { background: #20304455; }
+.sheet {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 500px);
+  max-height: 82dvh;
+  overflow: hidden;
+  border-radius: 22px 22px 0 0;
+  background: white;
+  color: #303e48;
+  transition: transform 160ms ease-out;
+}
+.sheet[data-dragging] { transition: none; }
+.sheetHead { flex: none; padding: 0 20px 12px; border-bottom: 1px solid #e5ebef; touch-action: none; user-select: none; cursor: grab; }
+.sheetHead h2 { font: 20px Jua,sans-serif; overflow-wrap: anywhere; }
+.grip { display: grid; place-items: center; width: 80px; height: 44px; margin: 0 auto; cursor: grab; }
+.grip span { width: 36px; height: 4px; border-radius: 4px; background: #b3bdc6; }
+.grip:focus-visible { outline: 2px solid #467caa; outline-offset: -4px; border-radius: 12px; }
+.sheetBody { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 20px calc(18px + env(safe-area-inset-bottom)); }
+.sheetBody article:first-child { border-top: 0; }
 .entry time,.entry figcaption { color: #546677; font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { .sheet { transition: none; } }
 .entry { border-top: 1px solid #e5ebef; padding: 14px 0; }
 .entryLink { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; margin-bottom: 10px; text-decoration: none; }
 .entryLink h3 { margin: 2px 0 0; font-weight: 600; overflow-wrap: anywhere; }

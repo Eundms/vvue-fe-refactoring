@@ -1,9 +1,10 @@
 'use client';
 import { ActionLink, ActionButton } from '@components/atoms/button/ActionButton';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {IoChevronDown, IoChevronForward, IoLocationOutline, IoSearchOutline} from 'react-icons/io5';
 import {addressRegion, useVisitRegions, type MapPlace} from './visitRegions';
+import PlaceSheet from './PlaceSheet';
 import VisitPhotos from './VisitPhotos';
 import Image from 'next/image';
 import couple from 'assets/defaultMainImg.png';
@@ -32,7 +33,6 @@ export default function MemoryMap({loadPlaces = fetchPlaces}: {
   const mapsStatus = useKakaoMaps();
   const ready = mapsStatus === 'ready';
   const [selected,select] = useState<Visit>();
-  const dialog = useRef<HTMLDialogElement>(null);
   const [map,setMap] = useState<kakao.maps.Map>();
   const [query,setQuery] = useState('');
   const [province,setProvince] = useState('');
@@ -54,7 +54,6 @@ export default function MemoryMap({loadPlaces = fetchPlaces}: {
   const mappedVisits = useMemo(()=>filtered.filter(v=>v.place.x!=null && v.place.y!=null),[filtered]);
   function open(visit:Visit) {
     select(visit);
-    dialog.current?.showModal();
   }
   useEffect(()=>{
     if (!map) return;
@@ -139,9 +138,7 @@ export default function MemoryMap({loadPlaces = fetchPlaces}: {
         <span><span className="block">{v.place.placeName}</span><span className="block text-xs text-gray-600"><time>{v.memoryAtPlaceDtos[0].scheduleDate}</time>{regionFor(v) && ' · '+[regionFor(v)?.province,regionFor(v)?.district].filter(Boolean).join(' ')}</span></span><span className={styles.recordCount}>추억 {v.memoryAtPlaceDtos.length}개 <IoChevronForward size={14} aria-hidden="true"/></span>
       </button>
     </li>)}</ul>}
-    <dialog ref={dialog} onClose={()=>select(undefined)} aria-labelledby="place-memory-heading" className={styles.sheet}>
-      {selected && <>
-        <header className={styles.sheetHead}><h2 id="place-memory-heading">{selected.place.placeName}</h2><ActionButton variant="quiet" type="button" onClick={()=>dialog.current?.close()}>닫기</ActionButton></header>
+    {selected && <PlaceSheet title={selected.place.placeName} onClose={() => select(undefined)}>
         {selected.memoryAtPlaceDtos.map(m=><article key={m.memoryId} className={styles.entry}>
           <Link className={styles.entryLink} href={'/memory/'+m.memoryId} aria-label={m.scheduleDate+' '+m.scheduleName+' 추억 열기'}>
             <div><time dateTime={m.scheduleDate}>{m.scheduleDate}</time><h3>{m.scheduleName}</h3></div>
@@ -165,7 +162,6 @@ export default function MemoryMap({loadPlaces = fetchPlaces}: {
             )}
           </div>
         </article>)}
-      </>}
-    </dialog>
+    </PlaceSheet>}
   </main>;
 }
