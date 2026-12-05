@@ -3,10 +3,17 @@ self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));
 self.addEventListener('push', event => {
   const {title, body, path, id} = event.data?.json() || {};
   const target = /^\/(calendar\?date=\d{4}-\d{2}-\d{2}|(?:d-day|memory)\/\d+)$/.test(path) ? path : '/notification';
-  event.waitUntil(self.registration.showNotification(title || 'VVUE', {
-    body: body || '새 알림이 도착했어요.', icon: '/images/icon-192x192.png',
+  event.waitUntil((async () => {
+    let hidden = true;
+    try {
+      const cache = await caches.open('vvue-device-settings');
+      hidden = Boolean(await cache.match('/device-push/hide-content'));
+    } catch { /* Hide previews when device settings cannot be read. */ }
+    return self.registration.showNotification(hidden ? 'VVUE' : title || 'VVUE', {
+    body: hidden ? '새 알림이 도착했어요.' : body || '새 알림이 도착했어요.', icon: '/images/icon-192x192.png',
     tag: 'vvue-' + id, data: {target}
-  }));
+    });
+  })());
 });
 self.addEventListener('notificationclick', event => {
   event.notification.close();
