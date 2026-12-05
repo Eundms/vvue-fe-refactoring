@@ -3,7 +3,10 @@ import HeartIcon from 'assets/HeartIcon.png';
 import FontSelector from '@components/atoms/fontSelector/FontSelector';
 import { useAtomValue } from 'jotai';
 import { marriedDateAtom, myInfoAtom, spouseInfoAtom } from 'stores/marriedUserStore';
-import { weddingCaption } from 'utils/calculateDays';
+import Link from 'next/link';
+import {milestones} from 'app/milestones/dates';
+import {useSeoulDate} from 'app/anniversary/anniversary';
+import { scheduleCountdown, weddingCaption } from 'utils/calculateDays';
 import { cls } from 'utils/cls';
 import Image from 'next/image';
 
@@ -11,6 +14,9 @@ const MainUserInfoWrapper = () => {
   const marriedInfo = useAtomValue(marriedDateAtom);
   const myInfo = useAtomValue(myInfoAtom);
   const spouseInfo = useAtomValue(spouseInfoAtom);
+
+  const today = useSeoulDate();
+  const next = marriedInfo && today ? milestones(marriedInfo, today).find(item => item.date >= today) : undefined;
 
   return (
     <>
@@ -45,7 +51,10 @@ const MainUserInfoWrapper = () => {
         </div>
       </div>
       <div className='absolute top-1/3 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-center'>
-        {marriedInfo && <FontSelector fontInfo='jua-regular'>{weddingCaption(marriedInfo)}</FontSelector>}
+        {marriedInfo && <Link href="/milestones" aria-label="우리 기념일 보기" className="block whitespace-nowrap rounded-2xl bg-white/90 px-4 py-2 text-navy-900">
+          <FontSelector fontInfo='jua-regular'>{weddingCaption(marriedInfo)}</FontSelector>
+          {next && <span className="block text-sm">{next.date === today ? '오늘은' : '다음은'} {next.name} · {scheduleCountdown(next.date)} ›</span>}
+        </Link>}
       </div>
     </>
   );

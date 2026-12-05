@@ -18,16 +18,20 @@ export function anniversaryDates(wedding: string, today: string) {
   }
 }
 
+export function useSeoulDate() {
+  return useSWR('seoul-calendar-date', () => moment.tz('Asia/Seoul').format('YYYY-MM-DD'),
+    {refreshInterval: 60000}).data;
+}
+
 export function useAnniversary(wedding?: string, coupleId?: number) {
-  const clock = useSWR('seoul-calendar-date', () => moment.tz('Asia/Seoul').format('YYYY-MM-DD'),
-    {refreshInterval: 60000});
-  const dates = wedding && clock.data ? anniversaryDates(wedding, clock.data) : undefined;
+  const today = useSeoulDate();
+  const dates = wedding && today ? anniversaryDates(wedding, today) : undefined;
   const memories = useSWR(dates && coupleId ? ['anniversary-memories', coupleId, dates.previous] : null,
     async () => {
       const schedules = await getCalendarDailyApi(dates!.previous);
       return Array.from(new Set(schedules.map(s => s.memoryId).filter(id => id > 0)));
     });
-  return {dates, ids: memories.data, error: memories.error, clockReady: !!clock.data};
+  return {dates, ids: memories.data, error: memories.error, clockReady: !!today};
 }
 
 export function revisitStop(place: PlaceProps): PlannedStop {
