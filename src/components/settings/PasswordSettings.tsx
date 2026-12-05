@@ -7,7 +7,7 @@ import {getUserInfoApi} from 'apis/userApi';
 
 function AccountSetting({label, action, value}: {
   label: string;
-  action: 'UPDATE_PASSWORD' | 'UPDATE_PROFILE';
+  action: 'UPDATE_PASSWORD' | 'UPDATE_EMAIL';
   value?: string;
 }) {
   return <button type="button" className="mt-2 flex w-full items-center justify-between gap-3 rounded-lg bg-white px-4 py-4 text-left"
@@ -25,9 +25,9 @@ export default function PasswordSettings() {
   return <section className="mb-6">
     <h2 className="px-2 text-sm font-semibold text-gray-700">계정 및 보안</h2>
     <AccountSetting label="비밀번호 변경" action="UPDATE_PASSWORD" />
-    <AccountSetting label="대표 이메일 변경" action="UPDATE_PROFILE" value={data?.data.email ?? undefined} />
+    <AccountSetting label="대표 이메일 변경" action="UPDATE_EMAIL" value={data?.data.email ?? undefined} />
     <p className="mt-2 px-2 text-sm text-gray-600">
-      비밀번호를 찾을 때 사용하는 이메일이에요. 변경한 주소로 받은 인증 링크를 눌러 주세요.
+      새 주소로 받은 인증 링크를 누르면 대표 이메일이 바뀌어요. 그전까지는 기존 주소로 비밀번호를 찾을 수 있어요.
     </p>
   </section>;
 }
