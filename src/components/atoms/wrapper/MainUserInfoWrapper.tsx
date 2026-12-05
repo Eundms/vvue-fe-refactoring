@@ -27,25 +27,13 @@ const MainUserInfoWrapper = () => {
       >
         <FontSelector fontInfo='jua-regular-sm'>{marriedInfo}</FontSelector>
         <div className={cls('text-2xl mt-4')}>
-          <div className='flex items-center justify-center gap-2'>
-            <div
-              className='flex items-center justify-end'
-              style={{
-                flex: `0 0 ${Math.min(myInfo.nickname.length, spouseInfo.nickname.length) * 50}px`,
-              }}
-            >
-              <FontSelector fontInfo='jua-regular'>{myInfo.nickname}</FontSelector>
+          <div className="grid grid-cols-[minmax(0,1fr)_40px_minmax(0,1fr)] items-center gap-2 px-4">
+            <div className="min-w-0 break-words text-right">
+              <FontSelector fontInfo="jua-regular">{myInfo.nickname}</FontSelector>
             </div>
-            <div className='flex items-center'>
-              <Image src={HeartIcon} alt='하트 아이콘' width='40' height='40' />
-            </div>
-            <div
-              className='flex  items-center justify-start'
-              style={{
-                flex: `0 0 ${Math.min(myInfo.nickname.length, spouseInfo.nickname.length) * 50}px`,
-              }}
-            >
-              <FontSelector fontInfo='jua-regular'>{spouseInfo.nickname}</FontSelector>
+            <Image src={HeartIcon} alt="" width={40} height={40} unoptimized className="h-10 w-10" />
+            <div className="min-w-0 break-words text-left">
+              <FontSelector fontInfo="jua-regular">{spouseInfo.nickname}</FontSelector>
             </div>
           </div>
         </div>

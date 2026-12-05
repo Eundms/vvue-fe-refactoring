@@ -43,7 +43,7 @@ test('결혼일을 1일로 세고 2월 29일 결혼 주년은 유효한 날짜�
 });
 
 test('홈의 다음 기념일에서 계획 작성·기존 일정·추억으로 이어진다', async ({page}) => {
-  const user = {id:1, nickname:'하늘', picture:null};
+  const user = {id:1, nickname:'vvue-sky', picture:null};
   let writes = 0;
   await page.clock.setFixedTime(new Date('2026-12-05T12:00:00+09:00'));
   await page.route('**/api/auth/session', route => route.fulfill({json:{user:{name:'하늘'}, expires:'2099-01-01'}}));
@@ -58,13 +58,22 @@ test('홈의 다음 기념일에서 계획 작성·기존 일정·추억으로 �
       return route.fulfill({json:{schedules}});
     }
     const data = url.pathname.endsWith('/married/info') ? {id:12, marriedDay:'2026-11-13',
-      first:user, second:{id:2,nickname:'바다',picture:null}} : url.pathname.endsWith('/users') ? user : {stage:'complete'};
+      first:user, second:{id:2,nickname:'ilovee.j',picture:null}} : url.pathname.endsWith('/users') ? user : {stage:'complete'};
     return route.fulfill({json:data});
   });
   await page.goto('/main', {waitUntil:'domcontentloaded'});
   const home = page.getByRole('link',{name:'우리 기념일 보기'});
   await expect(home).toContainText('함께한 지 23일째');
   await expect(home).toContainText('우리 50일 · D-27');
+  await expect(page.getByText('ilovee.j', {exact:true})).toBeVisible();
+  for (const width of [320, 360, 390, 430]) {
+    await page.setViewportSize({width, height:844});
+    const layout = await page.locator('.fixed-width').evaluate(shell => ({
+      shellWidth:shell.scrollWidth, visibleWidth:shell.clientWidth, documentWidth:document.documentElement.scrollWidth,
+    }));
+    expect(layout.shellWidth).toBe(layout.visibleWidth);
+    expect(layout.documentWidth).toBe(width);
+  }
   await home.click();
   await page.getByRole('button',{name:/우리 50일/}).click();
   await page.getByRole('link',{name:/이날 계획하기/}).click();
