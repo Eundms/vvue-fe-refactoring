@@ -8,10 +8,13 @@ const privateOidc = (process.env.KEYCLOAK_INTERNAL_ISSUER || issuer) + '/protoco
 type PublicSession = { userId: number; stage: string; accessToken: string };
 type ServerSession = { vvue: PublicSession; validUntil: number; providerRefresh: string };
 
+class SessionEnded extends Error {}
+
 async function exchange(access: string, refresh: string, userId?: number): Promise<ServerSession> {
   const response = await fetch((process.env.VVUE_INTERNAL_API || 'http://localhost:8080/back/api') + (userId === undefined ? '/auth' : '/auth/session/' + userId), {
     method: 'POST', headers: { Authorization: 'Bearer ' + access }, cache: 'no-store',
   });
+  if (response.status === 401 && userId !== undefined) throw new SessionEnded();
   if (!response.ok) throw new Error('VVUE 계정 연결 실패');
   const {userId: accountId, stage, accessToken} = await response.json();
   const {exp} = JSON.parse(Buffer.from(accessToken.split('.')[1], 'base64url').toString());
@@ -28,7 +31,12 @@ async function renew(refresh: string, userId: number) {
     throw new Error('인증 서버에 연결하지 못했습니다.');
   }
   const next = await r.json();
-  return exchange(next.access_token, next.refresh_token || refresh, userId);
+  try {
+    return await exchange(next.access_token, next.refresh_token || refresh, userId);
+  } catch (error) {
+    if (error instanceof SessionEnded) return null;
+    throw error;
+  }
 }
 
 const pending = new Map<string, ReturnType<typeof renew>>();
