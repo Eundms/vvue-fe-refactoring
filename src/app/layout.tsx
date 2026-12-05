@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-sync-scripts */
 import './globals.css';
+import { headers } from 'next/headers';
 import type { Metadata } from 'next';
 import AuthProvider from 'context/Authprovider';
 import CoupleGate from 'context/CoupleGate';
@@ -25,10 +26,12 @@ declare global {
 }
 export const dynamic = "force-dynamic";
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const seoul = (await headers()).get('host')?.split(':')[0] === 'vvue-43-201-178-77.sslip.io';
   return (
     <html lang='en'>
       <head>
+        {seoul && <script defer src='/rum/client.js' />}
         <link rel='manifest' href='/manifest.json' />
         <meta name='theme-color' content='#006BFF' />
         <link rel="icon" href="/images/favicon.ico" />
