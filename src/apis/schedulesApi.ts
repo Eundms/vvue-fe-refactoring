@@ -85,14 +85,19 @@ export const getMonthScheduleApi = async (month: number, year: number) => {
 };
 
 // 특정 날짜의 일정 조회
-export const getCalendarDailyApi = async (date: string) => {
-  const res = await axios.get<{ schedules: ScheduleTotalProps[] }>(`${apiUrl}/calendar-daily`, {
+type CalendarDayData = { schedules: ScheduleTotalProps[]; archivedVisits?: {memoryId:number; scheduleName:string}[] };
+
+export const getCalendarDayData = async (date: string) => {
+  const res = await axios.get<CalendarDayData>(`${apiUrl}/calendar-daily`, {
     params: {
       date: date,
     },
   });
-  return res.data.schedules;
+  if (!Array.isArray(res.data.schedules)) throw new Error("일정 조회 실패");
+  return res.data;
 };
+
+export const getCalendarDailyApi = async (date: string) => (await getCalendarDayData(date)).schedules;
 
 // D-DAY(예정된 일정) 목록 조회
 export const getAllScheduleApi = async (idCursor: any, size: number) => {

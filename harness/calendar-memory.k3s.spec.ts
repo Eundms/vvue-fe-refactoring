@@ -69,6 +69,10 @@ test('달력에서 같은 날의 추억을 두 사람이 작성하고 각자 기
     })).scheduleId;
     const path = await create(page, '첫 기록', 4);
     await checkEditor(page, path, '첫 기록', 4);
+    await peer.goto('/calendar?date=' + date);
+    const visit = peer.getByRole('button', {name:new RegExp(title)}).locator('../..');
+    await visit.getByRole('link', {name:'추억 보기', exact:true}).tap();
+    await expect(peer).toHaveURL(new URL(path, peer.url()).href);
     expect(await create(peer, '두 번째 기록', 5)).toBe(path);
 
     await checkEditor(peer, path, '두 번째 기록', 5);

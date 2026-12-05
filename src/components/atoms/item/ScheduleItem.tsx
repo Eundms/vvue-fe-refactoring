@@ -47,7 +47,8 @@ export const ScheduleItem = ({
   const currentDate = moment(today, 'YYYY-MM-DD');
   const calendarSchedule = calendarPlan || calendarFix;
   const ddaySchedule = ddayFix || ddayPlan;
-  const ownMemoryId = calendarSchedule?.wroteMemory ? calendarSchedule.memoryId : undefined;
+  const memoryId = calendarSchedule?.memoryId;
+  const ownMemoryId = calendarSchedule?.wroteMemory ? memoryId : undefined;
 
   // 일정을 꾹 눌렀을 때 수정/삭제 버튼이 뜨도록 만들기 위한 변수와 함수
   const [enabled, setEnabled] = React.useState(true);
@@ -120,7 +121,7 @@ export const ScheduleItem = ({
     <>
       {calendarType === 'CALENDAR' ? (
         <div>
-          {(ownMemoryId || moment(calendarSchedule?.scheduleResDto.curDate, 'YYYY-MM-DD').isBefore(currentDate)) ? (
+          {(memoryId || moment(calendarSchedule?.scheduleResDto.curDate, 'YYYY-MM-DD').isBefore(currentDate)) ? (
             <div className='p-[16px] border-b border-b-[#9E9E9E] flex justify-between static'>
               <div className='flex'>
                 <div>
@@ -134,6 +135,7 @@ export const ScheduleItem = ({
               </div>
               <div className='inline-block ps-[4px]'>
                 <div className="flex gap-1">
+                  {memoryId && <ActionIconButton action="view" label="추억 보기" href={`/memory/${memoryId}`} />}
                   {ownMemoryId ? (
                     <ActionIconButton action="edit" label="내 추억 수정" href={`/memory/${ownMemoryId}/edit`} />
                   ) : (

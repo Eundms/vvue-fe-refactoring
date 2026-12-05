@@ -12,7 +12,7 @@ import { PlanTitleText } from '@components/atoms/text/PlanTitleText';
 import { PlanPlaceText } from '@components/atoms/text/PlanPlaceText';
 import Link from 'next/link';
 import AddButton from '@components/atoms/iconButtons/AddButton';
-import { ScheduleTotalProps, getCalendarDailyApi } from 'apis/schedulesApi';
+import { ScheduleTotalProps, getCalendarDayData } from 'apis/schedulesApi';
 import styles from './calendar.module.css';
 import { useSetAtom } from 'jotai';
 import { ScheduleAtom } from 'stores/schedule';
@@ -30,12 +30,10 @@ export default function Calendar() {
   const selectedDate = calendarDay(value);
   const setScheduleMemory = useSetAtom(ScheduleAtom);
   useEffect(() => { setScheduleMemory(selectedDate); }, [selectedDate, setScheduleMemory]);
-  const {data: nowScheduleList, error, mutate} = useSWR(['daily-schedules', selectedDate],
-    async () => {
-      const result = await getCalendarDailyApi(selectedDate);
-      if (!Array.isArray(result)) throw new Error('일정 조회 실패');
-      return result;
-    });
+  const {data: day, error, mutate} = useSWR(['daily-schedules', selectedDate],
+    () => getCalendarDayData(selectedDate));
+  const nowScheduleList = day?.schedules;
+  const archived = day?.archivedVisits ?? [];
 
   const handleDateChange = (date: Date) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -120,6 +118,13 @@ export default function Calendar() {
                 return null;
               })}
         </div>}
+        {archived.length > 0 && <section aria-label="삭제된 일정의 추억" className="mx-4 my-4 rounded-2xl bg-white p-4">
+          <h2 className="vvue-type-label text-navy-900">삭제된 일정의 추억</h2>
+          {archived.map(visit => <Link key={visit.memoryId} href={`/memory/${visit.memoryId}`}
+            className="flex min-h-11 items-center justify-between gap-2 text-navy-900">
+            {visit.scheduleName}<span aria-hidden="true">→</span>
+          </Link>)}
+        </section>}
       </main>
       {nowScheduleList && nowScheduleList.length > 0 && <div className='absolute bottom-20 right-2'>
         <Link href={{
