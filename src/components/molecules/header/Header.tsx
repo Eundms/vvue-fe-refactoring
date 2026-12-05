@@ -23,6 +23,9 @@ const Header = () => {
   if (pathname === '/anniversary' || pathname === '/milestones' || pathname === '/user/marry/code') return null;
   const secondPathname: string = pathname.split('/')[2];
   const thirdPathname: string = pathname.split('/')[3];
+  const isProfileEdit = pathname === '/myvvue/profile/edit';
+  const isPartnerProfile = pathname === '/myvvue/profile/partner';
+  const isProfileDetail = pathname === '/myvvue/profile' || isPartnerProfile;
   pathname = '/' + pathname.split('/')[1]; // 첫 번째 / 다음의 부분을 얻습니다.
 
   return (
@@ -47,10 +50,11 @@ const Header = () => {
             )}
           >
             <FontSelector fontInfo='jua-regular-xl'>
-              {pathname === '/settings' || (pathname === '/myvvue' && secondPathname === 'profile-photo') ? (
+              {pathname === '/settings' || isProfileDetail || isProfileEdit ? (
                 <>
-                  <RedirectButton href="/myvvue" label="나의쀼로 돌아가기" className="absolute left-2 top-1" />
-                  <h1>{pathname === '/settings' ? '설정' : '프로필 사진 변경'}</h1>
+                  <RedirectButton href={isProfileEdit ? '/myvvue/profile' : '/myvvue'}
+                    label={isProfileEdit ? '내 프로필로 돌아가기' : '나의쀼로 돌아가기'} className="absolute left-2 top-1" />
+                  <h1>{pathname === '/settings' ? '설정' : isProfileEdit ? '프로필 수정' : isPartnerProfile ? '상대방 프로필' : '내 프로필'}</h1>
                 </>
               ) : pathname === '/notification' ||
               pathname === '/favorites' ||

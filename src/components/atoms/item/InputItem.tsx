@@ -17,18 +17,24 @@ interface InputItemProps {
   children: React.ReactNode;
   scheduleName?: string;
   value?: string;
+  inputId?: string;
+  disabled?: boolean;
 }
 
 export const InputItem = (props: InputItemProps) => {
   return (
     <div className='w-full h-full flex flex-col justify-center items-center gap-2 px-2 py-4 bg-white'>
       <div className='w-full flex flex-col justify-center gap-2'>
-        <FontSelector fontInfo='jua-regular-16px'>{props.children}</FontSelector>
+        <FontSelector fontInfo='jua-regular-16px'>
+          {props.inputId ? <label htmlFor={props.inputId}>{props.children}</label> : props.children}
+        </FontSelector>
       </div>
       {props.inputType === 'INPUT' ? (
         <div className='w-full'>
           <FontSelector fontInfo='pretendard-regular-md'>
             <input
+              id={props.inputId}
+              disabled={props.disabled}
               value={props.value}
               onChange={props.onChange}
               className='w-full rounded-lg bg-[#E5F0FF] text-[#757575] items-center p-2 focus:border-2 focus:outline-none focus:ring ring-[#E5F0FF] focus:border-[#B7D5FF]'

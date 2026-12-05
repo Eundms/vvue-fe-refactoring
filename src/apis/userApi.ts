@@ -31,7 +31,7 @@ export const getUserInfoApi = async () => {
   return res;
 };
 
-export const modifyUserInfoApi = async (props: ModifyUserProps | Pick<Required<ModifyUserProps>, 'pictureId'>) => {
+export const modifyUserInfoApi = async (props: Partial<ModifyUserProps>) => {
   const res = await axios.put<UserProps>(`${apiUrl}`, props);
   return res;
 };
