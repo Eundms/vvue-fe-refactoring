@@ -1,6 +1,7 @@
 'use client';
 
 import {signIn} from 'next-auth/react';
+import {ActionButton} from '@components/atoms/button/ActionButton';
 import {IoChevronForward} from 'react-icons/io5';
 import useSWR from 'swr';
 import {getUserInfoApi} from 'apis/userApi';
@@ -29,5 +30,8 @@ export default function PasswordSettings() {
     <p className="mt-2 px-2 text-sm text-gray-600">
       새 주소로 받은 인증 링크를 누르면 대표 이메일이 바뀌어요. 그전까지는 기존 주소로 비밀번호를 찾을 수 있어요.
     </p>
+    <ActionButton variant="quiet" className="mt-1" onClick={() => void signIn('keycloak', {callbackUrl: '/auth?returnTo=settings'})}>
+      인증한 이메일 확인하기
+    </ActionButton>
   </section>;
 }
