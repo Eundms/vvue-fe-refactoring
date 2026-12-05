@@ -1,6 +1,7 @@
 'use client';
 
-import InviteLayout, { invitePrimaryButton, inviteSecondaryButton } from './InviteLayout';
+import { ActionButton } from '@components/atoms/button/ActionButton';
+import InviteLayout from './InviteLayout';
 import { useEffect, useState } from 'react';
 import { IoLinkOutline } from 'react-icons/io5';
 import api from 'apis';
@@ -81,13 +82,10 @@ export default function InviteHome() {
               className="min-w-0 flex-1 truncate bg-navy-50 py-3 text-sm" />
           </div>
         </div>}
-        <button type="button" disabled={busy} onClick={link ? copy : issue}
-          className={invitePrimaryButton}
-          style={{fontFamily: 'Jua, sans-serif'}}>
+        <ActionButton type="button" disabled={busy} onClick={link ? copy : issue} className="w-full">
           {link ? '초대 링크 복사' : '초대 링크 만들기'}
-        </button>
-        {link && <button type="button" disabled={busy} onClick={cancel}
-          className={inviteSecondaryButton}>초대 취소</button>}
+        </ActionButton>
+        {link && <ActionButton variant="quiet" type="button" disabled={busy} onClick={cancel} className="w-full">초대 취소</ActionButton>}
     </InviteLayout>
   );
 }

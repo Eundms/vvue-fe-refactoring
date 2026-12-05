@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionButton, ActionLink } from '@components/atoms/button/ActionButton';
 import {useEffect, useState} from 'react';
 import {IoCopyOutline, IoOpenOutline} from 'react-icons/io5';
 import {useKakaoMaps} from 'context/KakaoMapsProvider';
@@ -27,7 +28,6 @@ export default function StopAddress({stop, showActions = false}: {stop:PlannedSt
   let destination = 'search/' + encodeURIComponent(text || stop.name);
   if (stop.kakaoPlaceId) destination = 'map/' + encodeURIComponent(stop.kakaoPlaceId);
   else if (lat != null && lng != null) destination = 'map/' + encodeURIComponent(stop.name) + ',' + lat + ',' + lng;
-  const actionStyle = 'inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2 text-xs font-semibold text-navy-700 hover:bg-navy-50 focus-visible:outline focus-visible:outline-2';
   async function copyAddress() {
     if (!text) return;
     try {
@@ -40,10 +40,10 @@ export default function StopAddress({stop, showActions = false}: {stop:PlannedSt
   return <>
     {addressLine}
     <div className="-ml-2 flex flex-wrap items-center">
-      {text && <button type="button" className={actionStyle} onClick={copyAddress}><IoCopyOutline size={14} aria-hidden="true"/>주소 복사</button>}
-      <a className={actionStyle} href={'https://map.kakao.com/link/' + destination} target="_blank" rel="noopener noreferrer">
+      {text && <ActionButton variant="quiet" onClick={copyAddress}><IoCopyOutline size={14} aria-hidden="true"/>주소 복사</ActionButton>}
+      <ActionLink variant="quiet" href={'https://map.kakao.com/link/' + destination} target="_blank" rel="noopener noreferrer">
         <IoOpenOutline size={14} aria-hidden="true"/>카카오맵으로 보기
-      </a>
+      </ActionLink>
     </div>
     <span role="status" className="block text-xs text-navy-700">{notice}</span>
   </>;

@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionButton } from '@components/atoms/button/ActionButton';
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
 import {useState} from 'react';
@@ -69,8 +70,7 @@ export default function AnniversaryPage() {
             {comments.filter(c=>c.comment).map(c=><p key={c.id} className="whitespace-pre-wrap break-words text-sm"><strong>{c.user.nickname}</strong>　{c.comment}</p>)}
           </article>)}
         </section>)}
-        {stops.size>0 && <button disabled={!selected.length} onClick={()=>setPlanning(true)}
-          className="w-full rounded-xl bg-navy-600 py-3 font-semibold text-white disabled:opacity-40">올해도 여기 갈까?{selected.length>0 && ' · '+selected.length+'곳'}</button>}
+        {stops.size>0 && <ActionButton disabled={!selected.length} onClick={()=>setPlanning(true)} className="w-full">올해도 여기 갈까?{selected.length>0 && ' · '+selected.length+'곳'}</ActionButton>}
       </>}
     </div>}
   </main>;

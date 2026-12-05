@@ -1,4 +1,5 @@
 'use client';
+import { ActionButton } from '@components/atoms/button/ActionButton';
 import KakaoMap from '@components/atoms/kakaoMap/KakaoMap';
 import React, { useEffect, useState } from 'react';
 import { cls } from 'utils/cls';
@@ -136,7 +137,7 @@ const RecommendPlaceOrga = () => {
   return (
     <div className={cls('h-full w-full pb-[60px]')}>
       {mapReady ? <KakaoMap address={addressToPass} setAddress={setAddressToPass} /> :
-        <button onClick={handleOpenModal} className="m-4 rounded-lg bg-navy-50 px-5 py-3 text-navy-700">추천 장소 목록 보기</button>}
+        <ActionButton variant="secondary" onClick={handleOpenModal} className="m-4">추천 장소 목록 보기</ActionButton>}
       <button
         className={cls(
           'absolute shadow-2xl rounded-t-full w-full bottom-20 z-50 bg-white flex items-center justify-center text-gray-400'

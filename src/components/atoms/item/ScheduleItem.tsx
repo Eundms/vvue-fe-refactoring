@@ -4,9 +4,8 @@ import React, { useEffect, useState } from 'react';
 import moment from "moment-timezone";
 // D-day 계산하는 함수
 import { scheduleCountdown } from 'utils/calculateDays';
-import { IoDocumentTextOutline, IoRepeat } from 'react-icons/io5';
-import { IoCreateOutline } from 'react-icons/io5';
-import { IoTrashOutline } from 'react-icons/io5';
+import { IoRepeat } from 'react-icons/io5';
+import ActionIconButton from '../button/ActionIconButton';
 import { useLongPress } from 'use-long-press';
 import FontSelector from '../fontSelector/FontSelector';
 import { useRouter } from 'next/navigation';
@@ -132,28 +131,15 @@ export const ScheduleItem = ({
                 <button type="button" className="inline-block text-left" onClick={clickSchedule}>{children}</button>
               </div>
               <div className='inline-block ps-[4px]'>
-                <div className='w-[68px]'>
+                <div className="flex gap-1">
                   {calendarSchedule?.wroteMemory && calendarSchedule?.memoryId ? (
-                    <button
-                      onClick={() => router.push(`/memory/${calendarSchedule?.memoryId}`)}
-                      className='inline-block bg-[#5CA0FF] text-[20px] text-white ps-[6px] pb-[6px] pe-[4px] pt-[4px] rounded-[8px] hover:bg-[#006BFF] hover:cursor-pointer'
-                    >
-                      <IoDocumentTextOutline />
-                    </button>
+                    <ActionIconButton action="view" label="추억 보기" href={`/memory/${calendarSchedule.memoryId}`} />
                   ) : (
-                    <button
-                      onClick={() => router.push(`/memory/create?scheduleId=${scheduleId}&scheduleName=${scheduleName}&scheduleDate=${scheduleDate}`)}
-                      className='inline-block bg-[#5CA0FF] text-[20px] text-white ps-[6px] pb-[6px] pe-[4px] pt-[4px] rounded-[8px] hover:bg-[#006BFF] hover:cursor-pointer'
-                    >
-                      <IoCreateOutline />
-                    </button>
+                    <ActionIconButton action="edit" label="추억 작성" href={`/memory/create?${new URLSearchParams({
+                      scheduleId: String(scheduleId), scheduleName, scheduleDate
+                    })}`} />
                   )}
-                  <button
-                    onClick={deleteSchedule}
-                    className='inline-block bg-[#FF6D6D] text-[20px] text-white p-[5px] ms-[8px] rounded-[8px] hover:bg-[#FF4343] hover:cursor-pointer'
-                  >
-                    <IoTrashOutline />
-                  </button>
+                  <ActionIconButton action="delete" label="일정 삭제" onClick={deleteSchedule} />
                 </div>
               </div>
             </div>

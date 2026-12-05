@@ -1,4 +1,5 @@
 'use client';
+import { ActionLink, ActionButton } from '@components/atoms/button/ActionButton';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {IoChevronDown, IoChevronForward, IoLocationOutline, IoSearchOutline} from 'react-icons/io5';
@@ -101,7 +102,7 @@ export default function MemoryMap({loadPlaces = fetchPlaces}: {
       </div>
       <h1 className="mt-6 text-xl text-gray-900" style={{fontFamily:'Jua, sans-serif'}}>아직 기록한 장소가 없어요</h1>
       <p className="mt-2 text-sm leading-6 text-gray-600">달력에서 함께한 일정을 골라<br/>장소와 추억을 남겨 보세요.</p>
-      <Link href="/calendar" className="mt-5 rounded-xl bg-navy-50 px-5 py-3 text-sm font-bold text-navy-700">달력에서 일정 보기</Link>
+      <ActionLink variant="secondary" href="/calendar" className="mt-5">달력에서 일정 보기</ActionLink>
     </section>}
     {first && mapsStatus === 'loading' && <div role="status" className={styles.mapPlaceholder}><IoLocationOutline size={30} aria-hidden="true"/><span className="sr-only">지도를 불러오는 중</span></div>}
     {first && ready && <KakaoMap center={{lat:Number(first.place.y),lng:Number(first.place.x)}} onCreate={setMap} style={{height:'var(--map-height)',borderRadius:16}}>
@@ -132,7 +133,7 @@ export default function MemoryMap({loadPlaces = fetchPlaces}: {
         </label>}
       </div>
     </section>}
-    {visits.length>0 && filtered.length===0 && <div className="py-10 text-center text-sm"><p role="status">조건에 맞는 방문 장소가 없어요.</p><button className="mt-2 text-navy-700" onClick={()=>{setQuery('');setProvince('');setDistrict('');}}>전체 장소 보기</button></div>}
+    {visits.length>0 && filtered.length===0 && <div className="py-10 text-center text-sm"><p role="status">조건에 맞는 방문 장소가 없어요.</p><ActionButton variant="quiet" className="mt-2" onClick={()=>{setQuery('');setProvince('');setDistrict('');}}>전체 장소 보기</ActionButton></div>}
     {filtered.length>0 && <ul aria-label="최근 방문순 장소" className="divide-y divide-gray-100">{filtered.map(v=><li key={v.place.id}>
       <button type="button" className="flex w-full items-center justify-between py-3 text-left" onClick={()=>open(v)}>
         <span><span className="block">{v.place.placeName}</span><span className="block text-xs text-gray-600"><time>{v.memoryAtPlaceDtos[0].scheduleDate}</time>{regionFor(v) && ' · '+[regionFor(v)?.province,regionFor(v)?.district].filter(Boolean).join(' ')}</span></span><span className={styles.recordCount}>추억 {v.memoryAtPlaceDtos.length}개 <IoChevronForward size={14} aria-hidden="true"/></span>
@@ -140,7 +141,7 @@ export default function MemoryMap({loadPlaces = fetchPlaces}: {
     </li>)}</ul>}
     <dialog ref={dialog} onClose={()=>select(undefined)} aria-labelledby="place-memory-heading" className={styles.sheet}>
       {selected && <>
-        <header className={styles.sheetHead}><h2 id="place-memory-heading">{selected.place.placeName}</h2><button type="button" onClick={()=>dialog.current?.close()}>닫기</button></header>
+        <header className={styles.sheetHead}><h2 id="place-memory-heading">{selected.place.placeName}</h2><ActionButton variant="quiet" type="button" onClick={()=>dialog.current?.close()}>닫기</ActionButton></header>
         {selected.memoryAtPlaceDtos.map(m=><article key={m.memoryId} className={styles.entry}>
           <Link className={styles.entryLink} href={'/memory/'+m.memoryId} aria-label={m.scheduleDate+' '+m.scheduleName+' 추억 열기'}>
             <div><time dateTime={m.scheduleDate}>{m.scheduleDate}</time><h3>{m.scheduleName}</h3></div>

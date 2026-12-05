@@ -1,6 +1,5 @@
 import React from 'react';
-import { cls } from 'utils/cls';
-import FontSelector from '../fontSelector/FontSelector';
+import { ActionButton } from './ActionButton';
 
 interface IAgreeDisagreeButtonProps {
   onClick: (e: any) => void;
@@ -20,17 +19,8 @@ const AgreeDisagreeButton = ({
   ...etc
 }: IAgreeDisagreeButtonProps) => {
   return (
-    <button
-      onClick={onClick}
-      {...etc}
-      className={cls(
-        `py-1 rounded-lg text-white justify-center content-center text-center ${
-          type === 'cancel' ? 'bg-gray-400' : 'bg-navy-400'
-        } ${className}`
-      )}
-    >
-      <FontSelector fontInfo='pretendard-bold-lg'>{label}</FontSelector>
-    </button>
+    <ActionButton onClick={onClick} {...etc} className={className}
+      variant={type === 'cancel' ? 'secondary' : 'primary'}>{label}</ActionButton>
   );
 };
 

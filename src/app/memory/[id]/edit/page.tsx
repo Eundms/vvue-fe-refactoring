@@ -1,7 +1,7 @@
 'use client';
 
+import { ActionLink } from '@components/atoms/button/ActionButton';
 import {useRef, useState} from 'react';
-import Link from 'next/link';
 import {useParams, useRouter} from 'next/navigation';
 import {useForm} from 'react-hook-form';
 import useSWR from 'swr';
@@ -35,7 +35,7 @@ export default function EditMemoryPage() {
       <p role={unavailable ? 'alert' : undefined}>
         {unavailable ? '추억을 불러오지 못했어요.' : '수정할 수 있는 내 글이 없어요.'}
       </p>
-      <Link href={`/memory/${id}`} replace className="text-navy-700">추억 상세로</Link>
+      <ActionLink variant="quiet" href={`/memory/${id}`} replace>추억 상세로</ActionLink>
     </main>;
   }
 
@@ -106,8 +106,7 @@ function EditMemoryForm({id, notes: initialNotes, refresh}: {
       </MainWrapper>
     ))}
     day={day.length > 0 && day.map(note => note.input)}
-    cancel={!isSubmitting && <Link href={detailUrl} replace
-      className="inline-flex shrink-0 items-center rounded-lg bg-white px-4 font-semibold text-navy-700">취소</Link>}
+    cancel={!isSubmitting && <ActionLink variant="quiet" href={detailUrl} replace className="shrink-0">취소</ActionLink>}
     feedback={<>
       {message && <p role="alert" className="text-sm text-red-700">{message}</p>}
       {isSubmitting && <p role="status">저장 중…</p>}

@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionButton } from '@components/atoms/button/ActionButton';
 import FontSelector from '@components/atoms/fontSelector/FontSelector';
 import AddButton from '@components/atoms/iconButtons/AddButton';
 import RemoveButton from '@components/atoms/iconButtons/RemoveButton';
@@ -126,10 +127,10 @@ function CreateMemoryForm({scheduleId, scheduleName, scheduleDate, places}: {sch
                   <FontSelector fontInfo="jua-regular-16px">장소</FontSelector>
                 </label>
                 {mapsReady && (
-                  <button type="button" className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-navy-700 hover:bg-navy-50 focus-visible:ring-2 focus-visible:ring-navy-400"
+                  <ActionButton variant="quiet" type="button"
                     onClick={() => openPopup(<SearchPlace idx={index} useForm={useFormReturn} closePopup={closePopup}/>)}>
                     <IoMapOutline size={16} aria-hidden="true" />지도에서 장소 찾기
-                  </button>
+                  </ActionButton>
                 )}
               </div>
               <input id={field.id + '-name'} aria-label={`방문 장소 ${index + 1}`} maxLength={120}

@@ -1,4 +1,5 @@
 'use client';
+import { ActionButton, ActionLink } from '@components/atoms/button/ActionButton';
 import { createContext, useContext, useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
@@ -7,7 +8,6 @@ import Image from 'next/image';
 import logo from 'assets/LogoOnly.png';
 import { IoRefreshOutline } from 'react-icons/io5';
 import NotificationStream from 'context/NotificationStream';
-import Link from 'next/link';
 import { menus } from 'constants/nav';
 const PairContext = createContext(true);
 export const usePaired = () => useContext(PairContext);
@@ -60,10 +60,10 @@ export default function CoupleGate({children}: {children: React.ReactNode}) {
       </div>
       <h1 className="mt-5 text-xl text-gray-800" style={{fontFamily:'Jua, sans-serif'}}>잠시 연결이 끊겼어요</h1>
       <p className="mt-2 text-sm leading-6 text-gray-600" role="status">{retrying ? '다시 연결하고 있어요.' : '인터넷 연결을 확인한 뒤 다시 시도해 주세요.'}</p>
-      <button disabled={retrying} type="button" className="mt-6 flex items-center gap-2 rounded-xl bg-[#B7D5FF] px-6 py-3 text-sm font-medium text-[#233e58] disabled:opacity-60"
+      <ActionButton disabled={retrying} type="button" className="mt-6"
         onClick={()=>{setCheck({...check,stage:'retrying'});setAttempt(n=>n+1);}}>
         <IoRefreshOutline aria-hidden="true" size={17}/>다시 시도
-      </button>
+      </ActionButton>
     </main>;
   }
   if (!paired && check.stage === 'authed' && (path === '/calendar' || path === '/memory-map' || path.startsWith('/memory/') || path.startsWith('/d-day/'))) {
@@ -71,8 +71,8 @@ export default function CoupleGate({children}: {children: React.ReactNode}) {
     return <main className="flex h-full flex-col items-center justify-center gap-5 bg-white px-6 text-center">
       <h1 className="text-2xl" style={{fontFamily:'Jua, sans-serif'}}>{feature}</h1>
       <p className="text-sm text-gray-700">상대방과 연결하면 사용할 수 있어요.</p>
-      <Link className="rounded-lg bg-navy-400 px-6 py-3 text-white" href="/user/marry/code">상대방 초대하기</Link>
-      <Link href="/main" className="text-navy-700">홈으로</Link></main>;
+      <ActionLink href="/user/marry/code">상대방 초대하기</ActionLink>
+      <ActionLink variant="quiet" href="/main">홈으로</ActionLink></main>;
   }
   return <PairContext.Provider value={paired}>{(paired || check.stage === 'authed') && <NotificationStream />}{children}</PairContext.Provider>;
 }

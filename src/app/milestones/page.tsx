@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionButton, ActionLink } from '@components/atoms/button/ActionButton';
 import Link from 'next/link';
 import {useState} from 'react';
 import useSWR from 'swr';
@@ -17,7 +18,7 @@ function Plans({item, coupleId}: {item: Milestone; coupleId:number}) {
     if (!Array.isArray(schedules)) throw new Error();
     return schedules;
   });
-  if (error) return <button onClick={() => mutate()} className="p-2 text-sm">일정을 다시 불러오기</button>;
+  if (error) return <ActionButton variant="quiet" onClick={() => mutate()}>일정을 다시 불러오기</ActionButton>;
   if (!data) return <p role="status" className="py-2 text-sm">이날의 일정을 확인하고 있어요.</p>;
   return <div className="mb-3 grid gap-2 rounded-xl bg-gray-50 p-3">
     {data.map(({scheduleResDto:s, memoryId}) => <Link key={s.id}
@@ -25,8 +26,7 @@ function Plans({item, coupleId}: {item: Milestone; coupleId:number}) {
       className="flex min-h-[44px] items-center justify-between gap-2 text-sm">
       <strong>{s.scheduleName}</strong><span className="shrink-0">{memoryId > 0 ? '추억 보기' : '일정 보기'} ›</span>
     </Link>)}
-    <Link href={'/d-day/create?' + new URLSearchParams({date:item.date, name:item.name})}
-      className="flex min-h-[44px] items-center font-semibold text-navy-700">{data.length ? '이날 다른 계획 추가' : '이날 계획하기'} ›</Link>
+    <ActionLink variant="quiet" href={'/d-day/create?' + new URLSearchParams({date:item.date, name:item.name})}>{data.length ? '이날 다른 계획 추가' : '이날 계획하기'} ›</ActionLink>
   </div>;
 }
 
@@ -56,10 +56,10 @@ export default function MilestonesPage() {
   }
   return <main className="vvue-scroll h-full overflow-y-auto bg-white px-5 pb-8">
     <header className="flex h-14 items-center gap-3"><Link aria-label="홈으로" href="/main" className="-ml-2 p-3"><IoArrowBack/></Link><h1 className="font-semibold">우리 기념일</h1></header>
-    {!paired ? <Link href="/user/marry/code">상대방과 연결하기</Link>
-      : error || (data && data.status !== 200) ? <button onClick={() => mutate()}>부부 정보를 다시 불러오기</button>
+    {!paired ? <ActionLink href="/user/marry/code">상대방과 연결하기</ActionLink>
+      : error || (data && data.status !== 200) ? <ActionButton variant="quiet" onClick={() => mutate()}>부부 정보를 다시 불러오기</ActionButton>
       : !data || !today ? <p role="status">기념일을 불러오고 있어요.</p>
-      : !list.length ? <Link href="/user/marry/info">결혼한 날 설정하기 ›</Link>
+      : !list.length ? <ActionLink variant="quiet" href="/user/marry/info">결혼한 날 설정하기 ›</ActionLink>
       : <><div className="my-5"><p className="text-sm text-gray-600">결혼한 날 · {wedding}</p>
         <h2 className="mt-1 text-2xl font-bold">{weddingCaption(wedding!)}</h2></div>
         <h3 className="pt-4 text-sm font-semibold text-gray-600">다가오는 기념일</h3>

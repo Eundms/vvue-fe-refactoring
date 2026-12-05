@@ -1,20 +1,11 @@
-import React from 'react';
-import { IoReloadOutline } from 'react-icons/io5';
-import { cls } from 'utils/cls';
+import ActionIconButton from '../button/ActionIconButton';
 
 export interface IReissueButtonProps {
   onClick: () => void;
 }
 
 const ReissueButton = ({ onClick }: IReissueButtonProps) => {
-  return (
-    <button
-      onClick={onClick}
-      className={cls('bg-navy-400 p-1 text-white rounded-lg active:bg-navy-500')}
-    >
-      <IoReloadOutline fontSize='20' />
-    </button>
-  );
+  return <ActionIconButton action="reload" label="코드 재발급" onClick={onClick} />;
 };
 
 export default ReissueButton;

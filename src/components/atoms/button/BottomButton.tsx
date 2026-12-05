@@ -1,6 +1,6 @@
+import { ActionButton } from '@components/atoms/button/ActionButton';
 import React from 'react';
 import { cls } from 'utils/cls';
-import './primary-button.css';
 
 interface IBottomButtonProps {
   onClick: (e: any) => void;
@@ -19,13 +19,9 @@ export const BottomButton = ({ onClick, label, leadingAction, ...etc }: IBottomB
       className={cls('absolute flex w-full gap-3 px-4 z-10', label === '저장하기' ? 'bottom-4' : ' bottom-8')}
     >
       {leadingAction}
-      <button
-        onClick={onClick}
-        {...etc}
-        className='vvue-primary-button w-full py-2 disabled:opacity-50'
-      >
+      <ActionButton onClick={onClick} {...etc} className="w-full">
         {label}
-      </button>
+      </ActionButton>
     </div>
   );
 };

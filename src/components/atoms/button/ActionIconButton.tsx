@@ -1,7 +1,7 @@
 import Link from 'next/link';
-import { IoCreateOutline, IoDocumentTextOutline, IoTrashOutline } from 'react-icons/io5';
+import { IoClipboardOutline, IoReloadOutline, IoCreateOutline, IoDocumentTextOutline, IoTrashOutline } from 'react-icons/io5';
 
-const icons = { edit: IoCreateOutline, view: IoDocumentTextOutline, delete: IoTrashOutline };
+const icons = { copy: IoClipboardOutline, reload: IoReloadOutline, edit: IoCreateOutline, view: IoDocumentTextOutline, delete: IoTrashOutline };
 
 type Props = { label: string; action: keyof typeof icons } & ({ href: string } | { onClick: () => void });
 
@@ -9,7 +9,7 @@ export default function ActionIconButton(props: Props) {
   const shared = {
     'aria-label': props.label,
     title: props.label,
-    className: 'inline-flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-lg p-0 text-white ' +
+    className: 'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg p-0 text-white ' +
       (props.action === 'delete' ? 'bg-[#FF6D6D] hover:bg-[#FF4343]' : 'bg-[#5CA0FF] hover:bg-[#006BFF]'),
   };
   const Icon = icons[props.action];

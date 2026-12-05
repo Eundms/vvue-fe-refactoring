@@ -1,9 +1,10 @@
 'use client';
+import { ActionButton } from '@components/atoms/button/ActionButton';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { signIn, useSession } from 'next-auth/react';
 import api from 'apis';
-import InviteLayout, { invitePrimaryButton, inviteSecondaryButton } from '@components/InviteLayout';
+import InviteLayout from '@components/InviteLayout';
 import { watchInvite } from 'utils/watchInvite';
 import { captureInvite, forgetInvite, pendingInvite } from 'utils/invite';
 
@@ -70,7 +71,7 @@ export default function Invitation() {
       else { forgetInvite(); router.replace('/main'); }
     }}>홈으로</button>} title={title} description={description}>
       {notice && <p role="status" className="mb-2 text-center text-sm">{notice}</p>}
-      <button type="button" className={invitePrimaryButton} style={{fontFamily: 'Jua, sans-serif'}}
+      <ActionButton type="button" className="w-full"
         disabled={busy || (!error && !guest && !nickname)}
         onClick={() => {
           if (error) { forgetInvite(); router.replace('/auth'); }
@@ -78,9 +79,9 @@ export default function Invitation() {
           else void respond('accept');
         }}>
         {error ? '홈으로' : guest ? '로그인 또는 회원가입' : busy ? '처리 중…' : '초대 수락하기'}
-      </button>
-      {nickname && !error && <button type="button" disabled={busy} className={inviteSecondaryButton}
-        onClick={() => void respond('defer')}>나중에</button>}
+      </ActionButton>
+      {nickname && !error && <ActionButton variant="quiet" type="button" disabled={busy} className="w-full"
+        onClick={() => void respond('defer')}>나중에</ActionButton>}
     </InviteLayout>
   );
 }

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { ChoiceButton } from '../button/ChoiceButton';
 import FontSelector from '../fontSelector/FontSelector';
 import { GenderType } from 'app/user/profile/page';
 
@@ -37,91 +37,15 @@ export const InputItem = (props: InputItemProps) => {
           </FontSelector>
         </div>
       ) : props.inputType === 'REPEAT' ? (
-        <div className='w-full flex justify-between text-[#424242]'>
-          {props.nowRepeat === 'NONREPEAT' ? (
-            <button
-              className='bg-[#B7D5FF] rounded-[8px] h-[31px] w-1/4'
-              onClick={props.handleChooseNo}
-            >
-              <FontSelector fontInfo='pretendard-regular-md'>
-                반복 없음
-              </FontSelector>
-            </button>
-          ) : (
-            <button
-              className='border border-[#B7D5FF] rounded-[8px] h-[31px] w-1/4'
-              onClick={props.handleChooseNo}
-            >
-              <FontSelector fontInfo='pretendard-regular-md'>
-                반복 없음
-              </FontSelector>
-            </button>
-          )}
-          {props.nowRepeat === 'MONTHLY' ? (
-            <button
-              className='bg-[#B7D5FF] rounded-[8px] h-[31px] w-1/4'
-              onClick={props.handleChooseMonthly}
-            >
-              <FontSelector fontInfo='pretendard-regular-md'>
-                매달 반복
-              </FontSelector>
-            </button>
-          ) : (
-            <button
-              className='border border-[#B7D5FF] rounded-[8px] h-[31px] w-1/4'
-              onClick={props.handleChooseMonthly}
-            >
-              <FontSelector fontInfo='pretendard-regular-md'>
-                매달 반복
-              </FontSelector>
-            </button>
-          )}
-          {props.nowRepeat === 'YEARLY' ? (
-            <button
-              className='bg-[#B7D5FF] rounded-[8px] h-[31px] w-1/4'
-              onClick={props.handleChooseAnnual}
-            >
-              <FontSelector fontInfo='pretendard-regular-md'>
-                매년 반복
-              </FontSelector>
-            </button>
-          ) : (
-            <button
-              className='border border-[#B7D5FF] rounded-[8px] h-[31px] w-1/4'
-              onClick={props.handleChooseAnnual}
-            >
-              <FontSelector fontInfo='pretendard-regular-md'>
-                매년 반복
-              </FontSelector>
-            </button>
-          )}
+        <div className="flex w-full gap-2">
+          <ChoiceButton selected={props.nowRepeat === 'NONREPEAT'} onClick={props.handleChooseNo}>반복 없음</ChoiceButton>
+          <ChoiceButton selected={props.nowRepeat === 'MONTHLY'} onClick={props.handleChooseMonthly}>매달 반복</ChoiceButton>
+          <ChoiceButton selected={props.nowRepeat === 'YEARLY'} onClick={props.handleChooseAnnual}>매년 반복</ChoiceButton>
         </div>
       ) : props.inputType === 'GENDER' ? (
-        <div className='w-full h-10 flex justify-between text-[#424242] gap-2'>
-          {props.gender === 'MALE' ? (
-            <button className=' bg-navy-50 rounded-[8px] flex-1' onClick={props.handleChooseMale}>
-              <FontSelector fontInfo='pretendard-regular-14px'>남자</FontSelector>
-            </button>
-          ) : (
-            <button
-              className='border border-navy-50 rounded-[8px] flex-1'
-              onClick={props.handleChooseMale}
-            >
-              <FontSelector fontInfo='pretendard-regular-14px'>남자</FontSelector>
-            </button>
-          )}
-          {props.gender === 'FEMALE' ? (
-            <button className='bg-navy-50 rounded-[8px] flex-1' onClick={props.handleChooseFemale}>
-              <FontSelector fontInfo='pretendard-regular-14px'>여자</FontSelector>
-            </button>
-          ) : (
-            <button
-              className='border border-navy-50 rounded-[8px] flex-1'
-              onClick={props.handleChooseFemale}
-            >
-              <FontSelector fontInfo='pretendard-regular-14px'>여자</FontSelector>
-            </button>
-          )}
+        <div className="flex w-full gap-2">
+          <ChoiceButton selected={props.gender === 'MALE'} onClick={props.handleChooseMale}>남자</ChoiceButton>
+          <ChoiceButton selected={props.gender === 'FEMALE'} onClick={props.handleChooseFemale}>여자</ChoiceButton>
         </div>
       ) : (
         <></>

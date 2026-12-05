@@ -1,3 +1,4 @@
+import PlaceResultButton from '@components/atoms/button/PlaceResultButton';
 import React, { useEffect, useRef, useState } from 'react';
 import { UseFormReturn } from 'react-hook-form';
 import { IoSearch } from 'react-icons/io5';
@@ -100,18 +101,13 @@ const SearchPlace = ({
         <div className=' max-h-full overflow-y-auto '>
           {placeList.map((place, i) => {
             return (
-              <button
-                key={place.id}
-                className='w-full text-justify overflow-y-auto p-2 border-b'
+              <PlaceResultButton key={place.id} name={place.place_name} address={place.address_name}
                 onClick={() => {
                   setValue(`placeMemories.${idx}.place`, place);
                   setValue(`placeMemories.${idx}.placeName`, place.place_name);
                   closePopup();
                 }}
-              >
-                <div className=' font-bold truncate'>{place.place_name}</div>
-                <div className='truncate'>{place.address_name}</div>
-              </button>
+              />
             );
           })}
         </div>

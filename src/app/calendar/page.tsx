@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionButton, ActionLink } from '@components/atoms/button/ActionButton';
 import React, { useEffect, useMemo } from 'react';
 import useSWR from 'swr';
 import {useRouter, useSearchParams} from 'next/navigation';
@@ -54,13 +55,13 @@ export default function Calendar() {
         value={value}
         handleDateChange={handleDateChange}
       ></MainCalendar>
-      {error ? <button className="mx-4 my-5 min-h-[44px] text-navy-700" onClick={() => void mutate()}>일정을 다시 불러오기</button>
+      {error ? <ActionButton variant="quiet" className="mx-4 my-5" onClick={() => void mutate()}>일정을 다시 불러오기</ActionButton>
       : !nowScheduleList ? <Loading />
       : nowScheduleList.length === 0 ? (
         <section aria-label="선택한 날짜의 일정" className="mx-4 mt-4 rounded-2xl bg-white px-5 py-6 text-center">
           <p className="text-sm font-medium text-navy-900">아직 함께 잡은 일정이 없어요</p>
-          <Link className="mt-3 inline-flex min-h-[44px] items-center rounded-xl bg-navy-50 px-4 text-sm font-semibold text-navy-700"
-            href={{pathname:'/d-day/create', query:{date:selectedDate}}}>일정 추가</Link>
+          <ActionLink variant="secondary" className="mt-3"
+            href={{pathname:'/d-day/create', query:{date:selectedDate}}}>일정 추가</ActionLink>
         </section>)
       : <CalendarScheduleList>
           {nowScheduleList &&

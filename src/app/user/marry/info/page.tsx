@@ -1,6 +1,6 @@
 'use client';
+import { ActionButton, ActionLink } from '@components/atoms/button/ActionButton';
 import { FormEvent, useEffect, useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import useSWR from 'swr';
 import api from 'apis';
@@ -62,8 +62,8 @@ export default function HomeSettings() {
         handleDateChange={(chosen: Date) => setAnniversary(moment(chosen).format('YYYY-MM-DD'))}>결혼기념일</DateItem>
       <p className="mb-4 text-center text-sm text-gray-600">두 사람의 홈에 함께 표시돼요.</p>
       {error && <p role="alert">{error}</p>}
-      <div className="mt-auto space-y-3 pt-6"><button disabled={!home || saving || (!files && !anniversary)} className="w-full rounded-lg bg-navy-400 py-2 font-semibold text-white disabled:opacity-50">{saving ? '저장 중…' : firstSetup ? '시작하기' : '저장하기'}</button>
-      <Link className="block text-center text-sm text-gray-700" href="/main">{firstSetup ? '나중에' : '홈으로'}</Link></div>
+      <div className="mt-auto space-y-3 pt-6"><ActionButton type="submit" disabled={!home || saving || (!files && !anniversary)} className="w-full">{saving ? '저장 중…' : firstSetup ? '시작하기' : '저장하기'}</ActionButton>
+      <ActionLink variant="quiet" className="w-full" href="/main">{firstSetup ? '나중에' : '홈으로'}</ActionLink></div>
     </form>
   </main>;
 }

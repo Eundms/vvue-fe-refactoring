@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionButton } from '@components/atoms/button/ActionButton';
 import React, { useEffect, useRef, useState } from 'react';
 import { InputItem } from '@components/atoms/item/InputItem';
 import { DateItem } from '@components/atoms/item/DateItem';
@@ -116,9 +117,9 @@ export default function UserProfilePage() {
           입력하신 정보는 소중한 배우자에게만 보이며, 서비스 최적화를 위해서 사용됩니다.
         </FontSelector>
       </div>
-      <button type='button' onClick={handleSaveInput} disabled={busy || photoStatus === 'loading' || photoStatus === 'error'} className='mt-4 w-full rounded-lg bg-navy-400 py-2 text-white disabled:opacity-50'>
-        <FontSelector fontInfo='pretendard-bold-lg'>시작하기</FontSelector>
-      </button>
+      <ActionButton type='button' onClick={handleSaveInput} disabled={busy || photoStatus === 'loading' || photoStatus === 'error'} className="mt-4 w-full">
+        시작하기
+      </ActionButton>
       </div>
       </main>
       <Modal openModal={openModal}>

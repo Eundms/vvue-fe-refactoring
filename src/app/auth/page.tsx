@@ -1,4 +1,5 @@
 'use client';
+import { ActionButton } from '@components/atoms/button/ActionButton';
 import Image from 'next/image';
 import Logo from 'assets/Logo.png';
 import { useEffect } from 'react';
@@ -32,14 +33,13 @@ export default function AuthPage() {
     <main className="flex h-full min-h-0 flex-col overflow-auto bg-navy-500 px-4">
       <div className="my-auto flex w-full flex-col items-center gap-[12dvh] py-8">
         <Image src={Logo} alt="VVUE" priority className="h-auto w-52 max-w-full" />
-        <button
-          type="button"
-          className="w-full rounded-xl bg-white px-4 py-4 font-bold text-neutral-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white active:bg-gray-100"
+        <ActionButton variant="inverse"
+          type="button" className="w-full"
           disabled={status === 'loading'}
           onClick={() => signIn('keycloak', { callbackUrl: '/auth' })}
         >
           VVUE 계정으로 로그인
-        </button>
+        </ActionButton>
       </div>
     </main>
   );

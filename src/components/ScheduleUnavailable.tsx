@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { ActionLink, ActionButton } from '@components/atoms/button/ActionButton';
 import {IoCalendarOutline} from 'react-icons/io5';
 
 export default function ScheduleUnavailable({date, retry}: {date: string | null; retry: () => void}) {
@@ -10,8 +10,8 @@ export default function ScheduleUnavailable({date, retry}: {date: string | null;
       </div>
       <h1 id="schedule-unavailable" className="text-xl text-navy-900" style={{fontFamily:'Jua, sans-serif'}}>이 일정을 열 수 없어요</h1>
       <p className="mt-2 text-sm leading-6 text-gray-600">다시 시도하거나 달력에서 일정을 확인해 주세요.</p>
-      <Link replace href={calendar} className="mt-6 flex min-h-[46px] w-full items-center justify-center rounded-xl bg-navy-600 px-4 text-sm font-semibold text-white">달력으로 돌아가기</Link>
-      <button type="button" onClick={retry} className="mt-1 min-h-[44px] px-5 text-sm font-semibold text-navy-700">다시 시도</button>
+      <ActionLink replace href={calendar} className="mt-6 w-full">달력으로 돌아가기</ActionLink>
+      <ActionButton variant="quiet" type="button" onClick={retry} className="mt-1">다시 시도</ActionButton>
     </section>
   </main>;
 }

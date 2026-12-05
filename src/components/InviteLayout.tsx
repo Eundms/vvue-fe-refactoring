@@ -3,8 +3,6 @@ import Link from 'next/link';
 import Image from 'next/image';
 import couple from 'assets/defaultMainImg.png';
 
-export const invitePrimaryButton = 'w-full rounded-lg bg-navy-400 py-3 text-lg text-white hover:bg-navy-600 disabled:opacity-60';
-export const inviteSecondaryButton = 'mt-1 w-full py-2 text-sm text-gray-600 underline underline-offset-4';
 
 export default function InviteLayout({title, description, children, homeAction}: {
   title: string; description: string; children: ReactNode; homeAction?: ReactNode;

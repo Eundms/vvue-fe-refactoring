@@ -1,20 +1,11 @@
-import React from 'react';
-import { IoClipboardOutline } from 'react-icons/io5';
-import { cls } from 'utils/cls';
+import ActionIconButton from '../button/ActionIconButton';
 
 export interface ICopyButtonProps {
   onClick: () => void;
 }
 
 const CopyButton = ({ onClick }: ICopyButtonProps) => {
-  return (
-    <button
-      onClick={onClick}
-      className={cls('bg-navy-400 p-1 text-white rounded-lg active:bg-navy-500')}
-    >
-      <IoClipboardOutline fontSize='20' />
-    </button>
-  );
+  return <ActionIconButton action="copy" label="코드 복사" onClick={onClick} />;
 };
 
 export default CopyButton;
