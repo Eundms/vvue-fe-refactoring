@@ -204,10 +204,11 @@ test('당일 반복 일정은 달력과 상세에서 같은 회차에 추억을 
     await expect(cardLink).toBeVisible();
     const href = await cardLink.getAttribute('href');
     await schedule.tap();
+    await expect(page).toHaveURL(url => url.pathname === `/d-day/${scheduleId}` && url.searchParams.get('date') === date);
     const detailLink = page.getByRole('link', {name:'추억 남기기'});
     await expect(detailLink).toHaveAttribute('href', href!);
     await detailLink.tap();
-    expect(new URL(page.url()).searchParams.get('scheduleDate')).toBe(date);
+    await expect(page).toHaveURL(url => url.pathname === '/memory/create' && url.searchParams.get('scheduleDate') === date);
     await page.getByRole('textbox', {name:'하루를 돌아보며'}).fill(title);
     await page.getByRole('button', {name:'저장하기'}).tap();
     await expect(page).toHaveURL(/\/memory\/\d+$/);
