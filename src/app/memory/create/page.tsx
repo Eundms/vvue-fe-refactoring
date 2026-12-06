@@ -1,19 +1,34 @@
 'use client';
-import moment from 'moment';
-import useSWR from 'swr';
+import moment from 'moment-timezone';
+import {useEffect, useState} from 'react';
 import {useSearchParams} from 'next/navigation';
-import {getCalendarDayData, getEachScheduleApi, stopsFor} from 'apis/schedulesApi';
+import {getCalendarDayData, stopsFor, type ScheduleTotalProps} from 'apis/schedulesApi';
 import MemoryEditor from '@components/memory/MemoryEditor';
+import {ActionButton} from '@components/atoms/button/ActionButton';
+
+function VisitDraft({id, date}: {id:number; date:string}) {
+  const [visit,setVisit] = useState<ScheduleTotalProps | null>();
+  const [attempt,retry] = useState(0);
+  useEffect(()=>{
+    let active = true;
+    getCalendarDayData(date).then(day=>{
+      const match = day.schedules.find(v=>v.scheduleResDto.id===id && v.scheduleResDto.curDate===date);
+      if (active) setVisit(match ?? null);
+    }).catch(()=>{if (active) setVisit(null)});
+    return ()=>{active=false};
+  },[id,date,attempt]);
+  if (visit === undefined) return <p className="p-4">일정을 불러오고 있어요.</p>;
+  if (!visit) return <div className="p-4"><p>이날의 일정을 확인할 수 없어요.</p>
+    <ActionButton variant="quiet" onClick={()=>{setVisit(undefined);retry(n=>n+1)}}>다시 불러오기</ActionButton></div>;
+  const schedule = visit.scheduleResDto;
+  return <MemoryEditor firstWriter={!visit.memoryId} scheduleId={id} scheduleName={schedule.scheduleName}
+    scheduleDate={date} places={stopsFor(schedule)}/>;
+}
 
 export default function CreateMemoryPage() {
-  const searchParams = useSearchParams();
-  const scheduleId = Number(searchParams.get('scheduleId'));
-  const scheduleDate = searchParams.get('scheduleDate') ?? moment().format('YYYY-MM-DD');
-
-  const {data: schedule, isLoading} = useSWR(scheduleId > 0 ? ['memory-plan',scheduleId,scheduleDate] : null, () => getEachScheduleApi(scheduleId,scheduleDate));
-  const {data:day} = useSWR(['daily-schedules',scheduleDate],()=>getCalendarDayData(scheduleDate));
-  const visit = day?.schedules.find(v=>v.scheduleResDto.id===scheduleId);
-  if (isLoading) return <p className="p-4">일정을 불러오고 있어요.</p>;
-  if (!schedule?.id) return <p className="p-4">일정을 확인해 주세요.</p>;
-  return <MemoryEditor firstWriter={!!visit && !visit.memoryId} key={scheduleId + ':' + scheduleDate} scheduleId={scheduleId} scheduleName={schedule.scheduleName} scheduleDate={scheduleDate} places={stopsFor(schedule)} />;
+  const params = useSearchParams();
+  const id = Number(params.get('scheduleId'));
+  const date = params.get('scheduleDate') ?? moment().tz('Asia/Seoul').format('YYYY-MM-DD');
+  if (!Number.isSafeInteger(id) || id<=0) return <p className="p-4">일정을 확인해 주세요.</p>;
+  return <VisitDraft key={id+':'+date} id={id} date={date}/>;
 }

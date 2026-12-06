@@ -21,9 +21,9 @@ import { useRouter } from 'next/navigation';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import useBottomSheet from 'utils/useBottomSheet';
-function placeRow({name, lat, lng}: PlannedStop = {name:''}) {
+function placeRow({name, lat, lng, address, kakaoPlaceId}: PlannedStop = {name:''}) {
   return {
-    place: {address_name:'', category_group_code:'', category_group_name:'', category_name:'', distance:'', id:'', phone:'', place_name:name, place_url:'', road_address_name:'', x:lng?.toString() ?? '', y:lat?.toString() ?? ''},
+    place: {address_name:address ?? '', category_group_code:'', category_group_name:'', category_name:'', distance:'', id:kakaoPlaceId ?? '', phone:'', place_name:name, place_url:'', road_address_name:'', x:lng?.toString() ?? '', y:lat?.toString() ?? ''},
     entryId:undefined as number | undefined, rating:-1, comment:'', placeName:name, photos: [] as DraftPhoto[],
   };
 }
@@ -131,6 +131,9 @@ export default function MemoryEditor({scheduleId, scheduleName, scheduleDate, pl
               <input id={field.id + '-name'} aria-label={`방문 장소 ${index + 1}`} maxLength={120}
                 placeholder="장소 이름" className="mt-1.5 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2.5 text-base text-slate-900 focus:border-navy-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy-100"
                 {...useFormReturn.register(`placeMemories.${index}.placeName`, {onChange: () => useFormReturn.setValue(`placeMemories.${index}.place`,placeRow().place)})}/>
+              {useFormReturn.watch(`placeMemories.${index}.place.address_name`) && <small className="mt-1 block text-slate-600">
+                {useFormReturn.watch(`placeMemories.${index}.place.address_name`)}
+              </small>}
             </div>
             <MemoryPhotos label="사진" limit={5} photos={useFormReturn.watch(`placeMemories.${index}.photos`)}
               onChange={photos => useFormReturn.setValue(`placeMemories.${index}.photos`, photos)}/>
