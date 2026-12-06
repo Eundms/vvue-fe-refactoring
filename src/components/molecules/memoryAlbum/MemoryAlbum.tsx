@@ -1,5 +1,7 @@
 'use client';
-import React, { useEffect } from 'react';
+import MemoryLetter, {type Letter} from '@components/memory/MemoryLetter';
+import {IoLockClosedOutline} from 'react-icons/io5';
+import React, { useEffect,useState } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import InfiniteScroll from 'hooks/InfiniteScroll';
 import { cls } from 'utils/cls';
@@ -16,6 +18,7 @@ interface pageParamsProps {
 }
 
 const MemoryAlbum = () => {
+  const [letter,setLetter]=useState<Letter>();
   const pageSize = 12;
 
   let param: pageParamsProps = { nextCursor: -1, size: pageSize };
@@ -40,6 +43,7 @@ const MemoryAlbum = () => {
 
   return (
     <div className={cls('vvue-scroll h-full')}>
+      {letter && <MemoryLetter letter={letter} close={()=>setLetter(undefined)}/>}
       {isLoading ? (
         <LoadingRegion label="앨범을 불러오는 중">
           <div className="grid grid-cols-3 gap-px">
@@ -49,7 +53,14 @@ const MemoryAlbum = () => {
       ) : data?.pages?.some((page) => page?.allMemories?.length > 0) ? (
         <div className={cls('grid grid-cols-3 ')}>
           {data?.pages?.map((page) =>
-            page?.allMemories?.map((memory: GetAllMemoryProps) => (
+            page?.allMemories?.map((memory: GetAllMemoryProps) => memory.letterSender ? (
+              <button key={memory.scheduleMemoryId} aria-label={memory.scheduleName+' 잠긴 추억 열기'}
+                className="grid aspect-square place-items-center overflow-hidden bg-slate-500 text-white"
+                style={memory.previewPalette ? {backgroundImage:'linear-gradient(135deg,'+
+                  (memory.previewPalette.match(/.{6}/g) ?? []).map(c=>'#'+c).join(',')+')'} : undefined}
+                onClick={()=>setLetter({id:memory.scheduleMemoryId,title:memory.scheduleName,date:memory.scheduleDate,sender:memory.letterSender!})}>
+                <IoLockClosedOutline size={26} className="drop-shadow-md"/>
+              </button>) : (
               <Link href={`/memory/${memory.scheduleMemoryId}`} key={memory.scheduleMemoryId}>
                 {memory.pictureUrl ? <div className={cls('aspect-w-1 aspect-h-1')}>
                   <Image

@@ -1,7 +1,8 @@
 'use client';
 
 import {useEffect, useMemo, useState} from 'react';
-import {usePathname} from 'next/navigation';
+import MemoryLetter from '@components/memory/MemoryLetter';
+import {useRouter,usePathname} from 'next/navigation';
 import {useSetAtom} from 'jotai';
 import useSWR from 'swr';
 import ActionIconButton from '@components/atoms/button/ActionIconButton';
@@ -14,6 +15,7 @@ import {getEachMemoryApi} from 'apis/memoryApi';
 import {headerMemoryAtom} from 'stores/headerStore';
 
 export default function DetailMemoryPage() {
+  const router=useRouter();
   const id = usePathname().split('/')[2];
   const {data: viewer} = useSWR('myInfo', getUserInfoApi);
   const {data} = useSWR(id, () => getEachMemoryApi(Number(id)));
@@ -43,6 +45,8 @@ export default function DetailMemoryPage() {
     card.focus({preventScroll:true});
     card.scrollIntoView({block:'start', behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
   }
+  if (data?.letterSender) return <MemoryLetter letter={{id:data.id,title:data.scheduleInfo.name,
+    date:data.scheduleInfo.date,sender:data.letterSender}} close={()=>router.replace('/myvvue')}/>;
   return (
     <main className="vvue-scroll h-full overflow-y-auto bg-navy-50 p-4">
       <section aria-labelledby="day-notes" className="my-4">

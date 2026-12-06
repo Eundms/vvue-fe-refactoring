@@ -8,7 +8,7 @@ import {MemoryCommentInput, MemoryForm} from '@components/memory/MemoryForm';
 import { MainWrapper } from '@components/atoms/wrapper/MainWrapper';
 import { GetEachMemoryProps, CreatePlaceProps, createMemoryApi, updateMemoryApi } from 'apis/memoryApi';
 import {useRef, useState} from 'react';
-import {uploadMemoryPhotos} from './photoUpload';
+import {previewPalette,uploadMemoryPhotos} from './photoUpload';
 import {ActionButton, ActionLink} from '@components/atoms/button/ActionButton';
 import {uploadImageApi} from 'apis/pictureApi';
 import MemoryPhotos, {DraftPhoto} from './MemoryPhotos';
@@ -28,9 +28,10 @@ function placeRow({name, lat, lng}: PlannedStop = {name:''}) {
   };
 }
 
-export default function MemoryEditor({scheduleId, scheduleName, scheduleDate, places = [], memory, viewerId}: {
-  scheduleId:number; scheduleName:string; scheduleDate:string; places?:PlannedStop[]; memory?:GetEachMemoryProps; viewerId?:number;
+export default function MemoryEditor({scheduleId, scheduleName, scheduleDate, places = [], memory, viewerId, firstWriter}: {
+  firstWriter?:boolean; scheduleId:number; scheduleName:string; scheduleDate:string; places?:PlannedStop[]; memory?:GetEachMemoryProps; viewerId?:number;
 }) {
+  const [together,setTogether] = useState(false);
   const router = useRouter();
   const {mutate} = useSWRConfig();
   const uploaded = useRef(new WeakMap<File, number>());
@@ -59,6 +60,7 @@ export default function MemoryEditor({scheduleId, scheduleName, scheduleDate, pl
   const saving = useRef(false);
   const saveHandler = handleSubmit(async draft => {
     if (saving.current) return;
+    if (firstWriter && together && !draft.comment.trim()) { toast.error("함께 읽을 한마디를 남겨 주세요."); return; }
     const rows = draft.placeMemories.filter(row => row.comment.trim() || row.photos.length || row.rating > 0);
     if (!draft.cover.length && !draft.comment.trim() && !rows.length) {
       toast.error('한 줄 소감이나 장소별 기록을 남겨 주세요.'); return;
@@ -80,7 +82,8 @@ export default function MemoryEditor({scheduleId, scheduleName, scheduleDate, pl
         pictureIds:row.photos.map(photoId), place:{...row.place, place_name:row.placeName.trim()} as CreatePlaceProps}));
       const data = {comment:draft.comment, pictureId, placeMemories};
       const result = memory ? await updateMemoryApi(memory.id, data)
-        : await createMemoryApi({...data, scheduleId, scheduleName, scheduleDate});
+        : await createMemoryApi({...data, scheduleId, scheduleName, scheduleDate, together:firstWriter && together,
+          previewPalette:firstWriter && together ? await previewPalette(draft.cover[0] ?? rows.flatMap(r=>r.photos)[0]) : undefined});
       if (result.status !== 200) throw new Error('save');
       const id = memory?.id ?? result.data.memoryId;
       if (memory) await mutate(String(id));
@@ -100,6 +103,12 @@ export default function MemoryEditor({scheduleId, scheduleName, scheduleDate, pl
     saveLabel={saveLabel}
     onSubmit={saveHandler}
     overlay={component}
+    feedback={firstWriter && <div className="rounded-lg border border-slate-200 bg-white p-3">
+      <label className="flex min-h-11 items-center justify-between font-semibold">둘 다 쓰고 열어보기
+        <input type="checkbox" role="switch" checked={together} onChange={e=>setTogether(e.target.checked)}
+          className="relative h-6 w-11 appearance-none rounded-full bg-slate-400 before:absolute before:left-1 before:top-1 before:h-4 before:w-4 before:rounded-full before:bg-white checked:bg-[#2e86ff] checked:before:translate-x-5"/>
+      </label><p className="text-sm text-slate-600">{together?'상대도 한 줄 남기면 서로의 글이 열려요.':'저장하면 상대가 바로 읽을 수 있어요.'}</p>
+    </div>}
     cancel={memory && !useFormReturn.formState.isSubmitting &&
       <ActionLink variant="quiet" href={'/memory/' + memory.id} replace className="shrink-0">취소</ActionLink>}
     places={<fieldset className="contents" disabled={useFormReturn.formState.isSubmitting}>

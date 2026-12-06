@@ -2,7 +2,8 @@
 import { ActionLink, ActionButton } from '@components/atoms/button/ActionButton';
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import {IoChevronDown, IoChevronForward, IoLocationOutline, IoSearchOutline} from 'react-icons/io5';
+import MemoryLetter, {type Letter} from '@components/memory/MemoryLetter';
+import {IoLockClosedOutline,IoChevronDown, IoChevronForward, IoLocationOutline, IoSearchOutline} from 'react-icons/io5';
 import {addressRegion, useVisitRegions, type MapPlace} from './visitRegions';
 import PlaceSheet from './PlaceSheet';
 import VisitPhotos from './VisitPhotos';
@@ -20,13 +21,14 @@ interface Review {authorId:number; nickname:string; comment:string}
 
 interface Visit {
   place: MapPlace;
-  memoryAtPlaceDtos: {memoryId: number; scheduleName: string; scheduleDate: string; placePictures: PictureProps[]; visitCover?: PictureProps; reviews?: Review[]}[];
+  memoryAtPlaceDtos: {letterSender?:string; memoryId: number; scheduleName: string; scheduleDate: string; placePictures: PictureProps[]; visitCover?: PictureProps; reviews?: Review[]}[];
 }
 export interface MapResponse {participants: Participant[]; placeMemories: Visit[]}
 const fetchPlaces = () => api.get<MapResponse>('/memory-place');
 export default function MemoryMap({loadPlaces = fetchPlaces}: {
   loadPlaces?: () => Promise<{status: number; data: MapResponse}>;
 }) {
+  const [letter,setLetter]=useState<Letter>();
   const [participants,setParticipants] = useState<Participant[]>([]);
   const [visits,setVisits] = useState<Visit[]>([]);
   const [status,setStatus] = useState<'loading' | 'loaded' | 'error'>('loading');
@@ -84,6 +86,7 @@ export default function MemoryMap({loadPlaces = fetchPlaces}: {
   },[loadPlaces]);
   const first = mappedVisits[0] ?? visits.find(v=>v.place.x!=null && v.place.y!=null);
   return <main className={styles.screen + " h-full overflow-auto bg-white p-4"}>
+    {letter && <MemoryLetter letter={letter} close={()=>setLetter(undefined)}/>}
     {status === 'loading' && <div role="status">
       <span className="sr-only">방문 장소를 불러오는 중</span>
       <div aria-hidden="true" className={styles.loadingLayout}>
@@ -110,7 +113,7 @@ export default function MemoryMap({loadPlaces = fetchPlaces}: {
         const photo=records.find(m=>m.placePictures.length)?.placePictures[0] ?? records.find(m=>m.visitCover)?.visitCover;
         return <CustomOverlayMap key={v.place.id} position={{lat:Number(v.place.y),lng:Number(v.place.x)}} yAnchor={1} clickable>
           <button type="button" className={styles.photoPin} aria-label={v.place.placeName+' 추억 열기'} onClick={()=>open(v)}>
-            <span className={styles.pinFace}>{photo ? <StoredImage src={photo.url} alt="" width={56} height={56}/> : v.place.placeName.slice(0,1)}</span>
+            <span className={styles.pinFace}>{records[0].letterSender ? <IoLockClosedOutline aria-label="잠긴 추억"/> : photo ? <StoredImage src={photo.url} alt="" width={56} height={56}/> : v.place.placeName.slice(0,1)}</span>
           </button>
         </CustomOverlayMap>;
       })}
@@ -139,7 +142,10 @@ export default function MemoryMap({loadPlaces = fetchPlaces}: {
       </button>
     </li>)}</ul>}
     {selected && <PlaceSheet title={selected.place.placeName} onClose={() => select(undefined)}>
-        {selected.memoryAtPlaceDtos.map(m=><article key={m.memoryId} className={styles.entry}>
+        {selected.memoryAtPlaceDtos.map(m=>m.letterSender ? <button className={styles.entryLink} key={m.memoryId}
+          onClick={()=>setLetter({id:m.memoryId,title:m.scheduleName,date:m.scheduleDate,sender:m.letterSender!})}>
+          <span><time>{m.scheduleDate}</time> {m.scheduleName}</span><IoLockClosedOutline aria-label="잠긴 추억 열기"/>
+        </button> : <article key={m.memoryId} className={styles.entry}>
           <Link className={styles.entryLink} href={'/memory/'+m.memoryId} aria-label={m.scheduleDate+' '+m.scheduleName+' 추억 열기'}>
             <div><time dateTime={m.scheduleDate}>{m.scheduleDate}</time><h3>{m.scheduleName}</h3></div>
             <IoChevronForward aria-hidden="true" size={19}/>

@@ -10,6 +10,8 @@ export interface GetAllInfiniteMemory {
 }
 
 export interface GetAllMemoryProps {
+  letterSender?:string;
+  previewPalette?:string;
   scheduleMemoryId: number;
   pictureUrl: string;
   scheduleName: string;
@@ -37,6 +39,8 @@ export interface CreatePlaceMemoriesProps {
   rating: number;
 }
 export interface CreateMemoryProps {
+  together?:boolean;
+  previewPalette?:string;
   comment: string;
   pictureId: number | null;
   placeMemories: CreatePlaceMemoriesProps[];
@@ -102,6 +106,7 @@ export interface PlaceMemoriesProps {
 }
 
 export interface GetEachMemoryProps {
+  letterSender?:string;
   id: number;
   scheduleInfo: ScheduleInfoProps;
   userMemories: UserMemoriesProps[];
@@ -118,7 +123,7 @@ export const getAllMemoryApi = async (query?: query) => {
 };
 
 export const createMemoryApi = async (props: CreateMemoryProps) => {
-  const res = await axios.post<CreateMemoryReturnProps>(apiUrl, props);
+  const res = await axios.post<CreateMemoryReturnProps>(props.together ? apiUrl + "/letters" : apiUrl, props);
   return res;
 };
 

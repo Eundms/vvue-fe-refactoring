@@ -42,3 +42,21 @@ export async function uploadMemoryPhotos(
   }
   return (photo: File | {id:number}) => photo instanceof File ? cache.get(photo)! : photo.id;
 }
+
+// Only four averaged colors cross the privacy boundary for a locked cover.
+export async function previewPalette(photo?: File | {id:number}) {
+  if (!(photo instanceof File)) return;
+  const url = URL.createObjectURL(photo);
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 2;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.drawImage(image,0,0,2,2);
+    return Array.from(ctx.getImageData(0,0,2,2).data)
+      .filter((_,i)=>i%4!==3).map(value=>value.toString(16).padStart(2,'0')).join('');
+  } catch { return; } finally { URL.revokeObjectURL(url); }
+}
