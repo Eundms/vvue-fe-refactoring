@@ -28,9 +28,10 @@ async function main(){
     await page.getByRole('link',{name:'추억 남기기'}).click();
     const place=i=>page.getByRole('textbox',{name:'방문 장소 '+i,exact:true});
     await expect(place(1)).toHaveValue('서울숲');
+    schedule.plannedStops.reverse();
     await page.goBack();
     await expect(page.getByRole('link',{name:'추억 남기기'})).toBeVisible();
-    schedule.plannedStops.reverse();
+    await expect(page.locator('main ol li').first()).toContainText('성수역');
     await page.getByRole('link',{name:'추억 남기기'}).click();
     await expect(place(1)).toHaveValue('성수역');
     await expect(place(2)).toHaveValue('서울숲');

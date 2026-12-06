@@ -19,7 +19,7 @@ export default function ScheduleDetail() {
   const [deleting,setDeleting] = useState(false);
   const params = useParams<{id: string}>();
   const date = useSearchParams().get('date');
-  const {data, isLoading, isValidating, mutate} = useSWR(['schedule-detail',params.id,date], () => getEachScheduleApi(Number(params.id),date), {revalidateOnMount:true});
+  const {data, isLoading, isValidating, mutate} = useSWR(['schedule-detail',params.id,date], () => getEachScheduleApi(Number(params.id),date), {revalidateOnMount:true, dedupingInterval:0});
   const stops = useMemo(() => data?.id ? stopsFor(data) : [], [data]);
   const visitDate = date || data?.scheduleDate;
   const {data: day} = useSWR(visitDate && data?.id ? ['daily-schedules', visitDate] : null,
