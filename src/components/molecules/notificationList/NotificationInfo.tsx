@@ -39,8 +39,8 @@ const NotificationInfo = () => {
   };
 
   return (
-    <div className={cls('h-full bg-gray-200')}>
-      <div className={cls('mb-24 p-2')}>
+    <main aria-label="내 알림" className="vvue-scroll h-full bg-gray-200">
+      <div className="p-2">
         {isLoading ? (
           <Loading/>
         ) : data?.pages?.some((page) => page?.vvueNotificationResDtoList?.length > 0) ? (
@@ -68,7 +68,7 @@ const NotificationInfo = () => {
           isFetchingNextPage={isFetchingNextPage}
         />
       </div>
-    </div>
+    </main>
   );
 };
 
