@@ -11,7 +11,8 @@ import ScheduleDeleteDialog from '@components/organisms/modalWithButtons/Schedul
 import {useMemo, useState} from 'react';
 import VisitMap from '@components/VisitMap';
 import StopAddress from '@components/StopAddress';
-import {getEachScheduleApi, stopsFor} from 'apis/schedulesApi';
+import {memoryEntry} from 'utils/memoryEntry';
+import {getCalendarDayData, getEachScheduleApi, stopsFor} from 'apis/schedulesApi';
 
 export default function ScheduleDetail() {
   const [deleting,setDeleting] = useState(false);
@@ -19,6 +20,11 @@ export default function ScheduleDetail() {
   const date = useSearchParams().get('date');
   const {data, isLoading, isValidating, mutate} = useSWR(['schedule-detail',params.id,date], () => getEachScheduleApi(Number(params.id),date), {revalidateOnMount:true});
   const stops = useMemo(() => data?.id ? stopsFor(data) : [], [data]);
+  const visitDate = date || data?.scheduleDate;
+  const {data: day} = useSWR(visitDate && data?.id ? ['daily-schedules', visitDate] : null,
+    () => getCalendarDayData(visitDate!));
+  const entry = memoryEntry(day?.schedules.find(visit =>
+    visit.scheduleResDto.id === data?.id && visit.scheduleResDto.curDate === visitDate));
   if (isLoading || (!data?.id && isValidating)) return <Loading label="일정을 불러오는 중이에요." />;
   if (!data?.id) return <ScheduleUnavailable date={date} retry={()=>void mutate()} />;
   const cycle = data.repeatCycle === 'YEARLY' ? '매년 반복' : ['MONTHLY','MONTLY'].includes(data.repeatCycle) ? '매달 반복' : '반복 없음';
@@ -49,5 +55,6 @@ export default function ScheduleDetail() {
           {stop.memo && <p className="mt-1 whitespace-pre-wrap text-sm">{stop.memo}</p>}</div>
         </li>)}</ol> : <p className="text-sm text-[#687282]">아직 정해둔 장소가 없어요.</p>}
     </section>
+    {entry && <ActionLink className="mt-5" href={entry.href}>{entry.label}</ActionLink>}
   </main>;
 }

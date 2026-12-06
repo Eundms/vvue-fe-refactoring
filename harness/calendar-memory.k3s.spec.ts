@@ -9,10 +9,10 @@ function calendarVisit(title: string, date: string) {
   const day = (p: Page) => p.getByRole('textbox', {name:'하루를 돌아보며'});
   const place = (p: Page) => p.getByRole('textbox', {name:'이곳에서의 추억'});
 
-  async function open(p: Page, label: '추억 작성' | '내 추억 수정') {
+  async function open(p: Page, label: '추억 남기기' | '내 추억 수정') {
     await p.goto('/calendar?date=' + date);
     const row = p.getByRole('button', {name:new RegExp(title)}).locator('../..');
-    const opposite = label === '추억 작성' ? '내 추억 수정' : '추억 작성';
+    const opposite = label === '추억 남기기' ? '내 추억 수정' : '추억 남기기';
     await expect(row.getByRole('link', {name:label, exact:true})).toBeVisible();
     await expect(row.getByRole('link', {name:opposite, exact:true})).toHaveCount(0);
     await row.getByRole('link', {name:label, exact:true}).tap();
@@ -27,7 +27,7 @@ function calendarVisit(title: string, date: string) {
     return new URL(p.url()).pathname;
   }
   async function openBlank(p: Page) {
-    await open(p, '추억 작성');
+    await open(p, '추억 남기기');
     await expect(p).toHaveURL(/\/memory\/create\?/);
     await expect(day(p)).toHaveValue('');
     await expect(place(p)).toHaveValue('');
@@ -185,5 +185,40 @@ test('사진 없이 소감 또는 장소 기록을 남기고 앨범과 지도에
     }
   } finally {
     for (const id of ids) await api(page, '/schedules/' + id, 'DELETE');
+  }
+});
+
+test('당일 반복 일정은 달력과 상세에서 같은 회차에 추억을 남긴다', async ({page}) => {
+  const date = new Intl.DateTimeFormat('sv-SE', {timeZone:'Asia/Seoul'}).format(new Date());
+  const start = (Number(date.slice(0, 4)) - (date.endsWith('02-29') ? 4 : 1)) + date.slice(4);
+  const title = '당일 회차 ' + randomUUID().slice(0, 8);
+  await login(page, 'sky');
+  const {scheduleId} = await api(page, '/schedules', 'POST', {
+    scheduleName:title, scheduleDate:start, repeatCycle:'YEARLY',
+  });
+  let memoryPath: string | undefined;
+  try {
+    await page.goto('/calendar?date=' + date);
+    const schedule = page.getByRole('button', {name:new RegExp(title)});
+    const cardLink = schedule.locator('../..').getByRole('link', {name:'추억 남기기'});
+    await expect(cardLink).toBeVisible();
+    const href = await cardLink.getAttribute('href');
+    await schedule.tap();
+    const detailLink = page.getByRole('link', {name:'추억 남기기'});
+    await expect(detailLink).toHaveAttribute('href', href!);
+    await detailLink.tap();
+    expect(new URL(page.url()).searchParams.get('scheduleDate')).toBe(date);
+    await page.getByRole('textbox', {name:'하루를 돌아보며'}).fill(title);
+    await page.getByRole('button', {name:'저장하기'}).tap();
+    await expect(page).toHaveURL(/\/memory\/\d+$/);
+    memoryPath = new URL(page.url()).pathname;
+    expect((await api(page, memoryPath, 'GET')).scheduleInfo.date).toBe(date);
+    await page.goto('/calendar?date=' + date);
+    await expect(schedule.locator('../..').getByRole('link', {name:'추억 보기'})).toHaveAttribute('href', memoryPath);
+    await page.goto('/d-day/' + scheduleId + '?date=' + start);
+    await expect(page.getByRole('link', {name:'추억 남기기'})).toBeVisible();
+  } finally {
+    if (memoryPath) await api(page, memoryPath, 'DELETE');
+    await api(page, '/schedules/' + scheduleId, 'DELETE');
   }
 });

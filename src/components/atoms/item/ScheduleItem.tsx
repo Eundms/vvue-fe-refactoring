@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import moment from "moment-timezone";
+import {memoryEntry} from 'utils/memoryEntry';
 // D-day 계산하는 함수
 import { scheduleCountdown } from 'utils/calculateDays';
 import { IoRepeat } from 'react-icons/io5';
@@ -43,12 +43,10 @@ export const ScheduleItem = ({
   scheduleDate,
   children,
 }: ScheduleItemProps) => {
-  const today = moment().tz("Asia/Seoul").format('YYYY-MM-DD');
-  const currentDate = moment(today, 'YYYY-MM-DD');
   const calendarSchedule = calendarPlan || calendarFix;
   const ddaySchedule = ddayFix || ddayPlan;
   const memoryId = calendarSchedule?.memoryId;
-  const ownMemoryId = calendarSchedule?.wroteMemory ? memoryId : undefined;
+  const entry = memoryEntry(calendarSchedule);
 
   // 일정을 꾹 눌렀을 때 수정/삭제 버튼이 뜨도록 만들기 위한 변수와 함수
   const [enabled, setEnabled] = React.useState(true);
@@ -121,7 +119,7 @@ export const ScheduleItem = ({
     <>
       {calendarType === 'CALENDAR' ? (
         <div>
-          {(memoryId || moment(calendarSchedule?.scheduleResDto.curDate, 'YYYY-MM-DD').isBefore(currentDate)) ? (
+          {(memoryId || entry) ? (
             <div className='p-[16px] border-b border-b-[#9E9E9E] flex justify-between static'>
               <div className='flex'>
                 <div>
@@ -136,13 +134,7 @@ export const ScheduleItem = ({
               <div className='inline-block ps-[4px]'>
                 <div className="flex gap-1">
                   {memoryId && <ActionIconButton action="view" label="추억 보기" href={`/memory/${memoryId}`} />}
-                  {ownMemoryId ? (
-                    <ActionIconButton action="edit" label="내 추억 수정" href={`/memory/${ownMemoryId}/edit`} />
-                  ) : (
-                    <ActionIconButton action="add" label="추억 작성" href={`/memory/create?${new URLSearchParams({
-                      scheduleId: String(scheduleId), scheduleName, scheduleDate
-                    })}`} />
-                  )}
+                  {entry && <ActionIconButton {...entry} />}
                   {itemType === 'NORMAL' && <ActionIconButton action="delete" label="일정 삭제" onClick={deleteSchedule} />}
                 </div>
               </div>
