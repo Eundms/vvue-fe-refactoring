@@ -18,7 +18,8 @@ export default function MemoryLetter({letter, close}: {letter:Letter; close:()=>
     if (!text.trim() || saving) return;
     setSaving(true);
     try {
-      await api.post('/memory/'+letter.id+'/reply', {comment:text.trim()});
+      const response = await api.post('/memory/'+letter.id+'/reply', {comment:text.trim()});
+      if (response.status !== 200) throw new Error('reply failed');
       window.location.assign('/memory/'+letter.id);
     } catch {
       setSaving(false);
@@ -29,7 +30,9 @@ export default function MemoryLetter({letter, close}: {letter:Letter; close:()=>
     className="m-auto w-[min(320px,90vw)] rounded-2xl bg-[#fffefa] p-5 text-center shadow-xl backdrop:bg-slate-900/35">
     <header className="flex items-center justify-between"><time className="text-sm text-slate-600">{letter.date}</time>
       <button aria-label="닫기" className="grid h-11 w-11 place-items-center" onClick={()=>dialog.current?.close()}><IoCloseOutline size={20}/></button></header>
-    <IoMailOutline aria-hidden className="mx-auto mb-3 -rotate-6 text-navy-500" size={60}/>
+    <div aria-hidden className="relative mx-auto mb-3 w-fit -rotate-6 text-navy-500">
+      <IoMailOutline size={60}/><span className="absolute inset-x-0 top-[20px] text-xs">♥</span>
+    </div>
     <h2 className="vvue-type-memory-name text-2xl" id="letter-title">{letter.title}</h2>
     <p className="vvue-type-note mt-3">{letter.sender} 님이 한마디를 남겼어요.</p>
     <p className="mb-4 mt-1 text-sm text-slate-600">이날의 기억을 한 줄 남기면 글을 읽을 수 있어요.</p>

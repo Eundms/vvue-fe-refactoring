@@ -44,9 +44,18 @@ test('같은 반복 일정의 바로 공유와 앨범·지도 편지를 두 계�
       const own=await api(page,path,'GET');
       const photo=own.userMemories[0].picture.id;
       await expect(api(peer,'/pictures/signed/'+photo,'GET')).rejects.toThrow();
+      const findAlbumItem=async (locator:ReturnType<typeof peer.locator>)=>{
+        await expect.poll(async()=>{
+          if(await locator.count()) return true;
+          await peer.locator('.vvue-scroll').last().evaluate(el=>el.scrollTop=el.scrollHeight);
+          return false;
+        },{timeout:20000}).toBe(true);
+      };
       const openAlbum=async()=>{
         await peer.goto('/myvvue');
-        await peer.getByRole('button',{name:title+' 잠긴 추억 열기'}).click();
+        const tile=peer.getByRole('button',{name:title+' 잠긴 추억 열기'});
+        await findAlbumItem(tile);
+        await tile.click();
       };
       const openMap=async()=>{
         await peer.goto('/memory-map');
@@ -56,8 +65,13 @@ test('같은 반복 일정의 바로 공유와 앨범·지도 편지를 두 계�
       };
       await openAlbum();
       await expect(peer.getByRole('dialog').last()).toContainText(title);
+      if(entry==='album' && process.env.VVUE_LETTER_CAPTURE_DIR)
+        await peer.getByRole('dialog').last().screenshot({path:join(process.env.VVUE_LETTER_CAPTURE_DIR,'album-letter.png')});
       await peer.getByRole('button',{name:'닫기',exact:true}).click();
       await openMap();
+      if(entry==='map' && process.env.VVUE_LETTER_CAPTURE_DIR) {
+        await peer.getByRole('dialog').last().screenshot({path:join(process.env.VVUE_LETTER_CAPTURE_DIR,entry+'-letter.png')});
+      }
       if(entry==='album') await openAlbum();
       await peer.getByRole('button',{name:'내 한마디 남기기'}).click();
       const submit=peer.getByRole('button',{name:'저장하고 함께 읽기'});
@@ -68,7 +82,7 @@ test('같은 반복 일정의 바로 공유와 앨범·지도 편지를 두 계�
       await expect(peer.getByText(note,{exact:true})).toBeVisible();
       expect((await api(page,path,'GET')).userMemories).toHaveLength(2);
       await peer.goto('/myvvue');
-      await expect(peer.locator('a[href="'+path+'"]').first()).toBeVisible();
+      await findAlbumItem(peer.locator('a[href="'+path+'"]'));
       await peer.goto('/memory-map');
       await peer.getByRole('searchbox').fill(place);
       await peer.getByRole('list',{name:'최근 방문순 장소'}).getByRole('button').first().click();
