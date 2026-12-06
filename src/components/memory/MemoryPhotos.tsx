@@ -18,13 +18,13 @@ function Preview({photo, label}: {photo: DraftPhoto; label: string}) {
   return url ? <ImageView src={url} alt={label}/> : null;
 }
 
-export default function MemoryPhotos({label, photos, limit, onChange}: {
-  label: string; photos: DraftPhoto[]; limit: number; onChange: (photos: DraftPhoto[]) => void;
+export default function MemoryPhotos({label, photos, limit, onChange, optional}: {
+  label: string; optional?: boolean; photos: DraftPhoto[]; limit: number; onChange: (photos: DraftPhoto[]) => void;
 }) {
   const id = useId();
   return <fieldset className="w-full rounded-lg bg-white p-3">
     <legend className="sr-only">{label}</legend>
-    <span className="text-sm font-semibold">{label}</span>
+    <span className="text-sm font-semibold">{label}{optional && ' (선택)'}</span>
     <div className="mt-2 flex flex-wrap gap-2">
       {photos.map((photo, index) => <div key={photo instanceof File ? photo.name + index : photo.id} className="relative w-20">
         <Preview photo={photo} label={label + ' ' + (index + 1)} />

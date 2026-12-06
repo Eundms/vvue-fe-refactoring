@@ -12,6 +12,9 @@ export interface GetAllInfiniteMemory {
 export interface GetAllMemoryProps {
   scheduleMemoryId: number;
   pictureUrl: string;
+  scheduleName: string;
+  scheduleDate: string;
+  note: string;
 }
 export interface CreatePlaceProps {
   address_name: string;
@@ -35,7 +38,7 @@ export interface CreatePlaceMemoriesProps {
 }
 export interface CreateMemoryProps {
   comment: string;
-  pictureId: number;
+  pictureId: number | null;
   placeMemories: CreatePlaceMemoriesProps[];
   scheduleId: number;
   scheduleName: string;

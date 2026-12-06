@@ -133,3 +133,57 @@ test('반복 일정의 추억 버튼과 편집 내용은 작성자와 회차별�
     }
   }
 });
+
+test('사진 없이 소감 또는 장소 기록을 남기고 앨범과 지도에서 다시 연다', async ({page}) => {
+  const run = randomUUID().slice(0, 8);
+  const date = '2026-01-10';
+  const place = '사진 없는 산책길 ' + run;
+  const ids: number[] = [];
+  await login(page, 'sky');
+  try {
+    for (const kind of ['소감', '장소']) {
+      const title = kind + ' 기록 ' + run;
+      const note = title + '에서 나눈 이야기';
+      const id = (await api(page, '/schedules', 'POST', {scheduleName:title, scheduleDate:date,
+        repeatCycle:'NONREPEAT', plannedStops:[{name:place, lat:37.544, lng:127.037}]})).scheduleId;
+      ids.push(id);
+      await page.goto('/memory/create?scheduleId=' + id + '&scheduleDate=' + date);
+      await expect(page.getByLabel('방문 장소 1', {exact:true})).toHaveValue(place);
+      const save = page.getByRole('button', {name:'저장하기', exact:true});
+      await save.tap();
+      await expect(page.getByText('한 줄 소감이나 장소별 기록을 남겨 주세요.')).toBeVisible();
+      const empty = {scheduleId:id, scheduleName:title, scheduleDate:date, pictureId:null, comment:'  ',
+        placeMemories:[{place:{place_name:place}, comment:' ', rating:-1, pictureIds:[]}]};
+      await expect(api(page, '/memory', 'POST', empty)).rejects.toThrow('HTTP 400');
+      await page.getByRole('textbox', {name:kind === '소감' ? '하루를 돌아보며' : '이곳에서의 추억'}).fill(note);
+      await save.tap();
+      await expect(page).toHaveURL(/\/memory\/\d+$/);
+      const path = new URL(page.url()).pathname;
+      const record = await api(page, path, 'GET');
+      expect(record.userMemories[0].picture).toBeNull();
+      expect(record.placeMemories).toHaveLength(kind === '소감' ? 0 : 1);
+      await page.goto('/myvvue');
+      const card = page.locator('a[href="' + path + '"]');
+      await expect.poll(async () => {
+        if (await card.count()) return true;
+        await page.locator('.vvue-scroll').last().evaluate(el => el.scrollTop = el.scrollHeight);
+        return false;
+      }).toBe(true);
+      await expect(card).toContainText(note);
+      await expect(card.locator('img')).toHaveCount(0);
+      await card.click();
+      await expect(page).toHaveURL(new RegExp(path + '$'));
+      if (kind === '장소') {
+        await page.goto('/memory-map');
+        await page.getByRole('searchbox').fill(place);
+        const pin = page.getByRole('button', {name:place + ' 추억 열기', exact:true});
+        await expect(pin).toBeVisible();
+        await expect(pin.locator('img')).toHaveCount(0);
+        await pin.click();
+        await expect(page.getByText(note, {exact:true})).toBeVisible();
+      }
+    }
+  } finally {
+    for (const id of ids) await api(page, '/schedules/' + id, 'DELETE');
+  }
+});

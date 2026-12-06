@@ -59,15 +59,15 @@ export default function MemoryEditor({scheduleId, scheduleName, scheduleDate, pl
   const saving = useRef(false);
   const saveHandler = handleSubmit(async draft => {
     if (saving.current) return;
-    if (!memory && (!draft.cover.length || !draft.comment.trim())) {
-      toast.error('이날의 대표 사진과 소감을 입력해 주세요.'); return;
+    const rows = draft.placeMemories.filter(row => row.comment.trim() || row.photos.length || row.rating > 0);
+    if (!draft.cover.length && !draft.comment.trim() && !rows.length) {
+      toast.error('한 줄 소감이나 장소별 기록을 남겨 주세요.'); return;
     }
-    if (draft.placeMemories.some(row => !row.placeName.trim() && (row.comment || row.photos.length || row.rating > 0))) {
+    if (rows.some(row => !row.placeName.trim())) {
       toast.error('추억을 남긴 장소의 이름을 입력해 주세요.'); return;
     }
     saving.current = true;
     try {
-      const rows = draft.placeMemories.filter(row => row.placeName.trim());
       const photoId = await uploadMemoryPhotos([...draft.cover, ...rows.flatMap(row => row.photos)], uploaded.current,
         async file => {
           const res = await uploadImageApi(file, 'MARRIED_RELATED');
@@ -80,7 +80,7 @@ export default function MemoryEditor({scheduleId, scheduleName, scheduleDate, pl
         pictureIds:row.photos.map(photoId), place:{...row.place, place_name:row.placeName.trim()} as CreatePlaceProps}));
       const data = {comment:draft.comment, pictureId, placeMemories};
       const result = memory ? await updateMemoryApi(memory.id, data)
-        : await createMemoryApi({...data, pictureId:pictureId!, scheduleId, scheduleName, scheduleDate});
+        : await createMemoryApi({...data, scheduleId, scheduleName, scheduleDate});
       if (result.status !== 200) throw new Error('save');
       const id = memory?.id ?? result.data.memoryId;
       if (memory) await mutate(String(id));
@@ -135,7 +135,7 @@ export default function MemoryEditor({scheduleId, scheduleName, scheduleDate, pl
       <AddButton onClick={() => append(placeRow())} />
     </fieldset>}
     day={<fieldset className="contents" disabled={useFormReturn.formState.isSubmitting}>
-      <MemoryPhotos label="이날의 대표 사진" limit={1} photos={useFormReturn.watch('cover')}
+      <MemoryPhotos label="이날의 대표 사진" optional limit={1} photos={useFormReturn.watch('cover')}
         onChange={photos => useFormReturn.setValue('cover', photos)}/>
       <MemoryCommentInput maxLength={255} kind="day" id="create-memory-day-comment" inputName="comment" form={useFormReturn} />
     </fieldset>}

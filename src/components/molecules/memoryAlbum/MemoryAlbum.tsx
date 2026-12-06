@@ -6,7 +6,7 @@ import { cls } from 'utils/cls';
 import Image from '@components/atoms/image/StoredImage';
 import Link from 'next/link';
 import LogoGray from '../../../assets/LogoGray.png';
-import { getAllMemoryApi } from 'apis/memoryApi';
+import { getAllMemoryApi, GetAllMemoryProps } from 'apis/memoryApi';
 import FontSelector from '@components/atoms/fontSelector/FontSelector';
 import { LoadingRegion, Skeleton } from '@components/atoms/loading/Skeleton';
 
@@ -49,18 +49,22 @@ const MemoryAlbum = () => {
       ) : data?.pages?.some((page) => page?.allMemories?.length > 0) ? (
         <div className={cls('grid grid-cols-3 ')}>
           {data?.pages?.map((page) =>
-            page?.allMemories.map((memory: any) => (
+            page?.allMemories?.map((memory: GetAllMemoryProps) => (
               <Link href={`/memory/${memory.scheduleMemoryId}`} key={memory.scheduleMemoryId}>
-                <div className={cls('aspect-w-1 aspect-h-1')}>
+                {memory.pictureUrl ? <div className={cls('aspect-w-1 aspect-h-1')}>
                   <Image
                     src={memory.pictureUrl}
-                    alt='이미지'
+                    alt={memory.scheduleName}
                     className={cls('object-cover w-full h-full')}
                     width={500}
                     height={500}
                     
                   />
-                </div>
+                </div> : <div className="flex aspect-square flex-col justify-center gap-1 overflow-hidden rounded-lg bg-slate-50 p-2 text-sm">
+                  <time className="text-xs text-gray-600">{memory.scheduleDate}</time>
+                  <strong className="line-clamp-2">{memory.scheduleName}</strong>
+                  {memory.note && <p className="line-clamp-2 text-gray-700">{memory.note}</p>}
+                </div>}
               </Link>
             ))
           )}
