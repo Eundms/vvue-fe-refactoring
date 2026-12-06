@@ -1,6 +1,7 @@
 'use client';
 import { ActionLink } from '@components/atoms/button/ActionButton';
 import {useParams} from 'next/navigation';
+import {IoPencilOutline} from 'react-icons/io5';
 
 import Loading from '@components/atoms/loading/Loading';
 import ScheduleUnavailable from '@components/ScheduleUnavailable';
@@ -31,7 +32,11 @@ export default function ScheduleDetail() {
   return <main className="vvue-scroll h-full overflow-y-auto bg-white px-4 py-5">
     <header className="mb-5 flex items-start justify-between gap-3">
       <div><h1 className="break-words text-navy-900 vvue-type-title">{data.scheduleName}</h1>
-        <p className="mt-1 text-sm text-[#687282]"><time>{date || data.scheduleDate}</time> · {cycle}</p></div>
+        <p className="mt-1 text-sm text-[#687282]"><time>{date || data.scheduleDate}</time> · {cycle}</p>
+        {entry && <ActionLink variant="quiet" className="-ml-4 mt-1" href={entry.href}>
+          <IoPencilOutline aria-hidden="true" size={16}/>{entry.label}
+        </ActionLink>}
+      </div>
       <div className="flex">
       <ActionIconButton action="edit" label="일정 수정" href={`/d-day/${data.id}/edit`} />
       {data.dateType === 'NORMAL' && <ActionIconButton action="delete" label="일정 삭제" onClick={()=>setDeleting(true)} />}
@@ -55,6 +60,5 @@ export default function ScheduleDetail() {
           {stop.memo && <p className="mt-1 whitespace-pre-wrap text-sm">{stop.memo}</p>}</div>
         </li>)}</ol> : <p className="text-sm text-[#687282]">아직 정해둔 장소가 없어요.</p>}
     </section>
-    {entry && <ActionLink className="mt-5" href={entry.href}>{entry.label}</ActionLink>}
   </main>;
 }
