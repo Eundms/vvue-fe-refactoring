@@ -57,6 +57,17 @@ for (const sameName of [false,true]) test(sameName ? '같은 이름의 두 방�
     await page.getByRole('button',{name:'이 지점에 연결'}).click();
     await expect(page.getByRole('dialog').getByRole('heading',{name:target.place_name,exact:true})).toBeVisible();
     await page.reload();
+    const province=page.getByRole('combobox',{name:'시·도',exact:true});
+    await province.selectOption('서울');
+    const district=page.getByRole('combobox',{name:'시·군·구',exact:true});
+    await district.selectOption('성동구');
+    await expect(list).toContainText(target.place_name);
+    for(const box of [province,district]){
+      await expect(box).toHaveCSS('border-radius','12px');
+      await expect(box).toHaveCSS('height','44px');
+    }
+    await province.selectOption('');
+    await expect(district).toHaveCount(0);
     await expect(list.getByRole('button',{name:new RegExp(alias)})).toHaveCount(0);
     await page.getByRole('searchbox',{name:'방문한 장소 검색'}).fill(target.place_name);
     const pin=page.getByRole('button',{name:target.place_name+' 추억 열기',exact:true});
@@ -75,7 +86,10 @@ for (const sameName of [false,true]) test(sameName ? '같은 이름의 두 방�
     await sheet.getByRole('region',{name:alias+' 연결 관리'}).getByRole('button',{name:'다른 지점으로 변경'}).click();
     if (sameName) {
       await sheet.getByRole('radio',{name:'이날만 변경'}).check();
-      await sheet.getByRole('combobox',{name:'방문 선택'}).selectOption(String(memories[0]));
+      const visit=sheet.getByRole('combobox',{name:'방문 선택'});
+      await expect(visit).toHaveCSS('border-radius','12px');
+      await expect(visit).toHaveCSS('height','44px');
+      await visit.selectOption(String(memories[0]));
       const affected=sheet.getByRole('list',{name:'변경할 방문 날짜'});
       await expect(affected).toContainText(dates[0]);
       await expect(affected).not.toContainText(dates[1]);
