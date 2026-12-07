@@ -33,11 +33,7 @@ for (const sameName of [false,true]) test(sameName ? '같은 이름의 두 방�
       });
       schedules.push(scheduleId);
       await page.goto('/memory/create?scheduleId='+scheduleId+'&scheduleDate='+date);
-      if (sameName) {
-      await page.getByRole('radio',{name:'전체 방문 변경'}).check();
-      for (const date of dates) await expect(page.getByRole('list',{name:'변경할 방문 날짜'})).toContainText(date);
-    }
-    await page.getByRole('textbox',{name:'이곳에서의 추억'}).fill('방문 기록 '+tag+' '+i);
+      await page.getByRole('textbox',{name:'이곳에서의 추억'}).fill('방문 기록 '+tag+' '+i);
       await page.getByLabel('사진 선택',{exact:true}).setInputFiles(join(__dirname,'../public/images/icon-192x192.png'));
       await page.getByRole('button',{name:'저장하기',exact:true}).click();
       await expect(page).toHaveURL(/\/memory\/\d+$/);
@@ -51,6 +47,10 @@ for (const sameName of [false,true]) test(sameName ? '같은 이름의 두 방�
     const list=page.getByRole('list',{name:'최근 방문순 장소'});
     await list.getByRole('button',{name:new RegExp(alias)}).click();
     await page.getByRole('button',{name:'카카오맵 장소 연결'}).click();
+    if (sameName) {
+      await page.getByRole('radio',{name:'전체 방문 변경'}).check();
+      for (const date of dates) await expect(page.getByRole('list',{name:'변경할 방문 날짜'})).toContainText(date);
+    }
     await page.getByRole('textbox',{name:'카카오 장소 검색어'}).fill(query);
     await page.getByRole('button',{name:'검색',exact:true}).click();
     await page.getByRole('list',{name:'카카오 검색 결과'}).getByRole('button').filter({hasText:target.place_name}).first().click();
