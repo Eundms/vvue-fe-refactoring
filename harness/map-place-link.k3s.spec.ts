@@ -5,7 +5,7 @@ import {api, login} from './k3sAccounts';
 
 test.use({...devices['iPhone 13'], defaultBrowserType:'chromium', serviceWorkers:'block'});
 
-test('직접 입력한 카페를 연결하면 한 핀 아래 두 날짜의 사진과 글이 보존된다', async ({page})=>{
+for (const sameName of [false,true]) test(sameName ? '같은 이름의 두 방문에서 날짜 하나와 전체의 지점을 변경해도 사진과 글이 보존된다' : '직접 입력한 카페를 연결하면 한 핀 아래 두 날짜의 사진과 글이 보존된다', async ({page})=>{
   await login(page,'sky');
   await page.goto('/memory-map');
   await page.waitForFunction(()=>typeof window.kakao?.maps?.services?.Places==='function');
@@ -26,14 +26,18 @@ test('직접 입력한 카페를 연결하면 한 핀 아래 두 날짜의 사�
   const before:unknown[] = [];
   try {
     for(const [i,date] of dates.entries()){
-      const stop=i===0?{name:alias}:{name:target.place_name,kakaoPlaceId:target.id,
+      const stop=sameName || i===0?{name:alias}:{name:target.place_name,kakaoPlaceId:target.id,
         address:target.address_name,lat:Number(target.y),lng:Number(target.x)};
       const {scheduleId}=await api(page,'/schedules','POST',{
         scheduleName:'장소 연결 QA '+tag+' '+i,scheduleDate:date,repeatCycle:'NONREPEAT',plannedStops:[stop],
       });
       schedules.push(scheduleId);
       await page.goto('/memory/create?scheduleId='+scheduleId+'&scheduleDate='+date);
-      await page.getByRole('textbox',{name:'이곳에서의 추억'}).fill('방문 기록 '+tag+' '+i);
+      if (sameName) {
+      await page.getByRole('radio',{name:'전체 방문 변경'}).check();
+      for (const date of dates) await expect(page.getByRole('list',{name:'변경할 방문 날짜'})).toContainText(date);
+    }
+    await page.getByRole('textbox',{name:'이곳에서의 추억'}).fill('방문 기록 '+tag+' '+i);
       await page.getByLabel('사진 선택',{exact:true}).setInputFiles(join(__dirname,'../public/images/icon-192x192.png'));
       await page.getByRole('button',{name:'저장하기',exact:true}).click();
       await expect(page).toHaveURL(/\/memory\/\d+$/);
@@ -69,6 +73,13 @@ test('직접 입력한 카페를 연결하면 한 핀 아래 두 날짜의 사�
       expect((await api(page,'/memory/'+mid,'GET')).placeMemories).toEqual(before[i]);
     }
     await sheet.getByRole('region',{name:alias+' 연결 관리'}).getByRole('button',{name:'다른 지점으로 변경'}).click();
+    if (sameName) {
+      await sheet.getByRole('radio',{name:'이날만 변경'}).check();
+      await sheet.getByRole('combobox',{name:'방문 선택'}).selectOption(String(memories[0]));
+      const affected=sheet.getByRole('list',{name:'변경할 방문 날짜'});
+      await expect(affected).toContainText(dates[0]);
+      await expect(affected).not.toContainText(dates[1]);
+    }
     await sheet.getByRole('textbox',{name:'카카오 장소 검색어'}).fill(secondQuery);
     await sheet.getByRole('button',{name:'검색',exact:true}).click();
     await sheet.getByRole('list',{name:'카카오 검색 결과'}).getByRole('button').filter({hasText:second.place_name}).first().click();
@@ -89,6 +100,31 @@ test('직접 입력한 카페를 연결하면 한 핀 아래 두 날짜의 사�
     }
     await checkOriginals();
     const controls=sheet.getByRole('region',{name:alias+' 연결 관리'});
+    if (sameName) {
+      await controls.getByRole('button',{name:'다른 지점으로 변경'}).click();
+      await sheet.getByRole('radio',{name:'전체 방문 변경'}).check();
+      const affected=sheet.getByRole('list',{name:'변경할 방문 날짜'});
+      for (const date of dates) await expect(affected).toContainText(date);
+      const thirdQuery='어니언 광장시장';
+      const third=await search(thirdQuery);
+      expect([target.id,second.id]).not.toContain(third.id);
+      await sheet.getByRole('textbox',{name:'카카오 장소 검색어'}).fill(thirdQuery);
+      await sheet.getByRole('button',{name:'검색',exact:true}).click();
+      await sheet.getByRole('list',{name:'카카오 검색 결과'}).getByRole('button').filter({hasText:third.place_name}).first().click();
+      await sheet.getByRole('button',{name:'이 지점에 연결'}).click();
+      await expect(sheet.getByRole('heading',{name:third.place_name,exact:true})).toBeVisible();
+      await page.reload();
+      await page.getByRole('searchbox',{name:'방문한 장소 검색'}).fill(third.place_name);
+      await page.getByRole('button',{name:third.place_name+' 추억 열기',exact:true}).click();
+      await expect(records).toHaveCount(2);
+      for (const [i,mid] of memories.entries()) {
+        const card=records.filter({hasText:dates[i]});
+        await expect(card).toContainText('방문 기록 '+tag+' '+i);
+        await expect(card.getByRole('img',{name:third.place_name+' 사진 1'})).toBeVisible();
+        expect((await api(page,'/memory/'+mid,'GET')).placeMemories).toEqual(before[i]);
+      }
+      return;
+    }
     await controls.getByRole('button',{name:'연결 해제'}).click();
     await controls.getByRole('button',{name:'해제하기'}).click();
     await expect(sheet.getByRole('heading',{name:alias,exact:true})).toBeVisible();

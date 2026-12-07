@@ -5,7 +5,7 @@ import Link from 'next/link';
 import MemoryLetter, {type Letter} from '@components/memory/MemoryLetter';
 import {IoLockClosedOutline,IoChevronDown, IoChevronForward, IoLocationOutline, IoSearchOutline} from 'react-icons/io5';
 import {addressRegion, useVisitRegions, type MapPlace} from './visitRegions';
-import LinkKakaoPlace from './LinkKakaoPlace';
+import LinkKakaoPlace, {type LinkSource} from './LinkKakaoPlace';
 import PlaceSheet from './PlaceSheet';
 import VisitPhotos from './VisitPhotos';
 import Image from 'next/image';
@@ -21,7 +21,7 @@ interface Participant {id:number; nickname:string; viewer:boolean}
 interface Review {authorId:number; nickname:string; comment:string}
 
 interface Visit {
-  linkedSources?: Pick<MapPlace,'id'|'placeName'>[];
+  linkedSources?: LinkSource[];
   place: MapPlace;
   memoryAtPlaceDtos: {letterSender?:string; memoryId: number; scheduleName: string; scheduleDate: string; placePictures: PictureProps[]; visitCover?: PictureProps; reviews?: Review[]}[];
 }
@@ -147,7 +147,7 @@ export default function MemoryMap({loadPlaces = fetchPlaces}: {
       </button>
     </li>)}</ul>}
     {selected && <PlaceSheet title={selected.place.placeName} onClose={() => select(undefined)}>
-        {(selected.place.id.startsWith('-') ? [selected.place] : selected.linkedSources ?? []).map(source =>
+        {(selected.linkedSources ?? []).map(source =>
           <LinkKakaoPlace key={source.id + ':' + selected.place.id} source={source}
             currentId={selected.place.id.startsWith('-') ? undefined : selected.place.id} onLinked={id=>{
               select(undefined); setQuery(''); setProvince(''); setDistrict(''); setLinkedId(id); setRefresh(n=>n+1);
