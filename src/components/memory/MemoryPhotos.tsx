@@ -28,8 +28,8 @@ export default function MemoryPhotos({label, photos, limit, onChange, optional}:
     <div className="mt-2 flex flex-wrap gap-2">
       {photos.map((photo, index) => <div key={photo instanceof File ? photo.name + index : photo.id} className="relative w-20">
         <Preview photo={photo} label={label + ' ' + (index + 1)} />
-        <RemoveButton size={24} color="currentColor" type="button" aria-label={label + ' ' + (index + 1) + ' 삭제'}
-          className="absolute right-0 top-0 rounded-full bg-white px-2 text-gray-700"
+        <RemoveButton variant="photo" type="button" aria-label={label + ' ' + (index + 1) + ' 삭제'}
+          className="absolute right-0 top-0"
           onClick={() => onChange(photos.filter((_, i) => i !== index))} />
       </div>)}
       {(photos.length < limit || limit === 1) && <label htmlFor={id}

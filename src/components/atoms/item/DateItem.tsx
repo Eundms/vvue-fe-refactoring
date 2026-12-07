@@ -9,6 +9,7 @@ import { IoCalendarClearOutline } from 'react-icons/io5';
 
 interface DateItemProps {
   isProfile?: boolean;
+  disabled?: boolean;
   children: React.ReactNode;
   value: any;
   handleDateChange: (e: any) => void;
@@ -35,7 +36,9 @@ export const DateItem = (props: DateItemProps) => {
         <FontSelector variant="label">{props.children}</FontSelector>
       </div>
       <div className='w-full'>
-        <button type='button'
+        <button type='button' disabled={props.disabled}
+          aria-label={props.isProfile && typeof props.children === 'string' ? props.children + ' · ' + selectedDate : undefined}
+          aria-expanded={isOpen}
           className='w-full'
           onClick={() =>
             openPopup(

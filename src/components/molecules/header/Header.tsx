@@ -12,6 +12,8 @@ import { NotificationButton } from '@components/atoms/iconButtons/NotificationBu
 import { useAtomValue } from 'jotai';
 import { headerMemoryAtom } from 'stores/headerStore';
 
+const backButtonPosition = 'absolute top-1/2 -translate-y-1/2';
+
 function ScheduleEditTitle() {
   const date = useSearchParams().get('date');
   return <>{date ? '이날 장소 수정' : '일정 수정하기'}</>;
@@ -56,16 +58,14 @@ const Header = () => {
               </> : pathname === '/settings' || isProfileDetail || isProfileEdit ? (
                 <>
                   <RedirectButton href={isProfileEdit ? '/myvvue/profile' : '/myvvue'}
-                    label={isProfileEdit ? '내 프로필로 돌아가기' : '나의쀼로 돌아가기'} className="absolute left-2 top-1" />
+                    label={isProfileEdit ? '내 프로필로 돌아가기' : '나의쀼로 돌아가기'} className={cls(backButtonPosition, 'left-2')} />
                   <h1>{pathname === '/settings' ? '설정' : isProfileEdit ? '프로필 수정' : isPartnerProfile ? '상대방 프로필' : '내 프로필'}</h1>
                 </>
               ) : pathname === '/notification' ||
               pathname === '/favorites' ||
               (pathname === '/d-day' && secondPathname) ? (
                 <>
-                  <div className={cls('absolute left-4 top-4')}>
-                    <RedirectButton />
-                  </div>
+                  <RedirectButton className={cls(backButtonPosition, 'left-4')} />
                   {pathname === '/notification' && '내 알림'}
                   {pathname === '/favorites' && '즐겨찾기'}
                   {pathname === '/d-day' &&
@@ -73,9 +73,7 @@ const Header = () => {
                 </>
               ) : pathname === '/memory' ? (
                 <>
-                  <div className={cls('absolute left-4 top-4')}>
-                    <RedirectButton />
-                  </div>
+                  <RedirectButton className={cls(backButtonPosition, 'left-4')} />
                   {secondPathname === 'create' ? '추억 작성하기' : thirdPathname === 'edit' ? '내 추억 수정하기' : (
                     <h1 className="vvue-type-memory-name mx-14">{headerMemory}</h1>
                   )}
