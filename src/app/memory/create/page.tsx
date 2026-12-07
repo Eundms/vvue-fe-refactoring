@@ -21,7 +21,7 @@ function VisitDraft({id, date}: {id:number; date:string}) {
   if (!visit) return <div className="p-4"><p>이날의 일정을 확인할 수 없어요.</p>
     <ActionButton variant="quiet" onClick={()=>{setVisit(undefined);retry(n=>n+1)}}>다시 불러오기</ActionButton></div>;
   const schedule = visit.scheduleResDto;
-  return <MemoryEditor firstWriter={!visit.memoryId} scheduleId={id} scheduleName={schedule.scheduleName}
+  return <MemoryEditor firstWriter={!visit.memoryId} occurrenceId={schedule.occurrenceId} scheduleId={id} scheduleName={schedule.scheduleName}
     scheduleDate={date} places={stopsFor(schedule)}/>;
 }
 

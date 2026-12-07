@@ -28,8 +28,8 @@ function placeRow({name, lat, lng, address, kakaoPlaceId}: PlannedStop = {name:'
   };
 }
 
-export default function MemoryEditor({scheduleId, scheduleName, scheduleDate, places = [], memory, viewerId, firstWriter}: {
-  firstWriter?:boolean; scheduleId:number; scheduleName:string; scheduleDate:string; places?:PlannedStop[]; memory?:GetEachMemoryProps; viewerId?:number;
+export default function MemoryEditor({occurrenceId, scheduleId, scheduleName, scheduleDate, places = [], memory, viewerId, firstWriter}: {
+  occurrenceId?:number | null; firstWriter?:boolean; scheduleId:number; scheduleName:string; scheduleDate:string; places?:PlannedStop[]; memory?:GetEachMemoryProps; viewerId?:number;
 }) {
   const [together,setTogether] = useState(false);
   const router = useRouter();
@@ -82,7 +82,7 @@ export default function MemoryEditor({scheduleId, scheduleName, scheduleDate, pl
         pictureIds:row.photos.map(photoId), place:{...row.place, place_name:row.placeName.trim()} as CreatePlaceProps}));
       const data = {comment:draft.comment, pictureId, placeMemories};
       const result = memory ? await updateMemoryApi(memory.id, data)
-        : await createMemoryApi({...data, scheduleId, scheduleName, scheduleDate, together:firstWriter && together,
+        : await createMemoryApi({...data, occurrenceId, scheduleId, scheduleName, scheduleDate, together:firstWriter && together,
           previewPalette:firstWriter && together ? await previewPalette(draft.cover[0] ?? rows.flatMap(r=>r.photos)[0]) : undefined});
       if (result.status !== 200) throw new Error('save');
       const id = memory?.id ?? result.data.memoryId;

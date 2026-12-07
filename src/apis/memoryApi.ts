@@ -45,6 +45,7 @@ export interface CreateMemoryProps {
   pictureId: number | null;
   placeMemories: CreatePlaceMemoriesProps[];
   scheduleId: number;
+  occurrenceId?: number | null;
   scheduleName: string;
   scheduleDate: string;
 }

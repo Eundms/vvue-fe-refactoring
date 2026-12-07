@@ -11,6 +11,7 @@ export function stopsFor(schedule: ScheduleProps): PlannedStop[] {
 }
 
 export interface ScheduleProps {
+  occurrenceId?: number | null;
   plannedStops?: PlannedStop[];
   plannedPlaces?: string[];
   curDate: string;
