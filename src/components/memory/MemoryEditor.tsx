@@ -139,12 +139,15 @@ export default function MemoryEditor({occurrenceId, scheduleId, scheduleName, sc
     saveLabel={saveLabel}
     onSubmit={saveHandler}
     overlay={component}
-    feedback={<>
-      {draftSession !== undefined && <p role="status" className="text-sm text-gray-600">{draftSession ? draftStatus : '이 기기에서는 임시저장을 사용할 수 없어요.'}</p>}
+    feedback={(firstWriter || draftSession !== undefined) && <div className="space-y-3 pb-6">
       {firstWriter && <div className="rounded-lg border border-gray-300 bg-white p-3">
-      <SettingSwitch label="둘 다 쓰고 열어보기" checked={together} onChange={v=>useFormReturn.setValue('together',v)} />
-      <p className="text-sm text-gray-700">{together?'상대도 한 줄 남기면 서로의 글이 열려요.':'저장하면 상대가 바로 읽을 수 있어요.'}</p>
-    </div>}</>}
+        <SettingSwitch label="둘 다 쓰고 열어보기" checked={together} onChange={v=>useFormReturn.setValue('together',v)} />
+        <p className="text-sm text-gray-700">{together?'상대도 한 줄 남기면 서로의 글이 열려요.':'저장하면 상대가 바로 읽을 수 있어요.'}</p>
+      </div>}
+      {draftSession !== undefined && <p role="status" className="text-sm text-gray-600">
+        {draftSession ? draftStatus : '이 기기에서는 임시저장을 사용할 수 없어요.'}
+      </p>}
+    </div>}
     cancel={memory && !useFormReturn.formState.isSubmitting &&
       <ActionLink variant="quiet" href={'/memory/' + memory.id} replace className="shrink-0">취소</ActionLink>}
     places={<fieldset className="contents" disabled={useFormReturn.formState.isSubmitting}>

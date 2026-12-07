@@ -43,6 +43,15 @@ test('앱 종료 뒤 초안을 이어 쓰고 같은 일정의 다른 날짜 및 
     await writer.getByLabel('사진 선택',{exact:true}).setInputFiles(join(__dirname,'../public/images/icon-192x192.png'));
     await writer.getByLabel('이날의 대표 사진 선택').setInputFiles(join(__dirname,'../public/images/icon-256x256.png'));
     await expect(writer.getByText('이 기기에 임시저장했어요.',{exact:true})).toBeVisible();
+    const form=writer.locator('#createMemory');
+    await form.evaluate(el=>{const scroll=el.closest('.vvue-scroll')!;scroll.scrollTop=scroll.scrollHeight;});
+    const status=form.getByRole('status');
+    const sharing=form.getByText('저장하면 상대가 바로 읽을 수 있어요.',{exact:true});
+    const submit=writer.getByRole('button',{name:'저장하기',exact:true});
+    await expect(status).toBeInViewport({ratio:1});
+    const [noteBox,sharingBox,buttonBox]=await Promise.all([status.boundingBox(),sharing.boundingBox(),submit.boundingBox()]);
+    expect(noteBox!.y).toBeGreaterThan(sharingBox!.y+sharingBox!.height);
+    expect(buttonBox!.y-(noteBox!.y+noteBox!.height)).toBeGreaterThanOrEqual(16);
     await app.close();
     app=await launch();writer=await app.newPage();watch(writer);
     await open(writer,second,'추억 남기기');
