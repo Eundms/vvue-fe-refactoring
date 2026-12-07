@@ -2,8 +2,8 @@
 import {useEffect, useRef, useState, type ReactNode} from 'react';
 
 /** Sample the part of a centered, cover-fitted photo immediately behind the caption. */
-export default function PhotoCaption({photo, children, className}: {
-  photo?: HTMLImageElement; children: ReactNode; className: string;
+export default function PhotoCaption({photo, children, className, blurred = false}: {
+  photo?: HTMLImageElement; children: ReactNode; className: string; blurred?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [lightSurface, setLightSurface] = useState(false);
@@ -42,6 +42,10 @@ export default function PhotoCaption({photo, children, className}: {
     measure();
     return () => observer.disconnect();
   }, [photo]);
-  return <div ref={ref} className={className + ' backdrop-blur-sm ' +
-    (lightSurface ? 'bg-white/65 text-slate-950' : 'bg-black/60 text-white')}>{children}</div>;
+  const edge = lightSurface ? 'rgba(255,255,255,.95)' : 'rgba(0,0,0,.9)';
+  const surface = blurred ? (lightSurface ? 'bg-white/65 backdrop-blur-sm' : 'bg-black/60 backdrop-blur-sm') : '';
+  return <div ref={ref} className={className + ' ' + surface + (lightSurface ? ' text-slate-950' : ' text-white')}
+    style={{textShadow: blurred ? undefined : `-1px 0 ${edge}, 1px 0 ${edge}, 0 -1px ${edge}, 0 1px ${edge}`}}>
+    {children}
+  </div>;
 }

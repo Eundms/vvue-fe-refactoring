@@ -29,7 +29,7 @@ export function ChristmasBanner({photo}: {photo?: HTMLImageElement}) {
   if(!data) return null;
   const write='/myvvue/letters/write';
   const read='/myvvue/letters/'+(data.receivedId || data.sentId);
-  return <PhotoCaption photo={photo} className="absolute bottom-32 left-4 z-30 flex max-w-[calc(100%-2rem)] items-center gap-2 rounded-full px-3 text-sm">
+  return <PhotoCaption blurred photo={photo} className="absolute bottom-32 left-4 z-30 flex max-w-[calc(100%-2rem)] items-center gap-2 rounded-full px-3 text-sm">
     <Link className="inline-flex min-h-[44px] items-center gap-2" href={data.receivedId || data.sentId ? read : data.canSend ? write : '/myvvue/letters'}>
       <IoMailOutline aria-hidden size={16}/>
       {data.receivedId?'도착한 크리스마스 편지':data.sentId?'보낸 크리스마스 편지':data.canSend?'크리스마스 편지 쓰기':'내 편지함'}</Link>

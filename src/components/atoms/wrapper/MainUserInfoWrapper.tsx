@@ -26,7 +26,7 @@ const MainUserInfoWrapper = ({photo}: {photo?: HTMLImageElement}) => {
           'text-center w-full top-20 z-30 absolute left-1/2 transform -translate-x-1/2'
         )}
       >
-        <PhotoCaption photo={photo} className="mx-auto w-fit max-w-[calc(100%-2rem)] rounded-2xl px-4 py-2">
+        <PhotoCaption photo={photo} className="mx-auto w-fit max-w-[calc(100%-2rem)]">
           <FontSelector variant="caption">{marriedInfo}</FontSelector>
           <div className={cls('text-2xl mt-1')}>
             <div className="grid grid-cols-[minmax(0,1fr)_40px_minmax(0,1fr)] items-center gap-2">
