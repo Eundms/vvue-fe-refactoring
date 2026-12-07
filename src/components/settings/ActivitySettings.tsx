@@ -15,6 +15,8 @@ export default function ActivitySettings() {
     {categories.map(({key,bit,label}) => <SettingSwitch key={key} label={label}
       disabled={!data || busy} checked={!!((data?.activityMask ?? 0) & bit)}
       onChange={checked => void save('activity/' + key, checked)} />)}
+    <SettingSwitch label="편지 도착 푸시" disabled={!data || busy} checked={data?.letterPushEnabled ?? true}
+      onChange={checked => void save('letter',checked)} />
     {message && <p role="status">{message}</p>}
   </section>;
 }

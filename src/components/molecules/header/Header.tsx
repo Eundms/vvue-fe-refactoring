@@ -50,7 +50,10 @@ const Header = () => {
             )}
           >
             <FontSelector variant="header-title">
-              {pathname === '/settings' || isProfileDetail || isProfileEdit ? (
+              {pathname === '/myvvue' && secondPathname === 'letters' ? <>
+                <RedirectButton className="absolute left-2 top-1" />
+                <h1>{thirdPathname === 'write' ? '편지 쓰기' : thirdPathname ? '편지' : '내 편지함'}</h1>
+              </> : pathname === '/settings' || isProfileDetail || isProfileEdit ? (
                 <>
                   <RedirectButton href={isProfileEdit ? '/myvvue/profile' : '/myvvue'}
                     label={isProfileEdit ? '내 프로필로 돌아가기' : '나의쀼로 돌아가기'} className="absolute left-2 top-1" />

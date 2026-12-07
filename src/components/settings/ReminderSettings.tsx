@@ -6,6 +6,7 @@ import api from 'apis';
 import {useState} from 'react';
 
 export interface Preferences {
+  letterPushEnabled: boolean;
   activityMask: number;
   reminderDays: number[];
   quietStart: string|null;

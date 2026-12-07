@@ -46,14 +46,15 @@ const defaultIcon: IconType = IoHome;
 
 export const NavItemButton: FC<NavItemButtonProps> = ({ to = '/', label = 'default' }) => {
   const pathname = usePathname();
+  const selected = pathname === to || (to === '/myvvue' && pathname.startsWith('/myvvue/letters'));
   const IconComponent = iconMap[label] || defaultIcon;
   const UnClickComponent = unClickIconMap[label] || defaultIcon;
 
   return (
     <div className={cls('w-full items-center justify-center my-2 text-white')}>
-      <Link href={to} aria-current={pathname === to ? "page" : undefined}>
+      <Link href={to} aria-current={selected ? "page" : undefined}>
         <div className={cls('flex flex-col items-center')}>
-          {pathname === to ? <IconComponent fontSize='24' /> : <UnClickComponent fontSize='24' />}
+          {selected ? <IconComponent fontSize='24' /> : <UnClickComponent fontSize='24' />}
           <div className={cls('mt-1')}>
             <FontSelector variant="tab-label">{label}</FontSelector>
           </div>

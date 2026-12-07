@@ -9,7 +9,7 @@ const NavBar = () => {
   const pathname = usePathname();
   return (
     <div className="bg-white z-10 w-full bottom-0">
-      {menus.some(menu => menu.to === pathname) && (
+      {(menus.some(menu => menu.to === pathname) || pathname.startsWith('/myvvue/letters')) && (
         <div className={cls('bg-navy-400 py-2 z-[99999999]')}>
           <div className={cls('justify-content items-center grid grid-cols-5 col-auto')}>
             {menus.map((menu) => (

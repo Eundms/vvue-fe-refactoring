@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-test('앱 창이 모두 닫혀 있으면 푸시의 회차 달력을 새로 연다', async () => {
+for (const target of ['/calendar?date=2032-03-31','/myvvue/letters/42']) test('닫힌 앱에서 푸시 목적지를 연다 '+target, async () => {
   const handlers = {};
   let shown, opened;
   const origin = 'https://vvue.example';
@@ -17,11 +17,11 @@ test('앱 창이 모두 닫혀 있으면 푸시의 회차 달력을 새로 연�
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../public/push-notifications.js'), 'utf8'), {self, URL});
   let pending;
   const waitUntil = promise => { pending = promise; };
-  handlers.push({data:{json:() => ({id:44, path:'/calendar?date=2032-03-31'})}, waitUntil});
+  handlers.push({data:{json:() => ({id:44, path:target})}, waitUntil});
   await pending;
   handlers.notificationclick({notification:{...shown, close() {}}, waitUntil});
   await pending;
-  assert.equal(opened, origin + '/calendar?date=2032-03-31');
+  assert.equal(opened, origin + target);
 });
 
 test('숨김 설정은 잠금 화면의 제목과 본문을 모두 가린다', async () => {

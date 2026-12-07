@@ -13,7 +13,7 @@ interface NotificationItemProps {
 const NotificationItem = ({ notification }: NotificationItemProps) => {
   const target = notification.data?.targetPath;
   const date = notification.data?.scheduleDate ?? notification.content.body.match(/\b\d{4}-\d{2}-\d{2}\b/)?.[0];
-  const href = target && /^\/(?:(?:d-day|memory)\/\d+|calendar\?date=\d{4}-\d{2}-\d{2})$/.test(target)
+  const href = target && /^\/(?:(?:d-day|memory|myvvue\/letters)\/\d+|calendar\?date=\d{4}-\d{2}-\d{2})$/.test(target)
     ? target : date ? '/calendar?date='+encodeURIComponent(date) : '/calendar';
 
   const elapsed = useTimeStamp(notification.createdAt);

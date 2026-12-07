@@ -2,7 +2,7 @@
 self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));
 self.addEventListener('push', event => {
   const {title, body, path, id} = event.data?.json() || {};
-  const target = /^\/(calendar\?date=\d{4}-\d{2}-\d{2}|(?:d-day|memory)\/\d+)$/.test(path) ? path : '/notification';
+  const target = /^\/(calendar\?date=\d{4}-\d{2}-\d{2}|(?:d-day|memory|myvvue\/letters)\/\d+)$/.test(path) ? path : '/notification';
   event.waitUntil((async () => {
     let hidden = true;
     try {
