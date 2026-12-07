@@ -1,0 +1,38 @@
+.select {
+  appearance: none;
+}
+
+@supports (appearance: base-select) {
+  .select,
+  .select::picker(select) {
+    appearance: base-select;
+  }
+
+  .select::picker-icon {
+    display: none;
+  }
+
+  .select::picker(select) {
+    max-height: 45dvh;
+    overflow: auto;
+    margin-block: 4px;
+    padding: 4px;
+    border: 1px solid theme('colors.navy.100');
+    border-radius: 12px;
+    background: white;
+    color: theme('colors.gray.900');
+    font-family: inherit;
+  }
+
+  .select option {
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: 8px;
+  }
+
+  .select option:checked,
+  .select option:focus-visible {
+    background: theme('colors.navy.50');
+    color: theme('colors.navy.700');
+  }
+}

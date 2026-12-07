@@ -111,12 +111,9 @@
 .searchField { display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 13px; border-radius: 12px; background: #f2f6fa; color: #5a7186; }
 .searchField input { flex: 1; min-width: 0; background: transparent; font-size: 14px; color: #283f51; outline: none; }
 .searchField input::placeholder { color: #586e80; }
-.searchField:focus-within,.regionChoice:focus-within { outline: 2px solid #709fbe; outline-offset: 2px; }
+.searchField:focus-within { outline: 2px solid #709fbe; outline-offset: 2px; }
 .regionRow,.recordCount { display: flex; align-items: center; gap: 6px; }
-.regionChoice { display: inline-flex; position: relative; align-items: center; gap: 5px; min-height: 34px; padding: 0 11px; border-radius: 18px; border: 1px solid #d9e1e7; color: #4b6071; }
-.regionChoice[data-active="true"] { background: #eaf3fb; border-color: #d1e3f1; color: #315876; }
-.regionChoice select { appearance: none; background: transparent; padding: 7px 18px 7px 0; margin-right: -17px; position: relative; z-index: 1; font-size: 13px; line-height: 18px; outline: none; cursor: pointer; }
-.regionChoice svg { pointer-events: none; }
+.regionRow { flex-wrap: wrap; }
 .recordCount { color: #586b7b; font-size: 13px; white-space: nowrap; }
 
 .screen { --map-height: clamp(230px, 39dvh, 370px); }

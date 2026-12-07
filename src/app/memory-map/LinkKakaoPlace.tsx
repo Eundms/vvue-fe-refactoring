@@ -1,6 +1,7 @@
 import {useRef, useState} from 'react';
 import api from 'apis';
 import {ActionButton} from '@components/atoms/button/ActionButton';
+import SelectField from '@components/atoms/input/SelectField';
 import PlaceResultButton from '@components/atoms/button/PlaceResultButton';
 import {useKakaoMaps} from 'context/KakaoMapsProvider';
 import type {MapPlace} from './visitRegions';
@@ -61,10 +62,10 @@ export default function LinkKakaoPlace({source, currentId, onLinked}: {source:Li
       <label><input type="radio" checked={scope==='ALL'} onChange={()=>setScope('ALL')}/> 전체 방문 변경</label>
     </div>}
     {scope==='ONE' && source.visits.length>1 && <label className="block text-sm">방문 선택
-      <select className="block w-full rounded-lg bg-white p-2" value={visitId}
+      <SelectField className="mt-1" value={visitId}
         onChange={e=>setVisitId(Number(e.target.value))}>
         {source.visits.map(v=><option key={v.memoryId} value={v.memoryId}>{v.date} · {v.title}</option>)}
-      </select></label>}
+      </SelectField></label>}
     <p className="text-sm">적용할 방문 {affected.length}개</p>
     <ul aria-label="변경할 방문 날짜" className="text-sm">{affected.map(v=><li key={v.memoryId}>
       <time>{v.date}</time> · {v.title}</li>)}</ul>

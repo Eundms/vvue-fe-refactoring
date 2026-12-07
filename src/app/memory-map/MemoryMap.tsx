@@ -3,8 +3,9 @@ import { ActionLink, ActionButton } from '@components/atoms/button/ActionButton'
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import MemoryLetter, {type Letter} from '@components/memory/MemoryLetter';
-import {IoLockClosedOutline,IoChevronDown, IoChevronForward, IoLocationOutline, IoSearchOutline} from 'react-icons/io5';
+import {IoLockClosedOutline, IoChevronForward, IoLocationOutline, IoSearchOutline} from 'react-icons/io5';
 import {addressRegion, useVisitRegions, type MapPlace} from './visitRegions';
+import SelectField from '@components/atoms/input/SelectField';
 import LinkKakaoPlace, {type LinkSource} from './LinkKakaoPlace';
 import PlaceSheet from './PlaceSheet';
 import VisitPhotos from './VisitPhotos';
@@ -128,16 +129,14 @@ export default function MemoryMap({loadPlaces = fetchPlaces}: {
         <input type="search" aria-label="방문한 장소 검색" placeholder="방문한 장소 검색" value={query} onChange={e=>setQuery(e.target.value)}/>
       </label>
       <div className={styles.regionRow}>
-        <label className={styles.regionChoice} data-active={!!province}><IoLocationOutline size={15} aria-hidden="true"/>
-          <select aria-label="시·도" value={province} onChange={e=>{setProvince(e.target.value);setDistrict('');}}>
-            <option value="">모든 지역</option>{provinceOptions.map(name=><option key={name}>{name}</option>)}
-          </select><IoChevronDown aria-hidden="true" size={12}/>
-        </label>
-        {districtOptions.length>0 && <label className={styles.regionChoice} data-active={!!district}>
-          <select aria-label="시·군·구" value={district} onChange={e=>setDistrict(e.target.value)}>
-            <option value="">시·군·구 전체</option>{districtOptions.map(name=><option key={name}>{name}</option>)}
-          </select><IoChevronDown aria-hidden="true" size={12}/>
-        </label>}
+        <SelectField compact leadingIcon={<IoLocationOutline size={16}/>} aria-label="시·도" value={province}
+          onChange={e=>{setProvince(e.target.value);setDistrict('');}}>
+          <option value="">모든 지역</option>{provinceOptions.map(name=><option key={name}>{name}</option>)}
+        </SelectField>
+        {districtOptions.length>0 && <SelectField compact aria-label="시·군·구" value={district}
+          onChange={e=>setDistrict(e.target.value)}>
+          <option value="">시·군·구 전체</option>{districtOptions.map(name=><option key={name}>{name}</option>)}
+        </SelectField>}
       </div>
     </section>}
     {visits.length>0 && filtered.length===0 && <div className="py-10 text-center text-sm"><p role="status">조건에 맞는 방문 장소가 없어요.</p><ActionButton variant="quiet" className="mt-2" onClick={()=>{setQuery('');setProvince('');setDistrict('');}}>전체 장소 보기</ActionButton></div>}
