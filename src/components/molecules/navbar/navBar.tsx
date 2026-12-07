@@ -7,6 +7,7 @@ import { cls } from 'utils/cls';
 
 const NavBar = () => {
   const pathname = usePathname();
+  if (pathname === '/myvvue/letters/write') return null;
   return (
     <div className="bg-white z-10 w-full bottom-0">
       {(menus.some(menu => menu.to === pathname) || pathname.startsWith('/myvvue/letters')) && (
