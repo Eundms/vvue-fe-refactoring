@@ -21,6 +21,7 @@ import Image from '@components/atoms/image/StoredImage';
 import { LoadingRegion, Skeleton } from '@components/atoms/loading/Skeleton';
 
 export const MarriedUserInfo = () => {
+  const [photo, setPhoto] = useState<HTMLImageElement>();
   const setMyInfo = useSetAtom(myInfoAtom);
   const setSpouseInfo = useSetAtom(spouseInfoAtom);
   const setMarriedId = useSetAtom(marriedIdAtom);
@@ -86,8 +87,8 @@ export const MarriedUserInfo = () => {
         </LoadingRegion>
       ) : (
         <>
-          <Image src={setMarriedImg} alt='부부 이미지' layout='fill' objectFit='cover'   />
-          <MainUserInfoWrapper /><ChristmasBanner />
+          <Image src={setMarriedImg} alt='부부 이미지' layout='fill' objectFit='cover' onLoad={e => setPhoto(e.currentTarget)} />
+          <MainUserInfoWrapper photo={photo} /><ChristmasBanner photo={photo} />
           {!!event.ids?.length && <Link href="/anniversary"
             className="absolute bottom-20 left-4 right-16 z-30 flex min-h-[44px] items-center justify-between rounded-2xl bg-white px-4 text-sm font-semibold text-navy-900 shadow-sm">
             작년 결혼기념일, 다시 볼까요?<span aria-hidden="true">›</span>

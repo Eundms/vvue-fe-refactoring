@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import PhotoCaption from '@components/atoms/wrapper/PhotoCaption';
 import {useSession} from 'next-auth/react';
 import {useSyncExternalStore} from 'react';
 import {lastSeenLetter,subscribeToInboxVisits} from './inboxVisit';
@@ -21,16 +22,16 @@ export function MailboxEntry() {
   </Link>;
 }
 
-export function ChristmasBanner() {
+export function ChristmasBanner({photo}: {photo?: HTMLImageElement}) {
   const {data,mutate}=useMail<Banner|null>('/event-banner');
   useBoundary(data?.nextChangeAt,mutate);
   if(!data) return null;
   const write='/myvvue/letters/write';
   const read='/myvvue/letters/'+(data.receivedId || data.sentId);
-  return <div className="absolute bottom-32 left-4 right-4 z-30 flex min-h-12 items-center gap-2 rounded-xl bg-white px-4 text-sm shadow-sm">
-    <IoMailOutline className="text-navy-600" size={19}/>
-    <Link className="flex-1 py-3 font-semibold" href={data.receivedId || data.sentId ? read : data.canSend ? write : '/myvvue/letters'}>
+  return <PhotoCaption photo={photo} className="absolute bottom-32 left-4 z-30 flex max-w-[calc(100%-2rem)] items-center gap-2 rounded-full px-3 text-sm">
+    <Link className="inline-flex min-h-[44px] items-center gap-2" href={data.receivedId || data.sentId ? read : data.canSend ? write : '/myvvue/letters'}>
+      <IoMailOutline aria-hidden size={16}/>
       {data.receivedId?'도착한 크리스마스 편지':data.sentId?'보낸 크리스마스 편지':data.canSend?'크리스마스 편지 쓰기':'내 편지함'}</Link>
-    {data.receivedId && data.canSend && <Link href={write} className="py-3 text-navy-600">편지 쓰기</Link>}
-  </div>;
+    {data.receivedId && data.canSend && <Link href={write} className="inline-flex min-h-[44px] items-center underline">편지 쓰기</Link>}
+  </PhotoCaption>;
 }
