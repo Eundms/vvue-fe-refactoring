@@ -1,5 +1,6 @@
 'use client';
 
+import SettingSwitch from '@components/settings/SettingSwitch';
 import FontSelector from '@components/atoms/fontSelector/FontSelector';
 import AddButton from '@components/atoms/iconButtons/AddButton';
 import RemoveButton from '@components/atoms/iconButtons/RemoveButton';
@@ -103,11 +104,9 @@ export default function MemoryEditor({occurrenceId, scheduleId, scheduleName, sc
     saveLabel={saveLabel}
     onSubmit={saveHandler}
     overlay={component}
-    feedback={firstWriter && <div className="rounded-lg border border-slate-200 bg-white p-3">
-      <label className="flex min-h-11 items-center justify-between font-semibold">둘 다 쓰고 열어보기
-        <input type="checkbox" role="switch" checked={together} onChange={e=>setTogether(e.target.checked)}
-          className="relative h-6 w-11 appearance-none rounded-full bg-slate-400 before:absolute before:left-1 before:top-1 before:h-4 before:w-4 before:rounded-full before:bg-white checked:bg-[#2e86ff] checked:before:translate-x-5"/>
-      </label><p className="text-sm text-slate-600">{together?'상대도 한 줄 남기면 서로의 글이 열려요.':'저장하면 상대가 바로 읽을 수 있어요.'}</p>
+    feedback={firstWriter && <div className="rounded-lg border border-gray-300 bg-white p-3">
+      <SettingSwitch label="둘 다 쓰고 열어보기" checked={together} onChange={setTogether} />
+      <p className="text-sm text-gray-700">{together?'상대도 한 줄 남기면 서로의 글이 열려요.':'저장하면 상대가 바로 읽을 수 있어요.'}</p>
     </div>}
     cancel={memory && !useFormReturn.formState.isSubmitting &&
       <ActionLink variant="quiet" href={'/memory/' + memory.id} replace className="shrink-0">취소</ActionLink>}
