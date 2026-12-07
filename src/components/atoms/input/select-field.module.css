@@ -8,6 +8,12 @@
     appearance: base-select;
   }
 
+  .select {
+    display: inline-flex;
+    align-items: center;
+    align-content: center;
+  }
+
   .select::picker-icon {
     display: none;
   }
