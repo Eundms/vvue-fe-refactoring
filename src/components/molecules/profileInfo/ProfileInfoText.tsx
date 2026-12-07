@@ -9,8 +9,8 @@ interface IProfileInfoText {
 
 const ProfileInfoText = ({ nickname, birthday, statusMessage, email }: IProfileInfoText) => {
   return (
-    <div>
-      <div className='flex items-center gap-1'>
+    <div className="min-w-0 break-words">
+      <div className='flex flex-wrap items-center gap-x-1'>
         <FontSelector variant="title">{nickname}</FontSelector>
         <MailboxEntry/>
       </div>

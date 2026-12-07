@@ -4,7 +4,7 @@ import PhotoCaption from '@components/atoms/wrapper/PhotoCaption';
 import {useSession} from 'next-auth/react';
 import {useSyncExternalStore} from 'react';
 import {lastSeenLetter,subscribeToInboxVisits} from './inboxVisit';
-import {LuMailbox} from 'react-icons/lu';
+import {BsMailboxFlag} from 'react-icons/bs';
 import {IoMailOutline} from 'react-icons/io5';
 import {Banner,Page,useMail,useBoundary} from './mail';
 
@@ -15,8 +15,9 @@ export function MailboxEntry() {
   const seen=useSyncExternalStore(subscribeToInboxVisits,()=>lastSeenLetter(owner),()=>0);
   const fresh=data?.items.some(letter=>letter.id>seen && letter.state!=='READ');
   return <Link href="/myvvue/letters" aria-label={fresh?'내 편지함, 새 편지 도착':'내 편지함'}
-    className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-gray-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-navy-500">
-    <span className="relative"><LuMailbox size={22} aria-hidden/>
+    className="inline-flex h-11 shrink-0 items-center rounded-full text-navy-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-navy-500">
+    <span className="relative inline-flex items-center gap-1 rounded-full bg-navy-50 px-2 py-1 text-xs font-semibold">
+      <BsMailboxFlag size={16} aria-hidden/>편지함
       {fresh && <span aria-hidden className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-navy-400 ring-2 ring-white"/>}
     </span>
   </Link>;
