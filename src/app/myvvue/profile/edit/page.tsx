@@ -3,6 +3,8 @@
 import {useRef, useState, type FormEvent} from 'react';
 import {useRouter} from 'next/navigation';
 import useSWR, {useSWRConfig} from 'swr';
+import moment from 'moment';
+import {DateItem} from '@components/atoms/item/DateItem';
 import Logo from 'assets/LogoOnly.png';
 import StoredImage from '@components/atoms/image/StoredImage';
 import {InputItem} from '@components/atoms/item/InputItem';
@@ -76,10 +78,10 @@ export default function EditProfilePage() {
             onChange={(event: React.ChangeEvent<HTMLInputElement>) => setNicknameDraft(event.target.value)}>
             닉네임
           </InputItem>
-          <label className="block w-full px-2 font-semibold">생일
-            <input type="date" disabled={busy} value={birthday} onChange={e => setBirthday(e.target.value)}
-              className="mt-2 block w-full min-w-0 rounded-lg bg-navy-50 p-2 font-normal" />
-          </label>
+          <DateItem isProfile disabled={busy} value={birthday ? moment(birthday, 'YYYY-MM-DD').toDate() : null}
+            handleDateChange={(date: Date) => setBirthday(moment(date).format('YYYY-MM-DD'))}>
+            생일
+          </DateItem>
           <label className="block w-full px-2 font-semibold">한 줄 상태메시지
             <input type="text" maxLength={80} disabled={busy} value={statusMessage}
               onChange={e => setStatusDraft(e.target.value)} placeholder="지금의 기분을 남겨보세요"
