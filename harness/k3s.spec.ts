@@ -156,7 +156,7 @@ test('서울 성동구 최신 방문 열기와 공유 사진을 쓴 방문 삭�
       for (const author of ['하늘','바다'])
         await expect(actor.getByText(author + '의 산책 ' + dates[1], {exact:true})).toBeVisible();
       await expect(actor.getByRole('region', {name:'방문한 장소 지도'}).getByLabel('1번째 장소 ' + placeName)).toBeVisible();
-      await expect(actor.getByRole('heading', {level:2})).toHaveText(['이날의 소감', '장소별 추억']);
+      await expect(actor.getByRole('heading', {level:2})).toHaveText(['우리의 하루, 서로의 한마디', '장소별 추억']);
       await expect(actor.getByLabel('하늘의 별점 4점')).toBeVisible();
       await expect(actor.getByLabel('바다의 별점 5점')).toBeVisible();
       await actor.screenshot({path:info.outputPath('latest-' + i + '.png')});

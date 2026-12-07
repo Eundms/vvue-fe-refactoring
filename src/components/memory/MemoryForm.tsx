@@ -2,6 +2,7 @@ import {type FormEventHandler, type ReactNode} from 'react';
 import {type UseFormReturn} from 'react-hook-form';
 import {ActionButton} from '@components/atoms/button/ActionButton';
 import FontSelector from '@components/atoms/fontSelector/FontSelector';
+import DayMoodPicker from './DayMoodPicker';
 import LabelInput from '@components/atoms/input/LabelInput';
 
 export function MemoryForm({
@@ -26,7 +27,7 @@ export function MemoryForm({
           <div className="flex w-full flex-col items-center gap-2">{places}</div>
         </section>}
         {day && <section>
-          <div className="mb-4"><FontSelector variant="section">이날의 추억</FontSelector></div>
+          <div className="mb-4"><FontSelector variant="section">우리의 하루, 나의 한마디</FontSelector></div>
           <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">{day}</div>
         </section>}
         {feedback}
@@ -49,7 +50,8 @@ export function MemoryCommentInput({kind, inputName, form, id, disabled, maxLeng
 }) {
   const isDay = kind === 'day';
   return <LabelInput inputType="textarea" inputName={inputName} useForm={form} id={id}
-    labelName={isDay ? '하루를 돌아보며' : '이곳에서의 추억'}
+    labelAction={isDay && <DayMoodPicker value={form.watch('mood')} onChange={mood => form.setValue('mood', mood, {shouldDirty:true})}/>}
+    labelName={isDay ? '나의 한마디' : '이곳에서의 추억'}
     placeholder={isDay ? '하루를 돌아보면 어떤 기억이 남나요?' : '이곳에서 둘이 무엇을 했나요?'}
     inputStyle={isDay ? 'user' : 'place'} panelRound={isDay ? undefined : 'all'}
     maxLength={maxLength} disabled={disabled} />;

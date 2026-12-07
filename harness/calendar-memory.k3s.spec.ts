@@ -6,7 +6,7 @@ import {api, login} from './k3sAccounts';
 test.use({...devices['iPhone 13'], defaultBrowserType: 'chromium', serviceWorkers: 'block'});
 
 function calendarVisit(title: string, date: string) {
-  const day = (p: Page) => p.getByRole('textbox', {name:'하루를 돌아보며'});
+  const day = (p: Page) => p.getByRole('textbox', {name:'나의 한마디'});
   const place = (p: Page) => p.getByRole('textbox', {name:'이곳에서의 추억'});
 
   async function open(p: Page, label: '추억 남기기' | '내 추억 수정') {
@@ -155,7 +155,7 @@ test('사진 없이 소감 또는 장소 기록을 남기고 앨범과 지도에
       const empty = {scheduleId:id, scheduleName:title, scheduleDate:date, pictureId:null, comment:'  ',
         placeMemories:[{place:{place_name:place}, comment:' ', rating:-1, pictureIds:[]}]};
       await expect(api(page, '/memory', 'POST', empty)).rejects.toThrow('HTTP 400');
-      await page.getByRole('textbox', {name:kind === '소감' ? '하루를 돌아보며' : '이곳에서의 추억'}).fill(note);
+      await page.getByRole('textbox', {name:kind === '소감' ? '나의 한마디' : '이곳에서의 추억'}).fill(note);
       await save.tap();
       await expect(page).toHaveURL(/\/memory\/\d+$/);
       const path = new URL(page.url()).pathname;
@@ -209,7 +209,7 @@ test('당일 반복 일정은 달력과 상세에서 같은 회차에 추억을 
     await expect(detailLink).toHaveAttribute('href', href!);
     await detailLink.tap();
     await expect(page).toHaveURL(url => url.pathname === '/memory/create' && url.searchParams.get('scheduleDate') === date);
-    await page.getByRole('textbox', {name:'하루를 돌아보며'}).fill(title);
+    await page.getByRole('textbox', {name:'나의 한마디'}).fill(title);
     await page.getByRole('button', {name:'저장하기'}).tap();
     await expect(page).toHaveURL(/\/memory\/\d+$/);
     memoryPath = new URL(page.url()).pathname;

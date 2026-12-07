@@ -12,6 +12,7 @@ export type LABEL_TYPE = 'user' | 'place';
 
 interface LabelInputDefaultProps {
   panelRound?: ROUND;
+  labelAction?: React.ReactNode;
   inputName: string;
   labelName: string;
   className?: string;
@@ -64,6 +65,7 @@ export const LabelInput = (
     useForm,
     inputName,
     labelName,
+    labelAction,
     className = '',
     panelRound,
     isRequired = false,
@@ -78,13 +80,15 @@ export const LabelInput = (
     ...etc
   } = props;
   const { register } = useForm;
-  const Panel = inputType === 'rating' ? 'div' : 'label';
+  const Panel = inputType === 'rating' || labelAction ? 'div' : 'label';
   return (
-    <Panel htmlFor={inputType === 'rating' ? undefined : (props.inputType === 'textarea' ? props.id : labelName)} className='w-full'>
+    <Panel htmlFor={Panel === 'div' ? undefined : (props.inputType === 'textarea' ? props.id : labelName)} className='w-full'>
       <MainWrapper round={panelRound ?? (labelName === '장소' ? 'top' : labelName === '후기' ? 'bottom' : 'no')}>
         <div className='w-full flex flex-col justify-center items-center gap-2'>
-          <div className='w-full'>
-            <FontSelector variant="label">{labelName}</FontSelector>
+          <div className={labelAction ? 'flex w-full items-center gap-1' : 'w-full'}>
+            {labelAction ? <label htmlFor={props.inputType === 'textarea' ? props.id : undefined}
+              className="vvue-type-label">{labelName}</label> : <FontSelector variant="label">{labelName}</FontSelector>}
+            {labelAction}
           </div>
           {isRequired && <div className='text-[15px] text-[#FF5C00]'>*</div>}
         </div>

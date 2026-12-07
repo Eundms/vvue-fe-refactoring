@@ -8,7 +8,7 @@ test('안드로이드 추억 작성 하단이 화면 높이에 맞춰 배치된�
   const {scheduleId}=await api(page,'/schedules','POST',{scheduleName:'모바일 작성 화면 QA',scheduleDate:date,repeatCycle:'NONREPEAT'});
   try {
     await page.goto('/memory/create?scheduleId='+scheduleId+'&scheduleDate='+date);
-    const note=page.getByRole('textbox',{name:'하루를 돌아보며'});
+    const note=page.getByRole('textbox',{name:'나의 한마디'});
     await note.fill('오늘의 기억');
     const status=page.getByText('이 기기에 임시저장했어요.',{exact:true});
     const toggle=page.getByRole('switch',{name:'둘 다 쓰고 열어보기'});

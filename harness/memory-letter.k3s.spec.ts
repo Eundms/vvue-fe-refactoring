@@ -27,7 +27,7 @@ test('같은 반복 일정의 바로 공유와 앨범·지도 편지를 두 계�
       await expect(toggle).toBeVisible();
       await expect(toggle).not.toBeChecked();
       if(entry!=='direct') await toggle.check();
-      await page.getByRole('textbox',{name:'하루를 돌아보며'}).fill(note);
+      await page.getByRole('textbox',{name:'나의 한마디'}).fill(note);
       await page.getByRole('textbox',{name:'이곳에서의 추억'}).fill(note+' 산책');
       await page.getByLabel('이날의 대표 사진 선택').setInputFiles(join(__dirname,'../public/images/icon-192x192.png'));
       await page.getByRole('button',{name:'저장하기',exact:true}).click();
@@ -78,7 +78,7 @@ test('같은 반복 일정의 바로 공유와 앨범·지도 편지를 두 계�
       await peer.getByRole('button',{name:'내 한마디 남기기'}).click();
       const submit=peer.getByRole('button',{name:'저장하고 함께 읽기'});
       await expect(submit).toBeDisabled();
-      await peer.getByRole('textbox',{name:'하루를 돌아보며'}).fill('나도 기억해 '+entry);
+      await peer.getByRole('textbox',{name:'나의 한마디'}).fill('나도 기억해 '+entry);
       await submit.click();
       await expect(peer).toHaveURL(new RegExp(path+'$'));
       await expect(peer.getByText(note,{exact:true})).toBeVisible();

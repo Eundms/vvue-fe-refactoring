@@ -11,7 +11,7 @@ import VisitMap from '@components/VisitMap';
 import ImageCarousel from '@components/atoms/carousel/ImageCarousel';
 import ImageView from '@components/atoms/image/ImageView';
 import {getUserInfoApi} from 'apis/userApi';
-import {getEachMemoryApi} from 'apis/memoryApi';
+import {dayMoods, getEachMemoryApi} from 'apis/memoryApi';
 import {headerMemoryAtom} from 'stores/headerStore';
 
 export default function DetailMemoryPage() {
@@ -51,7 +51,7 @@ export default function DetailMemoryPage() {
     <main className="vvue-scroll h-full overflow-y-auto bg-navy-50 p-4">
       <section aria-labelledby="day-notes" className="my-4">
         <div className="mb-2 flex items-center justify-between gap-3">
-          <h2 id="day-notes" className="vvue-type-section">이날의 소감</h2>
+          <h2 id="day-notes" className="vvue-type-section">우리의 하루, 서로의 한마디</h2>
           {canEdit && <ActionIconButton action="edit" label="내 추억 수정" href={`/memory/${id}/edit`} />}
         </div>
         <div className="space-y-2">
@@ -60,13 +60,14 @@ export default function DetailMemoryPage() {
               <div className="flex items-center gap-2">
                 {entry.user.picture && <ImageView src={entry.user.picture.url} alt="" isUserProfile/>}
                 <strong className="min-w-0 break-words">{entry.user.nickname}</strong>
+                {entry.mood && dayMoods[entry.mood] && <span role="img" aria-label={dayMoods[entry.mood].label}>{dayMoods[entry.mood].emoji}</span>}
               </div>
-              <div className="mt-2 flex items-start gap-3">
+              {(entry.comment || entry.picture) && <div className="mt-2 flex items-start gap-3">
                 <p className="vvue-type-note min-w-0 flex-1 whitespace-pre-wrap break-words">{entry.comment}</p>
                 {entry.picture && <div className="w-20 shrink-0">
                   <ImageView src={entry.picture.url} alt={entry.user.nickname + '의 대표 사진'}/>
                 </div>}
-              </div>
+              </div>}
             </article>
           ))}
         </div>

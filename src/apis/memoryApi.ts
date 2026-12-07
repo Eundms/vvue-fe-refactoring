@@ -38,7 +38,17 @@ export interface CreatePlaceMemoriesProps {
   place: CreatePlaceProps;
   rating: number;
 }
+export const dayMoods = {
+  LOVE: {emoji: '💕', label: '설렘'},
+  JOY: {emoji: '😄', label: '즐거움'},
+  CALM: {emoji: '😌', label: '편안함'},
+  MOVED: {emoji: '🥹', label: '뭉클함'},
+  SAD: {emoji: '😔', label: '아쉬움'},
+} as const;
+export type DayMood = keyof typeof dayMoods;
+
 export interface CreateMemoryProps {
+  mood?: DayMood | 'NONE';
   together?:boolean;
   previewPalette?:string;
   comment: string;
@@ -72,6 +82,7 @@ export interface UserProps {
 }
 
 export interface UserMemoriesProps {
+  mood?: DayMood | null;
   id: number;
   comment: string;
   picture: PictureProps | null;
@@ -144,5 +155,6 @@ export async function editMemoryNote(memoryId: number, kind: 'day' | 'place', en
 }
 
 export const updateMemoryApi = (memoryId: number, data: {
+  mood?: DayMood | 'NONE';
   comment: string; pictureId: number | null; placeMemories: (CreatePlaceMemoriesProps & {entryId?: number})[];
 }) => axios.put(`${apiUrl}/${memoryId}`, data);

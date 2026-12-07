@@ -26,7 +26,7 @@ test('앱 종료 뒤 초안을 이어 쓰고 같은 일정의 다른 날짜 및 
     await p.goto(detail(date));
     await p.getByRole('link',{name:label,exact:true}).click();
   };
-  const day=(p:Page)=>p.getByRole('textbox',{name:'하루를 돌아보며'});
+  const day=(p:Page)=>p.getByRole('textbox',{name:'나의 한마디'});
   const photo=(p:Page)=>p.getByRole('img',{name:'사진 1',exact:true});
   const relatedInbox=async()=>(await api(peer,'/notify?size=30&nextCursor=-1','GET')).vvueNotificationResDtoList
     .filter((n:{content:{body:string}})=>n.content.body.includes(title) && n.content.body.includes('추억'));
@@ -38,6 +38,8 @@ test('앱 종료 뒤 초안을 이어 쓰고 같은 일정의 다른 날짜 및 
     sid=(await api(writer,'/schedules','POST',{scheduleName:title,scheduleDate:first,repeatCycle:'MONTHLY',plannedStops:[{name:title+' 카페'}]})).scheduleId;
     watch(writer);
     await open(writer,first,'추억 남기기');
+    await writer.getByRole('button',{name:'기분 이모지 선택'}).click();
+    await writer.getByRole('button',{name:'즐거움',exact:true}).click();
     await day(writer).fill(title+' 첫날 소감');
     await writer.getByRole('textbox',{name:'이곳에서의 추억'}).fill(title+' 카페에서');
     await writer.getByLabel('사진 선택',{exact:true}).setInputFiles(join(__dirname,'../public/images/icon-192x192.png'));
@@ -60,6 +62,7 @@ test('앱 종료 뒤 초안을 이어 쓰고 같은 일정의 다른 날짜 및 
     await day(writer).fill(title+' 둘째 날');
     await expect(writer.getByText('이 기기에 임시저장했어요.',{exact:true})).toBeVisible();
     await open(writer,first,'이어서 쓰기');
+    await expect(writer.getByRole('button',{name:'즐거움 · 기분 변경'})).toBeVisible();
     await expect(day(writer)).toHaveValue(title+' 첫날 소감');
     await expect(writer.getByRole('textbox',{name:'이곳에서의 추억'})).toHaveValue(title+' 카페에서');
     await expect(photo(writer)).toBeVisible();
@@ -77,6 +80,7 @@ test('앱 종료 뒤 초안을 이어 쓰고 같은 일정의 다른 날짜 및 
     await expect(writer).toHaveURL(/\/memory\/\d+$/);
     mid=Number(new URL(writer.url()).pathname.split('/').pop());
     const saved=await api(peer,'/memory/'+mid,'GET');
+    expect(saved.userMemories[0].mood).toBe('JOY');
     expect(saved.userMemories[0].comment).toBe(title+' 첫날 소감');
     expect(saved.userMemories[0].picture.id).toBeGreaterThan(0);
     expect(saved.placeMemories[0].comments[0].comment).toBe(title+' 카페에서');

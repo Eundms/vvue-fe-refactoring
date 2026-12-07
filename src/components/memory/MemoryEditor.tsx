@@ -7,7 +7,7 @@ import RemoveButton from '@components/atoms/iconButtons/RemoveButton';
 import LabelInput from '@components/atoms/input/LabelInput';
 import {MemoryCommentInput, MemoryForm} from '@components/memory/MemoryForm';
 import { MainWrapper } from '@components/atoms/wrapper/MainWrapper';
-import { GetEachMemoryProps, CreatePlaceProps, createMemoryApi, updateMemoryApi } from 'apis/memoryApi';
+import { type DayMood, GetEachMemoryProps, CreatePlaceProps, createMemoryApi, updateMemoryApi } from 'apis/memoryApi';
 import {draftTransaction} from './visitDraftStore';
 import {useEffect, useRef, useState} from 'react';
 import {previewPalette,uploadMemoryPhotos} from './photoUpload';
@@ -34,6 +34,7 @@ export interface MemoryDraft {
   placeMemories:ReturnType<typeof placeRow>[];
   cover:DraftPhoto[];
   comment:string;
+  mood?:DayMood | null;
   together:boolean;
 }
 export interface DraftSession {key:string; db:IDBDatabase; restored?:MemoryDraft}
@@ -61,7 +62,7 @@ export default function MemoryEditor({occurrenceId, scheduleId, scheduleName, sc
     })));
   const useFormReturn = useForm<MemoryDraft>({defaultValues:draftSession?.restored ?? {
     placeMemories:rows ?? (places.length ? places.map(placeRow) : [placeRow()]),
-    together:false, comment:own?.comment ?? '', cover:(own?.picture ? [own.picture] : []) as DraftPhoto[],
+    mood:own?.mood ?? null, together:false, comment:own?.comment ?? '', cover:(own?.picture ? [own.picture] : []) as DraftPhoto[],
   }});
   const [saveLabel, setSaveLabel] = useState('저장하기');
   const { control, handleSubmit } = useFormReturn;
@@ -93,8 +94,8 @@ export default function MemoryEditor({occurrenceId, scheduleId, scheduleName, sc
     if (saving.current) return;
     if (firstWriter && together && !draft.comment.trim()) { toast.error("함께 읽을 한마디를 남겨 주세요."); return; }
     const rows = draft.placeMemories.filter(row => row.comment.trim() || row.photos.length || row.rating > 0);
-    if (!draft.cover.length && !draft.comment.trim() && !rows.length) {
-      toast.error('한 줄 소감이나 장소별 기록을 남겨 주세요.'); return;
+    if (!draft.mood && !draft.cover.length && !draft.comment.trim() && !rows.length) {
+      toast.error('기분이나 한마디, 사진 또는 장소별 기록을 남겨 주세요.'); return;
     }
     if (rows.some(row => !row.placeName.trim())) {
       toast.error('추억을 남긴 장소의 이름을 입력해 주세요.'); return;
@@ -111,7 +112,7 @@ export default function MemoryEditor({occurrenceId, scheduleId, scheduleName, sc
       const pictureId = draft.cover.length ? photoId(draft.cover[0]) : null;
       const placeMemories = rows.map(row => ({entryId:row.entryId, rating:row.rating, comment:row.comment,
         pictureIds:row.photos.map(photoId), place:{...row.place, place_name:row.placeName.trim()} as CreatePlaceProps}));
-      const data = {comment:draft.comment, pictureId, placeMemories};
+      const data = {mood:draft.mood ?? ('NONE' as const), comment:draft.comment, pictureId, placeMemories};
       const result = memory ? await updateMemoryApi(memory.id, data)
         : await createMemoryApi({...data, occurrenceId, scheduleId, scheduleName, scheduleDate, together:firstWriter && together,
           previewPalette:firstWriter && together ? await previewPalette(draft.cover[0] ?? rows.flatMap(r=>r.photos)[0]) : undefined});

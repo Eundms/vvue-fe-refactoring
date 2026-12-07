@@ -2,6 +2,8 @@
 
 import {useEffect, useRef, useState} from 'react';
 import {IoMailOutline, IoCloseOutline} from 'react-icons/io5';
+import DayMoodPicker from './DayMoodPicker';
+import type {DayMood} from 'apis/memoryApi';
 import api from 'apis';
 import {ActionButton} from '@components/atoms/button/ActionButton';
 
@@ -11,6 +13,7 @@ export default function MemoryLetter({letter, close}: {letter:Letter; close:()=>
   const dialog = useRef<HTMLDialogElement>(null);
   const [writing,setWriting] = useState(false);
   const [text,setText] = useState('');
+  const [mood,setMood] = useState<DayMood | null>(null);
   const [saving,setSaving] = useState(false);
   const [error,setError] = useState('');
   useEffect(()=>{dialog.current?.showModal()},[]);
@@ -18,7 +21,7 @@ export default function MemoryLetter({letter, close}: {letter:Letter; close:()=>
     if (!text.trim() || saving) return;
     setSaving(true);
     try {
-      const response = await api.post('/memory/'+letter.id+'/reply', {comment:text.trim()});
+      const response = await api.post('/memory/'+letter.id+'/reply', {comment:text.trim(), mood});
       if (response.status !== 200) throw new Error('reply failed');
       window.location.assign('/memory/'+letter.id);
     } catch {
@@ -36,9 +39,10 @@ export default function MemoryLetter({letter, close}: {letter:Letter; close:()=>
     <h2 className="vvue-type-memory-name text-2xl" id="letter-title">{letter.title}</h2>
     <p className="vvue-type-note mt-3">{letter.sender} 님이 한마디를 남겼어요.</p>
     <p className="mb-4 mt-1 text-sm text-slate-600">이날의 기억을 한 줄 남기면 글을 읽을 수 있어요.</p>
-    {writing && <textarea autoFocus maxLength={255} aria-label="하루를 돌아보며" value={text}
+    {writing && <><div className="flex items-center gap-1"><label htmlFor="letter-note" className="vvue-type-label">나의 한마디</label>
+      <DayMoodPicker value={mood} onChange={setMood}/></div><textarea autoFocus id="letter-note" maxLength={255} value={text}
       placeholder="이날, 어떤 순간이 기억나요?" onChange={e=>setText(e.target.value)}
-      className="mb-2 w-full rounded-lg bg-navy-50 p-3"/>}
+      className="mb-2 w-full rounded-lg bg-navy-50 p-3"/></>}
     {error && <p role="alert">{error}</p>}
     <ActionButton className="w-full" disabled={saving || (writing && !text.trim())}
       onClick={()=>writing ? void reply() : setWriting(true)}>{writing?'저장하고 함께 읽기':'내 한마디 남기기'}</ActionButton>

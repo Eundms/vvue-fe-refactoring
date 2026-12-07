@@ -23,7 +23,7 @@ test('앨범은 방문 최신순이며 가로·세로 사진을 정사각형으�
         return canvas.toDataURL('image/png').split(',')[1];
       },i);
       await page.getByLabel('이날의 대표 사진 선택').setInputFiles({name:'album.png',mimeType:'image/png',buffer:Buffer.from(encoded,'base64')});
-      await page.getByRole('textbox',{name:'하루를 돌아보며'}).fill(prefix);
+      await page.getByRole('textbox',{name:'나의 한마디'}).fill(prefix);
       await page.getByRole('textbox',{name:'이곳에서의 추억'}).fill(prefix+' 산책');
       await page.getByRole('button',{name:'저장하기',exact:true}).click();
       await expect(page).toHaveURL(/\/memory\/\d+$/);

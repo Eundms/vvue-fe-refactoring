@@ -49,7 +49,7 @@ for (const cycle of ['NONREPEAT','MONTHLY'] as const) {
         await notes.nth(i).fill(name+'에서 보낸 시간');
         await page.getByLabel('사진 선택',{exact:true}).nth(i).setInputFiles(join(__dirname,'../public/images/icon-'+[192,256,384][i]+'x'+[192,256,384][i]+'.png'));
       }
-      await page.getByRole('textbox',{name:'하루를 돌아보며'}).fill(title+' 소감');
+      await page.getByRole('textbox',{name:'나의 한마디'}).fill(title+' 소감');
       await page.getByLabel('이날의 대표 사진 선택').setInputFiles(join(__dirname,'../public/images/icon-512x512.png'));
       await page.getByRole('button',{name:'저장하기',exact:true}).click();
       await expect(page).toHaveURL(/\/memory\/\d+$/);
