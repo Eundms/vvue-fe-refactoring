@@ -1,9 +1,8 @@
 import {type FormEventHandler, type ReactNode} from 'react';
 import {type UseFormReturn} from 'react-hook-form';
-import {BottomButton} from '@components/atoms/button/BottomButton';
+import {ActionButton} from '@components/atoms/button/ActionButton';
 import FontSelector from '@components/atoms/fontSelector/FontSelector';
 import LabelInput from '@components/atoms/input/LabelInput';
-import {MainWrapper} from '@components/atoms/wrapper/MainWrapper';
 
 export function MemoryForm({
   id, onSubmit, places, day, overlay, feedback, cancel, disabled, saveLabel = "저장하기",
@@ -18,22 +17,25 @@ export function MemoryForm({
   saveLabel?: string;
   disabled?: boolean;
 }) {
-  return <div className="vvue-scroll h-full">
-    <form id={id} onSubmit={onSubmit}>
+  return <div className="flex h-full min-h-0 flex-col">
+    <form className="vvue-scroll min-h-0 flex-1" id={id} onSubmit={onSubmit}>
       {overlay}
-      <div className="flex flex-col items-stretch gap-8 p-4 pb-16">
+      <div className="flex flex-col items-stretch gap-8 p-4">
         {places && <section>
           <div className="mb-4"><FontSelector variant="section">오늘의 장소</FontSelector></div>
           <div className="flex w-full flex-col items-center gap-2">{places}</div>
         </section>}
         {day && <section>
           <div className="mb-4"><FontSelector variant="section">이날의 추억</FontSelector></div>
-          <MainWrapper primary round="all">{day}</MainWrapper>
+          <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">{day}</div>
         </section>}
         {feedback}
       </div>
     </form>
-    <BottomButton form={id} type="submit" label="저장하기" progressLabel={saveLabel} leadingAction={cancel} disabled={disabled} onClick={() => {}} />
+    <footer className="flex shrink-0 gap-3 bg-white px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      {cancel}
+      <ActionButton form={id} type="submit" className="w-full" disabled={disabled}>{saveLabel}</ActionButton>
+    </footer>
   </div>;
 }
 

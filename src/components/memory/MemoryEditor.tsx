@@ -139,7 +139,7 @@ export default function MemoryEditor({occurrenceId, scheduleId, scheduleName, sc
     saveLabel={saveLabel}
     onSubmit={saveHandler}
     overlay={component}
-    feedback={(firstWriter || draftSession !== undefined) && <div className="space-y-3 pb-6">
+    feedback={(firstWriter || draftSession !== undefined) && <div className="space-y-3">
       {firstWriter && <div className="rounded-lg border border-gray-300 bg-white p-3">
         <SettingSwitch label="둘 다 쓰고 열어보기" checked={together} onChange={v=>useFormReturn.setValue('together',v)} />
         <p className="text-sm text-gray-700">{together?'상대도 한 줄 남기면 서로의 글이 열려요.':'저장하면 상대가 바로 읽을 수 있어요.'}</p>
