@@ -24,9 +24,9 @@ export default function DayMoodPicker({value, onChange}: {
       {value ? dayMoods[value].emoji : <IoHappyOutline size={20}/>}
     </button>
     {open && <div id={id} role="group" aria-label="그날의 기분"
-      className="absolute bottom-full left-1/2 z-10 flex -translate-x-1/3 rounded-xl border border-navy-100 bg-white p-1 shadow-md">
+      className="absolute bottom-full left-1/2 z-10 grid w-max -translate-x-1/3 grid-cols-4 rounded-xl border border-navy-100 bg-white p-1 shadow-md">
       {(Object.keys(dayMoods) as DayMood[]).map(mood => <button key={mood} type="button"
-        aria-label={dayMoods[mood].label} aria-pressed={value === mood}
+        title={dayMoods[mood].label} aria-label={dayMoods[mood].label} aria-pressed={value === mood}
         className="grid h-11 w-11 place-items-center rounded-lg text-xl aria-pressed:bg-navy-50"
         onClick={() => { onChange(value === mood ? null : mood); close(); }}>{dayMoods[mood].emoji}</button>)}
     </div>}

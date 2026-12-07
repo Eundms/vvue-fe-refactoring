@@ -43,7 +43,14 @@ export const dayMoods = {
   JOY: {emoji: '😄', label: '즐거움'},
   CALM: {emoji: '😌', label: '편안함'},
   MOVED: {emoji: '🥹', label: '뭉클함'},
+  AFFECTION: {emoji: '🥰', label: '애틋함'},
+  GRATEFUL: {emoji: '🫶', label: '고마움'},
+  SUPPORTED: {emoji: '🤝', label: '든든함'},
+  PLAYFUL: {emoji: '😜', label: '장난기'},
+  LONGING: {emoji: '💌', label: '보고 싶음'},
   SAD: {emoji: '😔', label: '아쉬움'},
+  HURT: {emoji: '🥺', label: '서운함'},
+  SORRY: {emoji: '🙏', label: '미안함'},
 } as const;
 export type DayMood = keyof typeof dayMoods;
 
