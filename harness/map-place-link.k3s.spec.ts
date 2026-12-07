@@ -1,0 +1,71 @@
+import {devices, expect, test} from '@playwright/test';
+import {randomUUID} from 'node:crypto';
+import {join} from 'node:path';
+import {api, login} from './k3sAccounts';
+
+test.use({...devices['iPhone 13'], defaultBrowserType:'chromium', serviceWorkers:'block'});
+
+test('직접 입력한 카페를 연결하면 한 핀 아래 두 날짜의 사진과 글이 보존된다', async ({page})=>{
+  await login(page,'sky');
+  await page.goto('/memory-map');
+  await page.waitForFunction(()=>typeof window.kakao?.maps?.services?.Places==='function');
+  const query = '어니언 성수';
+  const target = await page.evaluate(term=>new Promise<kakao.maps.services.PlacesSearchResultItem>((resolve,reject)=>{
+    new kakao.maps.services.Places().keywordSearch(term,(rows,status)=>{
+      if(status==='OK' && rows.length) resolve(rows[0]); else reject(new Error('카카오 지점 검색 실패'));
+    });
+  }),query);
+  const tag = randomUUID().slice(0,8);
+  const alias = '우리 카페 '+tag;
+  const dates = ['2026-11-13','2026-12-06'];
+  const schedules:number[] = [], memories:number[] = [];
+  const before = [];
+  try {
+    for(const [i,date] of dates.entries()){
+      const stop=i===0?{name:alias}:{name:target.place_name,kakaoPlaceId:target.id,
+        address:target.address_name,lat:Number(target.y),lng:Number(target.x)};
+      const {scheduleId}=await api(page,'/schedules','POST',{
+        scheduleName:'장소 연결 QA '+tag+' '+i,scheduleDate:date,repeatCycle:'NONREPEAT',plannedStops:[stop],
+      });
+      schedules.push(scheduleId);
+      await page.goto('/memory/create?scheduleId='+scheduleId+'&scheduleDate='+date);
+      await page.getByRole('textbox',{name:'이곳에서의 추억'}).fill('방문 기록 '+tag+' '+i);
+      await page.getByLabel('사진 선택',{exact:true}).setInputFiles(join(__dirname,'../public/images/icon-192x192.png'));
+      await page.getByRole('button',{name:'저장하기',exact:true}).click();
+      await expect(page).toHaveURL(/\/memory\/\d+$/);
+      const mid=Number(new URL(page.url()).pathname.split('/').pop());
+      memories.push(mid);
+      const detail=await api(page,'/memory/'+mid,'GET');
+      expect(detail.placeMemories[0].pictures).toHaveLength(1);
+      before.push(detail.placeMemories);
+    }
+    await page.goto('/memory-map');
+    const list=page.getByRole('list',{name:'최근 방문순 장소'});
+    await list.getByRole('button',{name:new RegExp(alias)}).click();
+    await page.getByRole('button',{name:'카카오맵 장소 연결'}).click();
+    await page.getByRole('textbox',{name:'카카오 장소 검색어'}).fill(query);
+    await page.getByRole('button',{name:'검색',exact:true}).click();
+    await page.getByRole('list',{name:'카카오 검색 결과'}).getByRole('button').filter({hasText:target.place_name}).first().click();
+    await page.getByRole('button',{name:'이 지점에 연결'}).click();
+    await expect(page.getByRole('dialog').getByRole('heading',{name:target.place_name,exact:true})).toBeVisible();
+    await page.reload();
+    await expect(list.getByRole('button',{name:new RegExp(alias)})).toHaveCount(0);
+    await page.getByRole('searchbox',{name:'방문한 장소 검색'}).fill(target.place_name);
+    const pin=page.getByRole('button',{name:target.place_name+' 추억 열기',exact:true});
+    await expect(pin).toHaveCount(1);
+    await pin.click();
+    const sheet=page.getByRole('dialog');
+    const records=sheet.locator('article').filter({hasText:tag});
+    await expect(records).toHaveCount(2);
+    for(const [i,mid] of memories.entries()){
+      const card=records.nth(1-i);
+      await expect(card).toContainText(dates[i]);
+      await expect(card).toContainText('방문 기록 '+tag+' '+i);
+      await expect(card.getByRole('img',{name:target.place_name+' 사진 1'})).toBeVisible();
+      expect((await api(page,'/memory/'+mid,'GET')).placeMemories).toEqual(before[i]);
+    }
+  } finally {
+    for(const mid of memories) await api(page,'/memory/'+mid,'DELETE');
+    for(const id of schedules) await api(page,'/schedules/'+id,'DELETE');
+  }
+});

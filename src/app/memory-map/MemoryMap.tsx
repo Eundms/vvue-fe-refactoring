@@ -5,6 +5,7 @@ import Link from 'next/link';
 import MemoryLetter, {type Letter} from '@components/memory/MemoryLetter';
 import {IoLockClosedOutline,IoChevronDown, IoChevronForward, IoLocationOutline, IoSearchOutline} from 'react-icons/io5';
 import {addressRegion, useVisitRegions, type MapPlace} from './visitRegions';
+import LinkKakaoPlace from './LinkKakaoPlace';
 import PlaceSheet from './PlaceSheet';
 import VisitPhotos from './VisitPhotos';
 import Image from 'next/image';
@@ -28,6 +29,8 @@ const fetchPlaces = () => api.get<MapResponse>('/memory-place');
 export default function MemoryMap({loadPlaces = fetchPlaces}: {
   loadPlaces?: () => Promise<{status: number; data: MapResponse}>;
 }) {
+  const [refresh,setRefresh] = useState(0);
+  const [linkedId,setLinkedId] = useState('');
   const [letter,setLetter]=useState<Letter>();
   const [participants,setParticipants] = useState<Participant[]>([]);
   const [visits,setVisits] = useState<Visit[]>([]);
@@ -80,10 +83,11 @@ export default function MemoryMap({loadPlaces = fetchPlaces}: {
         b.memoryAtPlaceDtos[0].scheduleDate.localeCompare(a.memoryAtPlaceDtos[0].scheduleDate)
         || a.place.placeName.localeCompare(b.place.placeName,'ko') || a.place.id.localeCompare(b.place.id)));
 
+      if (linkedId) select(places.find(v=>v.place.id===linkedId));
       setStatus('loaded');
     }).catch(()=>{if(live)setStatus('error');});
     return () => {live=false;};
-  },[loadPlaces]);
+  },[loadPlaces,refresh,linkedId]);
   const first = mappedVisits[0] ?? visits.find(v=>v.place.x!=null && v.place.y!=null);
   return <main className={styles.screen + " h-full overflow-auto bg-white p-4"}>
     {letter && <MemoryLetter letter={letter} close={()=>setLetter(undefined)}/>}
@@ -142,6 +146,9 @@ export default function MemoryMap({loadPlaces = fetchPlaces}: {
       </button>
     </li>)}</ul>}
     {selected && <PlaceSheet title={selected.place.placeName} onClose={() => select(undefined)}>
+        {selected.place.id.startsWith('-') && <LinkKakaoPlace key={selected.place.id} source={selected.place} onLinked={id=>{
+          select(undefined); setQuery(''); setProvince(''); setDistrict(''); setLinkedId(id); setRefresh(n=>n+1);
+        }}/>}
         {selected.memoryAtPlaceDtos.map(m=>m.letterSender ? <button className={styles.entryLink} key={m.memoryId}
           onClick={()=>setLetter({id:m.memoryId,title:m.scheduleName,date:m.scheduleDate,sender:m.letterSender!})}>
           <span><time>{m.scheduleDate}</time> {m.scheduleName}</span><IoLockClosedOutline aria-label="잠긴 추억 열기"/>
