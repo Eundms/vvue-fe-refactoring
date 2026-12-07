@@ -7,7 +7,7 @@ import type {MapPlace} from './visitRegions';
 
 type Result = kakao.maps.services.PlacesSearchResultItem;
 
-export default function LinkKakaoPlace({source, onLinked}: {source:MapPlace; onLinked:(targetId:string)=>void}) {
+export default function LinkKakaoPlace({source, currentId, onLinked}: {source:Pick<MapPlace,'id'|'placeName'>; currentId?:string; onLinked:(targetId:string)=>void}) {
   const maps = useKakaoMaps();
   const [open,setOpen] = useState(false);
   const [query,setQuery] = useState(source.placeName);
@@ -15,6 +15,7 @@ export default function LinkKakaoPlace({source, onLinked}: {source:MapPlace; onL
   const [selected,setSelected] = useState<Result>();
   const [message,setMessage] = useState('');
   const [saving,setSaving] = useState(false);
+  const [confirmUnlink,setConfirmUnlink] = useState(false);
   const searchId = useRef(0);
 
   function search() {
@@ -38,15 +39,38 @@ export default function LinkKakaoPlace({source, onLinked}: {source:MapPlace; onL
       const response = await api.put('/memory-place/'+source.id+'/link',{
         kakaoId:selected.id, name:selected.place_name, address:selected.road_address_name || selected.address_name,
         longitude:selected.x, latitude:selected.y,
-      });
+      },{params:{previousKakaoId:currentId}});
       if (response.status !== 200) throw new Error();
       onLinked(selected.id);
     } catch {
-      setMessage('연결하지 못했어요. 지점을 확인하고 다시 시도해 주세요.');
+      setMessage('연결하지 못했어요. 지도를 다시 열어 현재 지점을 확인해 주세요.');
     } finally {setSaving(false);}
   }
 
-  if (!open) return <ActionButton variant="secondary" onClick={()=>setOpen(true)}>카카오맵 장소 연결</ActionButton>;
+  async function unlink() {
+    if (saving) return;
+    setSaving(true);
+    try {
+      const response = await api.delete('/memory-place/'+source.id+'/link',{params:{previousKakaoId:currentId}});
+      if (response.status !== 200) throw new Error();
+      onLinked(source.id);
+    } catch {
+      setMessage('연결을 해제하지 못했어요. 지도를 다시 열어 현재 지점을 확인해 주세요.');
+    } finally {setSaving(false);}
+  }
+
+  if (!open) return currentId ? <section aria-label={source.placeName+' 연결 관리'} className="rounded-xl bg-navy-50 p-3">
+    <strong>{source.placeName}</strong>
+    {confirmUnlink ? <>
+      <p className="my-2 text-sm">연결을 해제하면 ‘{source.placeName}’ 이름으로 다시 보여요. 사진과 글은 그대로 남아요.</p>
+      <ActionButton variant="secondary" disabled={saving} onClick={unlink}>해제하기</ActionButton>
+      <ActionButton variant="quiet" disabled={saving} onClick={()=>{setConfirmUnlink(false);setMessage('');}}>취소</ActionButton>
+      {message && <p role="status">{message}</p>}
+    </> : <div className="mt-2 flex flex-wrap gap-2">
+      <ActionButton variant="secondary" onClick={()=>setOpen(true)}>다른 지점으로 변경</ActionButton>
+      <ActionButton variant="quiet" onClick={()=>setConfirmUnlink(true)}>연결 해제</ActionButton>
+    </div>}
+  </section> : <ActionButton variant="secondary" onClick={()=>setOpen(true)}>카카오맵 장소 연결</ActionButton>;
   return <section aria-label="카카오맵 장소 연결" className="rounded-xl bg-navy-50 p-3">
     <form onSubmit={e=>{e.preventDefault();search();}} className="flex items-center gap-2">
       <input aria-label="카카오 장소 검색어" className="min-w-0 flex-1 rounded-lg bg-white p-2" value={query}

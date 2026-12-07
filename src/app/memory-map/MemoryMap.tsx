@@ -21,6 +21,7 @@ interface Participant {id:number; nickname:string; viewer:boolean}
 interface Review {authorId:number; nickname:string; comment:string}
 
 interface Visit {
+  linkedSources?: Pick<MapPlace,'id'|'placeName'>[];
   place: MapPlace;
   memoryAtPlaceDtos: {letterSender?:string; memoryId: number; scheduleName: string; scheduleDate: string; placePictures: PictureProps[]; visitCover?: PictureProps; reviews?: Review[]}[];
 }
@@ -146,9 +147,11 @@ export default function MemoryMap({loadPlaces = fetchPlaces}: {
       </button>
     </li>)}</ul>}
     {selected && <PlaceSheet title={selected.place.placeName} onClose={() => select(undefined)}>
-        {selected.place.id.startsWith('-') && <LinkKakaoPlace key={selected.place.id} source={selected.place} onLinked={id=>{
-          select(undefined); setQuery(''); setProvince(''); setDistrict(''); setLinkedId(id); setRefresh(n=>n+1);
-        }}/>}
+        {(selected.place.id.startsWith('-') ? [selected.place] : selected.linkedSources ?? []).map(source =>
+          <LinkKakaoPlace key={source.id + ':' + selected.place.id} source={source}
+            currentId={selected.place.id.startsWith('-') ? undefined : selected.place.id} onLinked={id=>{
+              select(undefined); setQuery(''); setProvince(''); setDistrict(''); setLinkedId(id); setRefresh(n=>n+1);
+            }}/>)}
         {selected.memoryAtPlaceDtos.map(m=>m.letterSender ? <button className={styles.entryLink} key={m.memoryId}
           onClick={()=>setLetter({id:m.memoryId,title:m.scheduleName,date:m.scheduleDate,sender:m.letterSender!})}>
           <span><time>{m.scheduleDate}</time> {m.scheduleName}</span><IoLockClosedOutline aria-label="잠긴 추억 열기"/>
