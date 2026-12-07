@@ -47,8 +47,8 @@ export default function ScheduleDetail() {
     <section aria-labelledby="planned-heading">
       <div className="mb-2 flex items-center justify-between gap-3">
         <h2 id="planned-heading" className="vvue-type-section">방문 예정 장소</h2>
-        {date && data.repeatCycle !== 'NONREPEAT' && (
-          <ActionLink variant="quiet" href={`/d-day/${data.id}/edit?date=${encodeURIComponent(date)}`}>
+        {visitDate && data.repeatCycle !== 'NONREPEAT' && (
+          <ActionLink variant="quiet" href={`/d-day/${data.id}/edit?date=${encodeURIComponent(visitDate)}`}>
             이날 장소 수정
           </ActionLink>
         )}

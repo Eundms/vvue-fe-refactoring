@@ -343,21 +343,23 @@ test('반복 일정의 방문 장소와 추억 기본 장소는 회차별로 유
     await page.getByRole('link', {name:'이날 장소 수정'}).click();
     await expect(page.getByText('2025-03-31 방문 계획')).toBeVisible();
     await expect(page.getByText('반복 유무', {exact:true})).toHaveCount(0);
-    await page.getByRole('button', {name:original + ' 수정', exact:true}).click();
+    await expect(page.getByRole('button', {name:original + ' 수정', exact:true})).toHaveCount(0);
+    await page.getByRole('button', {name:'지도에서 장소 추가'}).click();
     await page.getByLabel('장소 이름').fill(replacement);
     await page.getByRole('button', {name:'이름만 저장'}).click();
     await page.getByRole('button', {name:'이날 장소 저장'}).click();
     await expect(page.getByRole('heading', {name:title})).toBeVisible();
 
-    for (const [date, first] of [['2025-03-31', replacement], ['2025-05-31', original], ['2025-01-31', original]]) {
+    for (const [date, first] of [['2025-03-31', replacement], ['2025-05-31', ''], ['2025-01-31', original]]) {
       await openVisit(date);
       const stops = page.getByRole('region', {name:'방문 예정 장소'}).locator('li strong');
-      await expect.soft(stops, date + ' 일정 상세').toHaveText([first, '동네 카페'], {timeout:1500});
+      const expected = date === '2025-01-31' ? [first, '동네 카페'] : first ? [first] : [];
+      await expect(stops).toHaveText(expected);
       await page.goto('/memory/create?scheduleId=' + scheduleId + '&scheduleDate=' + date);
       const field = page.getByRole('textbox', {name:'방문 장소 1', exact:true});
       await expect(field).toBeVisible();
       await expect.soft(field, date + ' 추억 기본 장소').toHaveValue(first, {timeout:1500});
-      await expect.soft(page.getByRole('textbox', {name:'방문 장소 2', exact:true})).toHaveValue('동네 카페');
+      if (expected.length === 2) await expect(page.getByRole('textbox', {name:'방문 장소 2', exact:true})).toHaveValue('동네 카페');
     }
   } finally {
     await api(page, '/schedules/' + scheduleId, 'DELETE');

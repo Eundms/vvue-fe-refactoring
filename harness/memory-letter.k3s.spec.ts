@@ -19,6 +19,8 @@ test('같은 반복 일정의 바로 공유와 앨범·지도 편지를 두 계�
       repeatCycle:'MONTHLY',plannedStops:[{name:place,lat:37.51,lng:127.06}]})).scheduleId;
     for(const [month,entry] of ['direct','album','map'].entries()){
       const date='2025-0'+(month+1)+'-15';
+      if (month > 0) await api(page, '/schedules/'+scheduleId+'/visits/'+date, 'PUT',
+        {plannedStops:[{name:place,lat:37.51,lng:127.06}]});
       const note=title+' '+entry;
       await page.goto('/memory/create?scheduleId='+scheduleId+'&scheduleDate='+date);
       const toggle=page.getByRole('switch',{name:'둘 다 쓰고 열어보기'});

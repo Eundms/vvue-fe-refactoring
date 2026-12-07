@@ -94,7 +94,7 @@ export default function DDayCreate() {
       repeatCycle: nowRepeat,
       scheduleDate: value,
       scheduleName: inputValue,
-      plannedStops: places,
+      plannedStops: nowRepeat === 'NONREPEAT' ? places : undefined,
     };
     console.log('data: ', data);
 
@@ -130,7 +130,7 @@ export default function DDayCreate() {
           반복 유무
         </InputItem>
         </>}
-        <PlannedPlaceInputs places={places} onChange={setPlaces} />
+        {(visit || nowRepeat === 'NONREPEAT') && <PlannedPlaceInputs places={places} onChange={setPlaces} />}
       </div>
 
       <BottomButton onClick={handleSaveInput} label={visit ? '이날 장소 저장' : '저장하기'} />
