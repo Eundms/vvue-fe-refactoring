@@ -12,6 +12,7 @@ import ScheduleDeleteDialog from '@components/organisms/modalWithButtons/Schedul
 import {useMemo, useState} from 'react';
 import VisitMap from '@components/VisitMap';
 import StopAddress from '@components/StopAddress';
+import {useDraftLabel} from '@components/memory/useDraftLabel';
 import {memoryEntry} from 'utils/memoryEntry';
 import {getCalendarDayData, getEachScheduleApi, stopsFor} from 'apis/schedulesApi';
 
@@ -24,8 +25,10 @@ export default function ScheduleDetail() {
   const visitDate = date || data?.scheduleDate;
   const {data: day} = useSWR(visitDate && data?.id ? ['daily-schedules', visitDate] : null,
     () => getCalendarDayData(visitDate!));
-  const entry = memoryEntry(day?.schedules.find(visit =>
-    visit.scheduleResDto.id === data?.id && visit.scheduleResDto.curDate === visitDate));
+  const visit = day?.schedules.find(visit =>
+    visit.scheduleResDto.id === data?.id && visit.scheduleResDto.curDate === visitDate);
+  const entry=memoryEntry(visit);
+  const resume=useDraftLabel(visit);
   if (isLoading || (!data?.id && isValidating)) return <Loading label="일정을 불러오는 중이에요." />;
   if (!data?.id) return <ScheduleUnavailable date={date} retry={()=>void mutate()} />;
   const cycle = data.repeatCycle === 'YEARLY' ? '매년 반복' : ['MONTHLY','MONTLY'].includes(data.repeatCycle) ? '매달 반복' : '반복 없음';
@@ -34,7 +37,7 @@ export default function ScheduleDetail() {
       <div><h1 className="break-words text-navy-900 vvue-type-title">{data.scheduleName}</h1>
         <p className="mt-1 text-sm text-[#687282]"><time>{date || data.scheduleDate}</time> · {cycle}</p>
         {entry && <ActionLink variant="quiet" className="-ml-4 mt-1" href={entry.href}>
-          <IoPencilOutline aria-hidden="true" size={16}/>{entry.label}
+          <IoPencilOutline aria-hidden="true" size={16}/>{resume ? "이어서 쓰기" : entry.label}
         </ActionLink>}
       </div>
       <div className="flex">

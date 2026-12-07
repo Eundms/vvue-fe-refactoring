@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import {useDraftLabel} from '@components/memory/useDraftLabel';
 import {memoryEntry} from 'utils/memoryEntry';
 // D-day 계산하는 함수
 import { scheduleCountdown } from 'utils/calculateDays';
@@ -47,6 +48,7 @@ export const ScheduleItem = ({
   const ddaySchedule = ddayFix || ddayPlan;
   const memoryId = calendarSchedule?.memoryId;
   const entry = memoryEntry(calendarSchedule);
+  const resume = useDraftLabel(calendarSchedule);
 
   // 일정을 꾹 눌렀을 때 수정/삭제 버튼이 뜨도록 만들기 위한 변수와 함수
   const [enabled, setEnabled] = React.useState(true);
@@ -134,7 +136,7 @@ export const ScheduleItem = ({
               <div className='inline-block ps-[4px]'>
                 <div className="flex gap-1">
                   {memoryId && <ActionIconButton action="view" label="추억 보기" href={`/memory/${memoryId}`} />}
-                  {entry && <ActionIconButton {...entry} />}
+                  {entry && <ActionIconButton {...entry} label={resume ? "이어서 쓰기" : entry.label} />}
                   {itemType === 'NORMAL' && <ActionIconButton action="delete" label="일정 삭제" onClick={deleteSchedule} />}
                 </div>
               </div>
