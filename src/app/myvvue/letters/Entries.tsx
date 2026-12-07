@@ -1,14 +1,22 @@
 'use client';
 import Link from 'next/link';
-import {IoMailOutline,IoChevronForward} from 'react-icons/io5';
-import {Banner,useMail,useBoundary} from './mail';
+import {useSession} from 'next-auth/react';
+import {useSyncExternalStore} from 'react';
+import {lastSeenLetter,subscribeToInboxVisits} from './inboxVisit';
+import {IoMailOutline} from 'react-icons/io5';
+import {Banner,Page,useMail,useBoundary} from './mail';
 
 export function MailboxEntry() {
-  const {data,mutate}=useMail<{count:number;nextChangeAt:number|null}>('/me/letters/summary');
-  useBoundary(data?.nextChangeAt,mutate);
-  return <Link href="/myvvue/letters" className="flex min-h-14 items-center gap-3 border-y border-gray-200 bg-white px-5">
-    <IoMailOutline size={20} className="text-navy-600"/><strong>내 편지함</strong>
-    <span className="ml-auto text-sm text-navy-600">{data && data.count>0 && '새 편지 '+data.count+'통'}</span><IoChevronForward/>
+  const {data:session}=useSession();
+  const owner=(session as {vvue?:{userId:number}}|null)?.vvue?.userId;
+  const {data}=useMail<Page>('/me/letters?box=received');
+  const seen=useSyncExternalStore(subscribeToInboxVisits,()=>lastSeenLetter(owner),()=>0);
+  const fresh=data?.items.some(letter=>letter.id>seen && letter.state!=='READ');
+  return <Link href="/myvvue/letters" aria-label={fresh?'내 편지함, 새 편지 도착':'내 편지함'}
+    className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-gray-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-navy-500">
+    <span className="relative"><IoMailOutline size={20} aria-hidden/>
+      {fresh && <span aria-hidden className="absolute -right-1 -top-1 size-2 rounded-full bg-sky-400 ring-2 ring-white"/>}
+    </span>
   </Link>;
 }
 

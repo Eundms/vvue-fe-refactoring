@@ -1,10 +1,5 @@
-import {disableDevicePush} from 'utils/devicePush';
 import FontSelector from '@components/atoms/fontSelector/FontSelector';
-import { signOut } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
-import React from 'react';
-import { IoLogOutOutline } from 'react-icons/io5';
-
+import {MailboxEntry} from '../../../app/myvvue/letters/Entries';
 interface IProfileInfoText {
   nickname: string | undefined;
   statusMessage: string;
@@ -13,29 +8,11 @@ interface IProfileInfoText {
 }
 
 const ProfileInfoText = ({ nickname, birthday, statusMessage, email }: IProfileInfoText) => {
-  const router = useRouter();
   return (
     <div>
-      <div className='flex gap-2'>
+      <div className='flex items-center gap-1'>
         <FontSelector variant="title">{nickname}</FontSelector>
-        <button
-          onClick={async () => {
-            if (typeof window !== 'undefined') {
-              await disableDevicePush().catch(() => {});
-              for (const key of ['vvue.pendingInvite','vvue.pendingInviteUntil']) localStorage.removeItem(key);
-              sessionStorage.removeItem('vvue.pendingInvite');
-              localStorage.removeItem('accessToken');
-              localStorage.removeItem('refreshToken');
-              window.dispatchEvent(new Event('storage'));
-              await signOut({ redirect: false });
-              const issuer = location.origin + '/identity/realms/vvue';
-              const params = new URLSearchParams({ client_id: 'vvue-web', post_logout_redirect_uri: location.origin + '/auth' });
-              location.assign(issuer + '/protocol/openid-connect/logout?' + params);
-            }
-          }}
-        >
-          <IoLogOutOutline />
-        </button>
+        <MailboxEntry/>
       </div>
       <div>
         <FontSelector variant="caption">{email}</FontSelector>

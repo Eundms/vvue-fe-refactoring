@@ -6,6 +6,7 @@ import {ActionButton} from '@components/atoms/button/ActionButton';
 import {useEffect,useRef} from 'react';
 import {useSession} from 'next-auth/react';
 import useSWRInfinite from 'swr/infinite';
+import {markInboxSeen} from './inboxVisit';
 import {Page,dateLabel,request,useBoundary} from './mail';
 
 function MailboxList({box,owner}:{box:string;owner:number}) {
@@ -29,6 +30,14 @@ function MailboxList({box,owner}:{box:string;owner:number}) {
     if(list.current.scrollTop>=saved || !data.at(-1)?.nextCursor) restored.current=true;
     else if(!isValidating) void setSize(size+1);
   },[data,isValidating,size,setSize,key]);
+  useEffect(()=>{
+    if(box!=='received' || !data?.[0]?.items.length) return;
+    const newest=Math.max(...data[0].items.map(letter=>letter.id));
+    const acknowledge=()=>{if(document.visibilityState==='visible') markInboxSeen(owner,newest);};
+    acknowledge();
+    document.addEventListener('visibilitychange',acknowledge);
+    return ()=>document.removeEventListener('visibilitychange',acknowledge);
+  },[box,data,owner]);
   const items=data?.flatMap(page=>page.items) ?? [];
   const locked=items.filter(m=>m.state==='LOCKED').map(m=>Date.parse(m.opensAt));
   useBoundary(locked.length?Math.min(...locked):null,mutate);

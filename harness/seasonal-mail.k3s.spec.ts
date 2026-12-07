@@ -45,7 +45,7 @@ test('두 사람의 시즌 편지 발송·잠금·개봉·개인 보관',async({
     await sky.getByRole('button',{name:'편지 보내기'}).click();
     await expect(sky.getByText('첫눈을 같이 봐서 좋았어')).toBeVisible();
     await sea.goto('/myvvue');
-    await sea.getByRole('link',{name:/내 편지함/}).click();
+    await sea.getByRole('link',{name:'내 편지함, 새 편지 도착'}).click();
     await sea.getByRole('link',{name:/크리스마스 편지/}).first().click();
     await expect(sea.getByText(/0시에 열려요/)).toBeVisible();
     await expect(sea.getByText('첫눈을 같이 봐서 좋았어')).toHaveCount(0);
@@ -56,9 +56,9 @@ test('두 사람의 시즌 편지 발송·잠금·개봉·개인 보관',async({
     await expect(sea.getByText(/0시에 열려요/)).toBeVisible();
     fixture(`update event_occurrence set opens_at=${Date.now()-1000}, submission_ends_at=${Date.now()-1000} where id=${occurrence};`);
     await sea.goto('/myvvue');
-    await expect(sea.getByRole('link',{name:/새 편지 1통/})).toBeVisible();
+    await expect(sea.getByRole('link',{name:'내 편지함',exact:true})).toBeVisible();
     await sea.screenshot({path:testInfo.outputPath('profile-mail-entry.png')});
-    await sea.getByRole('link',{name:/새 편지 1통/}).click();
+    await sea.getByRole('link',{name:'내 편지함',exact:true}).click();
     await expect(sea.getByRole('link',{name:/열어보기/})).toBeVisible();
     await expect(sea.getByRole('link',{name:'나의쀼',exact:true})).toHaveAttribute('aria-current','page');
     await sea.screenshot({path:testInfo.outputPath('inbox.png')});

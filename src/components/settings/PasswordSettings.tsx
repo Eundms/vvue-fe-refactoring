@@ -1,8 +1,9 @@
 'use client';
 
-import {signIn} from 'next-auth/react';
+import {disableDevicePush} from 'utils/devicePush';
+import {signIn, signOut} from 'next-auth/react';
 import {ActionButton} from '@components/atoms/button/ActionButton';
-import {IoChevronForward} from 'react-icons/io5';
+import {IoChevronForward, IoLogOutOutline} from 'react-icons/io5';
 import useSWR from 'swr';
 import {getUserInfoApi} from 'apis/userApi';
 
@@ -23,6 +24,18 @@ function AccountSetting({label, action, value}: {
 
 export default function PasswordSettings() {
   const {data} = useSWR('myInfo', getUserInfoApi);
+  async function logout() {
+    await disableDevicePush().catch(() => {});
+    for (const key of ['vvue.pendingInvite','vvue.pendingInviteUntil']) localStorage.removeItem(key);
+    sessionStorage.removeItem('vvue.pendingInvite');
+    localStorage.removeItem('accessToken');
+    localStorage.removeItem('refreshToken');
+    window.dispatchEvent(new Event('storage'));
+    await signOut({ redirect: false });
+    const issuer = location.origin + '/identity/realms/vvue';
+    const params = new URLSearchParams({ client_id: 'vvue-web', post_logout_redirect_uri: location.origin + '/auth' });
+    location.assign(issuer + '/protocol/openid-connect/logout?' + params);
+  }
   return <section className="mb-6">
     <h2 className="px-2 text-sm font-semibold text-gray-700">계정 및 보안</h2>
     <AccountSetting label="비밀번호 변경" action="UPDATE_PASSWORD" />
@@ -33,5 +46,8 @@ export default function PasswordSettings() {
     <ActionButton variant="quiet" className="mt-1" onClick={() => void signIn('keycloak', {callbackUrl: '/auth?returnTo=settings'})}>
       인증한 이메일 확인하기
     </ActionButton>
+    <button type="button" onClick={logout} className="mt-2 flex min-h-11 w-full items-center justify-between rounded-lg bg-white px-4 py-3 text-left">
+      로그아웃<IoLogOutOutline size={18} aria-hidden className="text-gray-500" />
+    </button>
   </section>;
 }
