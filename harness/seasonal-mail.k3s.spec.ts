@@ -40,8 +40,12 @@ test('두 사람의 시즌 편지 발송·잠금·개봉·개인 보관',async({
       select id,${couple},'2099-12-25',${now-1000},${now+3600000},${now-1000},${now+600000},${now+600000}
       from event_campaign where code='christmas-letter';select last_insert_id();`));
     await sky.goto('/main');
-    await sky.getByRole('link',{name:'크리스마스 편지 쓰기'}).click();
-    await sky.getByLabel('상대에게 보내는 크리스마스 편지').fill('첫눈을 같이 봐서 좋았어');
+    const picker=sky.getByRole('combobox',{name:'편지 이벤트 선택'});
+    await sky.getByRole('link',{name:'편지 쓰기',exact:true}).waitFor();
+    if(await picker.count()) await picker.selectOption(String(occurrence));
+    await sky.getByRole('link',{name:'편지 쓰기',exact:true}).click();
+    await expect(sky).toHaveURL(new RegExp('occurrenceId='+occurrence+'$'));
+    await sky.getByLabel('크리스마스 편지',{exact:true}).fill('첫눈을 같이 봐서 좋았어');
     await sky.getByRole('button',{name:'편지 보내기'}).click();
     await expect(sky.getByText('첫눈을 같이 봐서 좋았어')).toBeVisible();
     await sea.goto('/myvvue');

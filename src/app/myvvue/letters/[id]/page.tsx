@@ -1,5 +1,5 @@
 'use client';
-import {useParams} from 'next/navigation';
+import {useParams,useSearchParams} from 'next/navigation';
 import {useCallback,useState} from 'react';
 import {IoMailOutline} from 'react-icons/io5';
 import {ActionButton} from '@components/atoms/button/ActionButton';
@@ -12,7 +12,8 @@ export default function LetterDetail() {
   const {data,error,mutate}=useMail<Envelope>(url);
   const [busy,setBusy]=useState(false);
   const [failed,setFailed]=useState(false);
-  const [editing,setEditing]=useState(false);
+  const params=useSearchParams();
+  const [editing,setEditing]=useState(params.get('edit')==='1');
   const deadline = data ? Date.parse(data.opensAt) : 0;
   const editable = data?.state === 'SENT' && deadline > Date.now();
   const [expiredAt,setExpiredAt]=useState(0);

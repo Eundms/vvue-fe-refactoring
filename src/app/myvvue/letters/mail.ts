@@ -6,7 +6,7 @@ import {useEffect} from 'react';
 
 export interface Envelope {id:number; title:string; peer:string; sentAt:string; opensAt:string; state:'SENT'|'LOCKED'|'READY'|'READ'; body:string|null}
 export interface Page {items:Envelope[]; nextCursor:string|null}
-export interface Banner {occurrenceId:number; title:string; canSend:boolean; receivedId:number|null; sentId:number|null; nextChangeAt:number}
+export interface Banner {campaignCode:string; opensAt:string; occurrenceId:number; title:string; canSend:boolean; receivedId:number|null; sentId:number|null; nextChangeAt:number}
 export function dateLabel(date:string) {
   return new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric'}).format(new Date(date));
 }

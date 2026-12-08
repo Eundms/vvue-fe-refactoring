@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import PhotoCaption from '@components/atoms/wrapper/PhotoCaption';
 import {useSession} from 'next-auth/react';
-import {useSyncExternalStore} from 'react';
+import {useState,useSyncExternalStore} from 'react';
 import {lastSeenLetter,subscribeToInboxVisits} from './inboxVisit';
 import {BsMailboxFlag} from 'react-icons/bs';
 import {IoMailOutline} from 'react-icons/io5';
@@ -23,16 +23,33 @@ export function MailboxEntry() {
   </Link>;
 }
 
-export function ChristmasBanner({photo}: {photo?: HTMLImageElement}) {
-  const {data,mutate}=useMail<Banner|null>('/event-banner');
-  useBoundary(data?.nextChangeAt,mutate);
-  if(!data) return null;
-  const write='/myvvue/letters/write';
-  const read='/myvvue/letters/'+(data.receivedId || data.sentId);
-  return <PhotoCaption blurred photo={photo} className="absolute bottom-32 left-4 z-30 flex max-w-[calc(100%-2rem)] items-center gap-2 rounded-full px-3 text-sm">
-    <Link className="inline-flex min-h-[44px] items-center gap-2" href={data.receivedId || data.sentId ? read : data.canSend ? write : '/myvvue/letters'}>
+export function LetterBanner({photo}: {photo?: HTMLImageElement}) {
+  const {data,mutate}=useMail<Banner[]>('/event-banners');
+  const [choice,setChoice]=useState<number>();
+  const day = 86400000;
+  const seoulOffset = 9 * 3600000;
+  const nextMidnight = (Math.floor((Date.now()+seoulOffset)/day)+1)*day-seoulOffset;
+  useBoundary(Math.min(nextMidnight,...(data ?? []).map(item=>item.nextChangeAt)),mutate);
+  const banner = data?.find(item=>item.occurrenceId===choice) ?? data?.[0];
+  if (!banner) return null;
+  const {receivedId,sentId,canSend,occurrenceId,title}=banner;
+  const write='/myvvue/letters/write?occurrenceId='+occurrenceId;
+  const opensLater = Date.parse(banner.opensAt)>Date.now();
+  const sent = '/myvvue/letters/'+sentId+(opensLater?'?edit=1':'');
+  const anniversary = banner.campaignCode==='anniversary-letter';
+  const heading = anniversary && !opensLater ? '오늘은 우리 기념일이에요' : title;
+  return <PhotoCaption blurred photo={photo} className="absolute bottom-32 left-4 z-30 max-w-[calc(100%-2rem)] rounded-2xl px-3 py-1 text-sm">
+    <div className="flex min-h-[44px] items-center gap-2">
       <IoMailOutline aria-hidden size={16}/>
-      {data.receivedId?'도착한 크리스마스 편지':data.sentId?'보낸 크리스마스 편지':data.canSend?'크리스마스 편지 쓰기':'내 편지함'}</Link>
-    {data.receivedId && data.canSend && <Link href={write} className="inline-flex min-h-[44px] items-center underline">편지 쓰기</Link>}
+      {data && data.length>1 ? <select aria-label="편지 이벤트 선택" className="min-h-[44px] bg-transparent font-semibold"
+        value={occurrenceId} onChange={event=>setChoice(Number(event.target.value))}>
+        {data.map(item=><option className="bg-white text-gray-900" key={item.occurrenceId} value={item.occurrenceId}>{item.title}</option>)}
+      </select> : <span>{heading}</span>}
+    </div>
+    <div className="flex flex-wrap items-center gap-x-4">
+      {receivedId && <Link className="inline-flex min-h-[44px] items-center underline" href={'/myvvue/letters/'+receivedId}>{opensLater?'받은 봉투 보기':'봉투 열기'}</Link>}
+      {canSend && <Link className="inline-flex min-h-[44px] items-center underline" href={write}>편지 쓰기</Link>}
+      {sentId && <Link className="inline-flex min-h-[44px] items-center underline" href={sent}>{opensLater?'내 편지 수정':'보낸 편지 보기'}</Link>}
+    </div>
   </PhotoCaption>;
 }
