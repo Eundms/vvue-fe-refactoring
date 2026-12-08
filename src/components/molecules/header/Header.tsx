@@ -48,12 +48,12 @@ const Header = () => {
         >
           <div
             className={cls(
-              'relative w-full bg-white z-50 text-center py-4 border-b-2 border-gray-40 self-center'
+              'relative w-full bg-white z-50 grid min-h-[54px] items-center text-center py-1 border-b border-gray-40 self-center'
             )}
           >
             <FontSelector variant="header-title">
               {pathname === '/myvvue' && secondPathname === 'letters' ? <>
-                <RedirectButton className="absolute left-2 top-1" />
+                <RedirectButton className={cls(backButtonPosition, 'left-2')} />
                 <h1>{thirdPathname === 'write' ? '편지 쓰기' : thirdPathname ? '편지' : '내 편지함'}</h1>
               </> : pathname === '/settings' || isProfileDetail || isProfileEdit ? (
                 <>

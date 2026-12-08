@@ -56,7 +56,7 @@ export default function MilestonesPage() {
     </li>;
   }
   return <main className="vvue-scroll h-full overflow-y-auto bg-white px-5 pb-8">
-    <header className="flex h-14 items-center gap-3"><RedirectButton href="/main" label="홈으로" className="-ml-2" /><h1 className="font-semibold">우리 기념일</h1></header>
+    <header className="flex h-[54px] items-center gap-3"><RedirectButton href="/main" label="홈으로" className="-ml-2" /><h1 className="font-semibold">우리 기념일</h1></header>
     {!paired ? <ActionLink href="/user/marry/code">상대방과 연결하기</ActionLink>
       : error || (data && data.status !== 200) ? <ActionButton variant="quiet" onClick={() => mutate()}>부부 정보를 다시 불러오기</ActionButton>
       : !data || !today ? <p role="status">기념일을 불러오고 있어요.</p>

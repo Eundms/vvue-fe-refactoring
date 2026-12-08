@@ -17,9 +17,7 @@ import {
   IoPersonOutline,
   IoPerson,
 } from 'react-icons/io5';
-import { cls } from 'utils/cls';
 import { usePathname } from 'next/navigation';
-import FontSelector from '../fontSelector/FontSelector';
 
 export interface NavItemButtonProps {
   label: string;
@@ -51,15 +49,9 @@ export const NavItemButton: FC<NavItemButtonProps> = ({ to = '/', label = 'defau
   const UnClickComponent = unClickIconMap[label] || defaultIcon;
 
   return (
-    <div className={cls('w-full items-center justify-center my-2 text-white')}>
-      <Link href={to} aria-current={selected ? "page" : undefined}>
-        <div className={cls('flex flex-col items-center')}>
-          {selected ? <IconComponent fontSize='24' /> : <UnClickComponent fontSize='24' />}
-          <div className={cls('mt-1')}>
-            <FontSelector variant="tab-label">{label}</FontSelector>
-          </div>
-        </div>
-      </Link>
-    </div>
+    <Link href={to} aria-label={label} title={label} aria-current={selected ? 'page' : undefined}
+      className="flex min-h-[52px] w-full items-center justify-center text-white">
+      {selected ? <IconComponent size={24} aria-hidden="true" /> : <UnClickComponent size={24} aria-hidden="true" />}
+    </Link>
   );
 };
