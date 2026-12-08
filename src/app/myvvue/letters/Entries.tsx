@@ -44,7 +44,11 @@ export function LetterBanner({photo}: {photo?: HTMLImageElement}) {
         value={occurrenceId} onChange={event=>setChoice(Number(event.target.value))}>
         {data.map(item=><option className="bg-white text-gray-900" key={item.occurrenceId} value={item.occurrenceId}>{item.title}</option>)}
       </select> : <span>{heading}</span>}
-      {sentId && opensLater && <small>보냄</small>}
+      {sentId && opensLater && <Link href={'/myvvue/letters/'+sentId}
+        aria-label={'보냄 · '+title+' 상세 보기'}
+        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-0.5 text-xs underline underline-offset-2">
+        보냄<span aria-hidden="true">›</span>
+      </Link>}
     </div>
     <div className="flex flex-wrap items-center gap-x-4">
       {receivedId && <Link className="inline-flex min-h-[44px] items-center underline" href={'/myvvue/letters/'+receivedId}>{opensLater?'받은 봉투 보기':'봉투 열기'}</Link>}
