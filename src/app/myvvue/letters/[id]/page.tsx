@@ -34,7 +34,7 @@ export default function LetterDetail() {
   if(!data) return <p className="p-6" role="status">봉투를 불러오고 있어요.</p>;
   if (editable && editing) return <LetterEditor key={data.id} initialBody={data.body ?? ''}
     label={data.peer+'에게 보낸 편지'} hint={dateLabel(data.opensAt)+' 0시까지 고칠 수 있어요.'}
-    action="수정 저장하기" pendingAction="저장 중…" errorMessage="수정하지 못했어요. 공개 시간이 지났는지 확인해 주세요."
+    action="저장하기" pendingAction="저장 중…" errorMessage="수정하지 못했어요. 공개 시간이 지났는지 확인해 주세요."
     onCancel={() => setEditing(false)} onSave={async body => {
       await mutate(await request<Envelope>(url,'PUT',{body}),false);
       setEditing(false);

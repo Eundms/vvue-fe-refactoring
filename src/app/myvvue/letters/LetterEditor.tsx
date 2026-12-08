@@ -64,7 +64,7 @@ export default function LetterEditor({initialBody = '', label, hint, action, pen
       {message && <p role="alert" className="mt-3">{message}</p>}
       <div className="mt-4 pb-[env(safe-area-inset-bottom)]">
         <ActionButton disabled={busy || !body.trim()} onClick={save}>{busy ? pendingAction : action}</ActionButton>
-        {onCancel && <ActionButton variant="quiet" disabled={busy} onClick={onCancel}>취소</ActionButton>}
+        {onCancel && <ActionButton variant="quiet" disabled={busy} onClick={onCancel}>취소하기</ActionButton>}
       </div>
     </main>
   );
