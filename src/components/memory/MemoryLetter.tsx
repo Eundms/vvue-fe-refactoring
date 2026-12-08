@@ -1,7 +1,7 @@
 'use client';
 
 import {useEffect, useRef, useState} from 'react';
-import {IoMailOutline, IoCloseOutline} from 'react-icons/io5';
+import {IoMailOutline, IoHeart, IoCloseOutline} from 'react-icons/io5';
 import DayMoodPicker from './DayMoodPicker';
 import type {DayMood} from 'apis/memoryApi';
 import api from 'apis';
@@ -34,7 +34,10 @@ export default function MemoryLetter({letter, close}: {letter:Letter; close:()=>
     <header className="flex items-center justify-between"><time className="text-sm text-slate-600">{letter.date}</time>
       <button aria-label="닫기" className="grid h-11 w-11 place-items-center" onClick={()=>dialog.current?.close()}><IoCloseOutline size={20}/></button></header>
     <div aria-hidden className="relative mx-auto mb-3 w-fit -rotate-6 text-navy-500">
-      <IoMailOutline size={60}/><span className="absolute inset-x-0 top-[20px] text-xs">♥</span>
+      <IoMailOutline size={60}/>
+      <span className="absolute inset-0 grid place-items-center">
+        <IoHeart size={24} className="stroke-[#fffefa] [stroke-width:40] [paint-order:stroke]"/>
+      </span>
     </div>
     <h2 className="vvue-type-memory-name text-2xl" id="letter-title">{letter.title}</h2>
     <p className="vvue-type-note mt-3">{letter.sender} 님이 한마디를 남겼어요.</p>
