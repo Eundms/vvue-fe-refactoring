@@ -35,7 +35,6 @@ export function LetterBanner({photo}: {photo?: HTMLImageElement}) {
   const {receivedId,sentId,canSend,occurrenceId,title}=banner;
   const write='/myvvue/letters/write?occurrenceId='+occurrenceId;
   const opensLater = Date.parse(banner.opensAt)>Date.now();
-  const sent = '/myvvue/letters/'+sentId+(opensLater?'?edit=1':'');
   const anniversary = banner.campaignCode==='anniversary-letter';
   const heading = anniversary && !opensLater ? '오늘은 우리 기념일이에요' : title;
   return <PhotoCaption blurred photo={photo} className="absolute bottom-32 left-4 z-30 max-w-[calc(100%-2rem)] rounded-2xl px-3 py-1 text-sm">
@@ -45,11 +44,12 @@ export function LetterBanner({photo}: {photo?: HTMLImageElement}) {
         value={occurrenceId} onChange={event=>setChoice(Number(event.target.value))}>
         {data.map(item=><option className="bg-white text-gray-900" key={item.occurrenceId} value={item.occurrenceId}>{item.title}</option>)}
       </select> : <span>{heading}</span>}
+      {sentId && opensLater && <small>보냄</small>}
     </div>
     <div className="flex flex-wrap items-center gap-x-4">
       {receivedId && <Link className="inline-flex min-h-[44px] items-center underline" href={'/myvvue/letters/'+receivedId}>{opensLater?'받은 봉투 보기':'봉투 열기'}</Link>}
       {canSend && <Link className="inline-flex min-h-[44px] items-center underline" href={write}>편지 쓰기</Link>}
-      {sentId && <Link className="inline-flex min-h-[44px] items-center underline" href={sent}>{opensLater?'내 편지 수정':'보낸 편지 보기'}</Link>}
+      {sentId && !opensLater && <Link className="inline-flex min-h-[44px] items-center underline" href={'/myvvue/letters/'+sentId}>보낸 편지 보기</Link>}
     </div>
   </PhotoCaption>;
 }
