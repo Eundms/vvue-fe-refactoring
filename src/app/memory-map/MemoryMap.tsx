@@ -6,7 +6,6 @@ import MemoryLetter, {type Letter} from '@components/memory/MemoryLetter';
 import {IoLockClosedOutline, IoChevronForward, IoLocationOutline, IoSearchOutline} from 'react-icons/io5';
 import {addressRegion, useVisitRegions, type MapPlace} from './visitRegions';
 import SelectField from '@components/atoms/input/SelectField';
-import LinkKakaoPlace, {type LinkSource} from './LinkKakaoPlace';
 import PlaceSheet from './PlaceSheet';
 import VisitPhotos from './VisitPhotos';
 import Image from 'next/image';
@@ -22,7 +21,6 @@ interface Participant {id:number; nickname:string; viewer:boolean}
 interface Review {authorId:number; nickname:string; comment:string}
 
 interface Visit {
-  linkedSources?: LinkSource[];
   place: MapPlace;
   memoryAtPlaceDtos: {letterSender?:string; memoryId: number; scheduleName: string; scheduleDate: string; placePictures: PictureProps[]; visitCover?: PictureProps; reviews?: Review[]}[];
 }
@@ -31,15 +29,12 @@ const fetchPlaces = () => api.get<MapResponse>('/memory-place');
 export default function MemoryMap({loadPlaces = fetchPlaces}: {
   loadPlaces?: () => Promise<{status: number; data: MapResponse}>;
 }) {
-  const [refresh,setRefresh] = useState(0);
-  const [linkedId,setLinkedId] = useState('');
   const [letter,setLetter]=useState<Letter>();
   const [participants,setParticipants] = useState<Participant[]>([]);
   const [visits,setVisits] = useState<Visit[]>([]);
   const [status,setStatus] = useState<'loading' | 'loaded' | 'error'>('loading');
   const mapsStatus = useKakaoMaps();
   const ready = mapsStatus === 'ready';
-  const [editingSource,setEditingSource] = useState<string>();
   const [selected,select] = useState<Visit>();
   const [map,setMap] = useState<kakao.maps.Map>();
   const [query,setQuery] = useState('');
@@ -61,7 +56,6 @@ export default function MemoryMap({loadPlaces = fetchPlaces}: {
   },[visits,query,province,district,resolvedRegions]);
   const mappedVisits = useMemo(()=>filtered.filter(v=>v.place.x!=null && v.place.y!=null),[filtered]);
   function open(visit:Visit) {
-    setEditingSource(undefined);
     select(visit);
   }
   useEffect(()=>{
@@ -87,11 +81,10 @@ export default function MemoryMap({loadPlaces = fetchPlaces}: {
         b.memoryAtPlaceDtos[0].scheduleDate.localeCompare(a.memoryAtPlaceDtos[0].scheduleDate)
         || a.place.placeName.localeCompare(b.place.placeName,'ko') || a.place.id.localeCompare(b.place.id)));
 
-      if (linkedId) select(places.find(v=>v.place.id===linkedId));
       setStatus('loaded');
     }).catch(()=>{if(live)setStatus('error');});
     return () => {live=false;};
-  },[loadPlaces,refresh,linkedId]);
+  },[loadPlaces]);
   const first = mappedVisits[0] ?? visits.find(v=>v.place.x!=null && v.place.y!=null);
   return <main className={styles.screen + " h-full overflow-auto bg-white p-4"}>
     {letter && <MemoryLetter letter={letter} close={()=>setLetter(undefined)}/>}
@@ -147,13 +140,8 @@ export default function MemoryMap({loadPlaces = fetchPlaces}: {
         <span><span className="block">{v.place.placeName}</span><span className="block text-xs text-gray-600"><time>{v.memoryAtPlaceDtos[0].scheduleDate}</time>{regionFor(v) && ' · '+[regionFor(v)?.province,regionFor(v)?.district].filter(Boolean).join(' ')}</span></span><span className={styles.recordCount}>추억 {v.memoryAtPlaceDtos.length}개 <IoChevronForward size={14} aria-hidden="true"/></span>
       </button>
     </li>)}</ul>}
-    {selected && <PlaceSheet title={editingSource ? '카카오맵 장소 연결' : selected.place.placeName} onClose={() => select(undefined)}>
-        {(selected.linkedSources ?? []).filter(source=>!editingSource || source.id===editingSource).map(source =>
-          <LinkKakaoPlace key={source.id + ':' + selected.place.id} source={source} onEditing={active=>setEditingSource(active ? source.id : undefined)}
-            currentId={selected.place.id.startsWith('-') ? undefined : selected.place.id} onLinked={id=>{
-              setEditingSource(undefined); select(undefined); setQuery(''); setProvince(''); setDistrict(''); setLinkedId(id); setRefresh(n=>n+1);
-            }}/>)}
-        {!editingSource && selected.memoryAtPlaceDtos.map(m=>m.letterSender ? <button className={styles.entryLink} key={m.memoryId}
+    {selected && <PlaceSheet title={selected.place.placeName} onClose={() => select(undefined)}>
+        {selected.memoryAtPlaceDtos.map(m=>m.letterSender ? <button className={styles.entryLink} key={m.memoryId}
           onClick={()=>setLetter({id:m.memoryId,title:m.scheduleName,date:m.scheduleDate,sender:m.letterSender!})}>
           <span><time>{m.scheduleDate}</time> {m.scheduleName}</span><IoLockClosedOutline aria-label="잠긴 추억 열기"/>
         </button> : <article key={m.memoryId} className={styles.entry}>
