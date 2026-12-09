@@ -1,7 +1,7 @@
 'use client';
 import MemoryLetter, {type Letter} from '@components/memory/MemoryLetter';
 import {IoLockClosedOutline} from 'react-icons/io5';
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import InfiniteScroll from 'hooks/InfiniteScroll';
 import { cls } from 'utils/cls';
@@ -11,6 +11,31 @@ import LogoGray from '../../../assets/LogoGray.png';
 import { getAllMemoryApi, GetAllMemoryProps } from 'apis/memoryApi';
 import FontSelector from '@components/atoms/fontSelector/FontSelector';
 import { LoadingRegion, Skeleton } from '@components/atoms/loading/Skeleton';
+
+function AlbumPhoto({ src, title }: { src: string; title: string }) {
+  const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
+  const fail = useCallback(() => setState('error'), []);
+  if (state === 'error') return (
+    <span className="absolute inset-0 grid content-center gap-1 bg-gray-50 p-2">
+      <strong className="line-clamp-2 text-sm">{title}</strong>
+      <small className="text-gray-700">사진을 불러오지 못했어요</small>
+    </span>
+  );
+  return <>
+    {state === 'loading' && <Skeleton className="absolute inset-0" />}
+    <Image src={src} alt={title} fill sizes="(max-width: 600px) 33vw, 200px"
+      className={cls('object-cover object-center', state === 'ready' ? 'opacity-100' : 'opacity-0')}
+      onLoad={() => setState('ready')} onError={fail} onDownloadError={fail} />
+  </>;
+}
+
+function AlbumSkeleton({ count }: { count: number }) {
+  return <LoadingRegion label="앨범을 불러오는 중">
+    <div className="grid grid-cols-3 gap-px">
+      {Array.from({ length: count }, (_, index) => <Skeleton key={index} className="aspect-square w-full" />)}
+    </div>
+  </LoadingRegion>;
+}
 
 interface AlbumCursor {
   nextCursor: number;
@@ -37,11 +62,7 @@ const MemoryAlbum = () => {
     <div className={cls('vvue-scroll h-full')}>
       {letter && <MemoryLetter letter={letter} close={()=>setLetter(undefined)}/>}
       {isLoading ? (
-        <LoadingRegion label="앨범을 불러오는 중">
-          <div className="grid grid-cols-3 gap-px">
-            {Array.from({ length: 6 }, (_, index) => <Skeleton key={index} className="aspect-square w-full" />)}
-          </div>
-        </LoadingRegion>
+        <AlbumSkeleton count={6} />
       ) : data?.pages?.some((page) => page?.allMemories?.length > 0) ? (
         <div className={cls('grid grid-cols-3 gap-px ')}>
           {data?.pages?.map((page) =>
@@ -53,10 +74,9 @@ const MemoryAlbum = () => {
                 onClick={()=>setLetter({id:memory.scheduleMemoryId,title:memory.scheduleName,date:memory.scheduleDate,sender:memory.letterSender!})}>
                 <IoLockClosedOutline size={26} className="drop-shadow-md"/>
               </button>) : (
-              <Link href={`/memory/${memory.scheduleMemoryId}`} key={memory.scheduleMemoryId}
+              <Link href={`/memory/${memory.scheduleMemoryId}`} aria-label={memory.pictureUrl ? memory.scheduleName : undefined} key={memory.scheduleMemoryId}
                 className="relative block aspect-square w-full overflow-hidden bg-slate-50">
-                {memory.pictureUrl ? <Image src={memory.pictureUrl} alt={memory.scheduleName}
-                  fill sizes="(max-width: 600px) 33vw, 200px" className="object-cover object-center" />
+                {memory.pictureUrl ? <AlbumPhoto key={memory.pictureUrl} src={memory.pictureUrl} title={memory.scheduleName} />
                   : <div className="absolute inset-0 flex flex-col justify-center gap-1 overflow-hidden p-2 text-sm">
                   <time className="text-xs text-gray-600">{memory.scheduleDate}</time>
                   <strong className="line-clamp-2">{memory.scheduleName}</strong>
@@ -76,9 +96,10 @@ const MemoryAlbum = () => {
           </div>
         </div>
       )}
+      {isFetchingNextPage && <AlbumSkeleton count={3} />}
       <InfiniteScroll
         fetchNextPage={fetchNextPage}
-        hasNextPage={hasNextPage}
+        hasNextPage={hasNextPage && !isFetchingNextPage}
         isFetchingNextPage={isFetchingNextPage}
       />
     </div>
