@@ -63,7 +63,7 @@ export default function DetailMemoryPage() {
                 {entry.mood && dayMoods[entry.mood] && <span role="img" aria-label={dayMoods[entry.mood].label}>{dayMoods[entry.mood].emoji}</span>}
               </div>
               {(entry.comment || entry.picture) && <div className="mt-2 flex items-start gap-3">
-                <p className="vvue-type-note min-w-0 flex-1 whitespace-pre-wrap break-words">{entry.comment}</p>
+                <p className="min-w-0 flex-1 whitespace-pre-wrap break-words">{entry.comment}</p>
                 {entry.picture && <div className="w-20 shrink-0">
                   <ImageView src={entry.picture.url} alt={entry.user.nickname + '의 대표 사진'}/>
                 </div>}
