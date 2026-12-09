@@ -1,8 +1,7 @@
 'use client';
 import PlaceResultButton from '@components/atoms/button/PlaceResultButton';
 import { ActionButton } from '@components/atoms/button/ActionButton';
-import RemoveButton from '@components/atoms/iconButtons/RemoveButton';
-import {IoChevronUp, IoMapOutline} from 'react-icons/io5';
+import {IoChevronUpOutline, IoCloseOutline, IoMapOutline} from 'react-icons/io5';
 import {useKakaoMaps} from 'context/KakaoMapsProvider';
 import VisitMap from './VisitMap';
 import StopAddress from './StopAddress';
@@ -54,10 +53,12 @@ export default function PlannedPlaceInputs({ places, onChange }: Props) {
         {places.map((place,i)=><div key={i} className="flex items-center gap-2 border-b border-navy-50 py-2">
           <span aria-hidden="true" className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-navy-600 text-sm text-white font-semibold">{i+1}</span>
           <ActionButton variant="quiet" className="min-w-0 flex-1 flex-col !items-start !gap-0 text-left" aria-label={place.name + ' 수정'} onClick={()=>open(i)}><span className="block truncate">{place.name}</span><StopAddress stop={place}/>{place.memo && <span className="mt-0.5 block truncate text-xs font-normal text-[#676f7b]">{place.memo}</span>}</ActionButton>
-          {i>0 && <button type="button" className="grid h-11 w-11 place-items-center rounded-lg bg-navy-50 text-navy-700" aria-label={place.name+' 위로'} onClick={()=>{
+          {i>0 && <ActionButton variant="quiet" className="w-11 shrink-0 !p-0" aria-label={place.name+' 위로'} onClick={()=>{
             const next=places.slice(); [next[i-1],next[i]]=[next[i],next[i-1]]; onChange(next);
-          }}><IoChevronUp aria-hidden="true" size={18}/></button>}
-          <RemoveButton size={24} color="currentColor" type="button" className="grid h-11 w-11 place-items-center rounded-lg bg-navy-50 text-navy-700" aria-label={place.name+' 삭제'} onClick={()=>onChange(places.filter((_,j)=>j!==i))} />
+          }}><IoChevronUpOutline aria-hidden="true" size={20}/></ActionButton>}
+          <ActionButton variant="quiet" className="w-11 shrink-0 !p-0" aria-label={place.name+' 삭제'} onClick={()=>onChange(places.filter((_,j)=>j!==i))}>
+            <IoCloseOutline aria-hidden="true" size={20}/>
+          </ActionButton>
         </div>)}
         <ActionButton variant="secondary" type="button" className="w-full" onClick={()=>open(places.length)}><IoMapOutline aria-hidden="true" size={16}/>지도에서 장소 추가</ActionButton>
       </div>
