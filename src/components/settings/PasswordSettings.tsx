@@ -28,6 +28,7 @@ export default function PasswordSettings() {
     await disableDevicePush().catch(() => {});
     for (const key of ['vvue.pendingInvite','vvue.pendingInviteUntil']) localStorage.removeItem(key);
     sessionStorage.removeItem('vvue.pendingInvite');
+    sessionStorage.removeItem('vvue.pendingInviteUntil');
     localStorage.removeItem('accessToken');
     localStorage.removeItem('refreshToken');
     window.dispatchEvent(new Event('storage'));
