@@ -1,6 +1,6 @@
 import {randomUUID} from 'node:crypto';
 import {join} from 'node:path';
-import {devices, expect, test, type Page} from '@playwright/test';
+import {devices, expect, test, type Locator, type Page} from '@playwright/test';
 import {api, login} from './k3sAccounts';
 
 test.use({...devices['iPhone 13'], defaultBrowserType: 'chromium', serviceWorkers: 'block'});
@@ -221,5 +221,91 @@ test('당일 반복 일정은 달력과 상세에서 같은 회차에 추억을 
   } finally {
     if (memoryPath) await api(page, memoryPath, 'DELETE');
     await api(page, '/schedules/' + scheduleId, 'DELETE');
+  }
+});
+
+async function renderedPhotoDigest(locator: Locator) {
+  return locator.evaluate(async node => {
+    const image = node as HTMLImageElement;
+    await image.decode();
+    const bytes = await (await fetch(image.currentSrc)).arrayBuffer();
+    return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))).join(',');
+  });
+}
+
+test('대표 사진을 넣었다 빼도 기록이 유지되고 앨범과 지도 핀이 함께 바뀐다', async ({page}) => {
+  const run = randomUUID().slice(0, 8);
+  const title = '대표 사진 수정 ' + run;
+  const place = '산책길 ' + run;
+  const date = '2026-01-10';
+  const {fill, save} = calendarVisit(title, date);
+  await login(page, 'sky');
+  const {scheduleId} = await api(page, '/schedules', 'POST', {scheduleName:title, scheduleDate:date,
+    repeatCycle:'NONREPEAT', plannedStops:[{name:place, lat:37.544, lng:127.037}]});
+  let path: string | undefined;
+  try {
+    await page.goto('/memory/create?scheduleId=' + scheduleId + '&scheduleDate=' + date);
+    await expect(page.getByLabel('방문 장소 1', {exact:true})).toHaveValue(place);
+    await fill(page, run);
+    await page.getByLabel('4점', {exact:true}).check();
+    path = await save(page);
+    const original = await api(page, path, 'GET');
+    expect(original.userMemories[0]).toMatchObject({comment:run + ' 하루', picture:null});
+    expect(original.placeMemories).toHaveLength(1);
+    expect(original.placeMemories[0]).toMatchObject({place:{placeName:place},
+      comments:[{comment:run + ' 산책', rating:4, pictures:[]}]});
+
+    for (const phase of ['처음', '추가', '삭제']) {
+      if (phase !== '처음') {
+        await page.goto(path);
+        await page.getByRole('link', {name:'내 추억 수정'}).tap();
+        if (phase === '추가') {
+          await page.getByLabel('이날의 대표 사진 선택').setInputFiles(join(__dirname, '../public/images/icon-192x192.png'));
+        } else {
+          await page.getByRole('button', {name:'이날의 대표 사진 1 삭제'}).tap();
+        }
+        expect(await save(page)).toBe(path);
+      }
+      const current = await api(page, path, 'GET');
+      const picture = current.userMemories[0].picture;
+      expect(current).toEqual({...original, userMemories:[{...original.userMemories[0], picture}]});
+      if (phase === '추가') expect(picture?.id).toBeGreaterThan(0);
+      else expect(picture).toBeNull();
+
+      await page.goto('/myvvue');
+      const card = page.locator('a[href="' + path + '"]');
+      await expect.poll(async () => {
+        if (await card.count()) return true;
+        await page.locator('.vvue-scroll').last().evaluate(el => el.scrollTop = el.scrollHeight);
+        return false;
+      }, {timeout:15_000}).toBe(true);
+      let albumDigest: string | undefined;
+      if (picture) {
+        await expect(card.getByRole('img', {name:title})).toBeVisible();
+        albumDigest = await renderedPhotoDigest(card.locator('img'));
+      } else {
+        await expect(card).toContainText(run + ' 하루');
+        await expect(card.locator('img')).toHaveCount(0);
+      }
+      await page.goto('/memory-map');
+      await page.getByRole('searchbox').fill(place);
+      const pin = page.getByRole('button', {name:place + ' 추억 열기', exact:true});
+      await expect(pin).toBeVisible();
+      if (picture) {
+        await expect(pin.locator('img')).toBeVisible();
+        expect(await renderedPhotoDigest(pin.locator('img'))).toBe(albumDigest);
+      } else {
+        await expect(pin).toHaveText(place.slice(0, 1));
+        await expect(pin.locator('img')).toHaveCount(0);
+      }
+      await pin.tap();
+      await expect(page.getByRole('dialog').getByText(run + ' 산책', {exact:true})).toBeVisible();
+    }
+  } finally {
+    try {
+      if (path) await api(page, path, 'DELETE');
+    } finally {
+      await api(page, '/schedules/' + scheduleId, 'DELETE');
+    }
   }
 });
