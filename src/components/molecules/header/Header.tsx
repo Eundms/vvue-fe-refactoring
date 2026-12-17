@@ -61,11 +61,12 @@ const Header = () => {
                     label={isProfileEdit ? '내 프로필로 돌아가기' : '나의쀼로 돌아가기'} className={cls(backButtonPosition, 'left-2')} />
                   <h1>{pathname === '/settings' ? '설정' : isProfileEdit ? '프로필 수정' : isPartnerProfile ? '상대방 프로필' : '내 프로필'}</h1>
                 </>
-              ) : pathname === '/notification' ||
+              ) : pathname === '/home-photos' || pathname === '/notification' ||
               pathname === '/favorites' ||
               (pathname === '/d-day' && secondPathname) ? (
                 <>
                   <RedirectButton className={cls(backButtonPosition, 'left-4')} />
+                  {pathname === '/home-photos' && '홈 사진'}
                   {pathname === '/notification' && '내 알림'}
                   {pathname === '/favorites' && '즐겨찾기'}
                   {pathname === '/d-day' &&

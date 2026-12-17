@@ -88,6 +88,7 @@ export const MarriedUserInfo = () => {
       ) : (
         <>
           <Image src={setMarriedImg} alt='부부 이미지' layout='fill' objectFit='cover' onLoad={e => setPhoto(e.currentTarget)} />
+          <Link href="/home-photos" aria-label="홈 사진 크게 보기" className="absolute inset-0" />
           <MainUserInfoWrapper photo={photo} /><LetterBanner photo={photo} />
           {!!event.ids?.length && <Link href="/anniversary"
             className="absolute bottom-20 left-4 right-16 z-30 flex min-h-[44px] items-center justify-between rounded-2xl bg-white px-4 text-sm font-semibold text-navy-900 shadow-sm">

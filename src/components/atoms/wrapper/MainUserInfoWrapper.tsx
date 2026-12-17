@@ -23,7 +23,7 @@ const MainUserInfoWrapper = ({photo}: {photo?: HTMLImageElement}) => {
     <>
       <div
         className={cls(
-          'text-center w-full top-20 z-30 absolute left-1/2 transform -translate-x-1/2'
+          'pointer-events-none text-center w-full top-20 z-30 absolute left-1/2 transform -translate-x-1/2'
         )}
       >
         <PhotoCaption photo={photo} className="mx-auto w-fit max-w-[calc(100%-2rem)]">
