@@ -1,7 +1,7 @@
 'use client';
 import { ActionButton, ActionLink } from '@components/atoms/button/ActionButton';
 import { FormEvent, useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import useSWR from 'swr';
 import api from 'apis';
 import { getMarriedInfoApi } from 'apis/marriedApi';
@@ -47,7 +47,7 @@ export default function HomeSettings() {
     }
   }
   const photo = preview || home?.picture?.url;
-  const firstSetup = !home?.picture && !home?.marriedDay;
+  const firstSetup = useSearchParams().get('setup') === '1';
   const weddingDate = anniversary ?? home?.marriedDay;
   return <main className="h-full overflow-y-auto bg-white text-gray-900">
     <form onSubmit={save} className="flex min-h-full flex-col px-4 pb-6 pt-12 sm:pt-20">
@@ -63,7 +63,7 @@ export default function HomeSettings() {
       <p className="mb-4 text-center text-sm text-gray-600">두 사람의 홈에 함께 표시돼요.</p>
       {error && <p role="alert">{error}</p>}
       <div className="mt-auto space-y-3 pt-6"><ActionButton type="submit" disabled={!home || saving || (!files && !anniversary)} className="w-full">{saving ? '저장 중…' : firstSetup ? '시작하기' : '저장하기'}</ActionButton>
-      <ActionLink variant="quiet" className="w-full" href="/main">{firstSetup ? '나중에' : '홈으로'}</ActionLink></div>
+      {firstSetup && <ActionLink variant="quiet" className="w-full" href="/main">나중에</ActionLink>}</div>
     </form>
   </main>;
 }

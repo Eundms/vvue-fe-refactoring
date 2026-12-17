@@ -19,6 +19,14 @@ function ScheduleEditTitle() {
   return <>{date ? '이날 장소 수정' : '일정 수정하기'}</>;
 }
 
+function CoupleInfoTitle() {
+  const firstSetup = useSearchParams().get('setup') === '1';
+  return <>
+    {!firstSetup && <RedirectButton className={cls(backButtonPosition, 'left-2')} />}
+    <h1>부부 정보 입력하기</h1>
+  </>;
+}
+
 const Header = () => {
   const headerMemory = useAtomValue(headerMemoryAtom);
   let pathname: string = usePathname();
@@ -85,7 +93,7 @@ const Header = () => {
                 ) : thirdPathname === 'code' ? (
                   <div>부부 연결하기</div>
                 ) : (
-                  <div>부부 정보 입력하기</div>
+                  <CoupleInfoTitle />
                 )
               ) : (
                 <>
