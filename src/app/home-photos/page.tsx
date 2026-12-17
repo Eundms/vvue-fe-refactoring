@@ -5,6 +5,7 @@ import useSWR from 'swr';
 import api from 'apis';
 import StoredImage from '@components/atoms/image/StoredImage';
 import defaultHome from 'assets/defaultMainImg.png';
+import styles from './timeline.module.css';
 import Loading from '@components/atoms/loading/Loading';
 
 type Photo = {url: string; startedAt: string | null; endedAt: string | null};
@@ -35,13 +36,13 @@ function TimelinePhoto({photo, index}: {photo: Photo; index: number}) {
     return () => observer.disconnect();
   }, [visible]);
   const current = !photo.endedAt;
-  return <figure ref={figure}>
-    <div className="overflow-hidden rounded-2xl bg-stone-100" style={{minHeight: visible ? undefined : '40vh'}}>
+  return <figure ref={figure} className={styles.entry}>
+    <div className="overflow-hidden rounded-2xl bg-gray-100" style={{minHeight: visible ? undefined : '40vh'}}>
       {visible && <StoredImage src={photo.url} alt={current ? '현재 홈 사진' : '이전 홈 사진'}
         width={800} height={900} unoptimized className="block h-auto max-h-[75dvh] w-full object-contain" />}
     </div>
-    <figcaption className="relative flex min-h-[56px] items-start gap-2 pl-2 pt-3 text-sm text-slate-800 before:absolute before:bottom-0 before:left-[13px] before:top-5 before:w-px before:bg-stone-300">
-      <span aria-hidden className={'relative mt-1 h-3 w-3 rounded-full ' + (current ? 'bg-navy-500' : 'bg-stone-300')} />
+    <figcaption className="relative flex h-14 items-center gap-2 text-sm text-gray-800">
+      <span aria-hidden className={styles.dot + (current ? ' bg-navy-500' : ' bg-gray-500')} />
       {current && <strong className="text-navy-600">현재</strong>}{period(photo)}
     </figcaption>
   </figure>;

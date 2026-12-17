@@ -1,0 +1,29 @@
+.entry {
+  --rail-x: 7px;
+  /* Each date is centered in a 3.5rem caption below its photo. */
+  --caption-half: 1.75rem;
+  position: relative;
+  padding-left: 22px;
+}
+
+.entry + .entry::before {
+  content: '';
+  position: absolute;
+  left: var(--rail-x);
+  top: calc(-1 * var(--caption-half));
+  bottom: var(--caption-half);
+  width: 2px;
+  transform: translateX(-50%);
+  @apply bg-gray-400;
+}
+
+.dot {
+  position: absolute;
+  z-index: 1;
+  left: calc(var(--rail-x) - 22px);
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
