@@ -50,16 +50,21 @@ export default function MemoryEditor({occurrenceId, scheduleId, scheduleName, sc
   const uploaded = useRef(new WeakMap<File, number>());
   const mapsReady = useKakaoMaps() === 'ready';
   const own = memory?.userMemories.find(row => row.user.id === viewerId);
-  const rows = memory?.placeMemories.flatMap(({place, comments}) => comments
-    .filter(entry => entry.user.id === viewerId)
-    .map(entry => ({
-      ...placeRow({name:place.placeName}), entryId:entry.id, rating:entry.rating, comment:entry.comment ?? '',
-      place:{...placeRow().place, id:place.id.startsWith('-') ? '' : place.id, place_name:place.placeName,
+  const rows = memory?.placeMemories.flatMap(({place, comments}) => {
+    const ownEntries = comments.filter(entry => entry.user.id === viewerId);
+    const row = {
+      ...placeRow({name:place.placeName}),
+      place:{...placeRow().place, id:place.id, place_name:place.placeName,
         address_name:place.addressName, road_address_name:place.roadAddressName, category_group_code:place.categoryGroupCode,
         category_group_name:place.categoryGroupName, category_name:place.categoryName, place_url:place.placeUrl,
         phone:place.phone, x:place.x ?? '', y:place.y ?? ''},
+    };
+    if (!ownEntries.length) return [row];
+    return ownEntries.map(entry => ({
+      ...row, entryId:entry.id, rating:entry.rating, comment:entry.comment ?? '',
       photos:entry.pictures as DraftPhoto[],
-    })));
+    }));
+  });
   const useFormReturn = useForm<MemoryDraft>({defaultValues:draftSession?.restored ?? {
     placeMemories:rows ?? (places.length ? places.map(placeRow) : [placeRow()]),
     mood:own?.mood ?? null, together:false, comment:own?.comment ?? '', cover:(own?.picture ? [own.picture] : []) as DraftPhoto[],
