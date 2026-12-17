@@ -20,7 +20,7 @@ const ProfileInfo = () => {
     : undefined;
 
   if (!me && isLoading) return <LoadingRegion label="내 프로필을 불러오는 중">
-    <div className="grid w-full grid-cols-3 gap-2 p-8">
+    <div className="grid w-full grid-cols-3 gap-2 px-8 py-6">
       <div className="relative mx-auto w-fit">
         <Skeleton className="h-28 w-28 rounded-full" />
         {paired && <Skeleton className="absolute -bottom-2 -right-4 h-12 w-12 rounded-full border-2 border-white" />}
@@ -32,10 +32,10 @@ const ProfileInfo = () => {
       </div>
     </div>
   </LoadingRegion>;
-  if (!me && error) return <p role="alert" className="grid min-h-44 place-items-center p-8 text-sm text-gray-600">내 프로필을 불러오지 못했어요.</p>;
+  if (!me && error) return <p role="alert" className="grid min-h-[160px] place-items-center px-8 py-6 text-sm text-gray-600">내 프로필을 불러오지 못했어요.</p>;
 
   return (
-    <div className={cls('w-full p-8 grid grid-cols-3 gap-2 z-10')}>
+    <div className={cls('w-full px-8 py-6 grid grid-cols-3 gap-2 z-10')}>
       <div className={cls('content-center justify-center flex')}>
         <ProfileImages imgUrl1={me?.picture?.url} imgUrl2={spouse?.picture?.url} showPartner={paired} />
       </div>
