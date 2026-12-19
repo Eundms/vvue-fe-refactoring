@@ -5,6 +5,7 @@ import MemoryLetter from '@components/memory/MemoryLetter';
 import {useRouter,usePathname} from 'next/navigation';
 import {useSetAtom} from 'jotai';
 import useSWR from 'swr';
+import {ActionLink} from '@components/atoms/button/ActionButton';
 import ActionIconButton from '@components/atoms/button/ActionIconButton';
 import {IoStar} from 'react-icons/io5';
 import VisitMap from '@components/VisitMap';
@@ -99,6 +100,15 @@ export default function DetailMemoryPage() {
                 <p className="whitespace-pre-wrap break-words">{comment.comment}</p>
               </div>
             ))}
+            {viewerId !== undefined && !comments.some(entry => entry.user.id === viewerId) &&
+              (canEdit || data.scheduleInfo.id > 0) && (
+              <ActionLink variant="secondary" className="w-full" href={canEdit
+                ? `/memory/${id}/edit?place=${encodeURIComponent(place.id)}`
+                : '/memory/create?' + new URLSearchParams({scheduleId:String(data.scheduleInfo.id),
+                  scheduleDate:data.scheduleInfo.date, place:place.id})}>
+                여기에 내 추억 남기기
+              </ActionLink>
+            )}
           </article>
         ))}
       </section>
