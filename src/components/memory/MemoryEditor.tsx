@@ -7,7 +7,7 @@ import RemoveButton from '@components/atoms/iconButtons/RemoveButton';
 import LabelInput from '@components/atoms/input/LabelInput';
 import {MemoryCommentInput, MemoryForm} from '@components/memory/MemoryForm';
 import { MainWrapper } from '@components/atoms/wrapper/MainWrapper';
-import { type DayMood, type PlaceProps, GetEachMemoryProps, CreatePlaceProps, createMemoryApi, updateMemoryApi } from 'apis/memoryApi';
+import { type DayMood, GetEachMemoryProps, CreatePlaceProps, createMemoryApi, updateMemoryApi } from 'apis/memoryApi';
 import {draftTransaction} from './visitDraftStore';
 import {useEffect, useRef, useState} from 'react';
 import {previewPalette,uploadMemoryPhotos} from './photoUpload';
@@ -19,7 +19,7 @@ import { useKakaoMaps } from 'context/KakaoMapsProvider';
 import {useSWRConfig} from 'swr';
 import { PlannedStop } from 'apis/schedulesApi';
 import SearchPlace from '@components/atoms/input/SearchPlaceKakao';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import useBottomSheet from 'utils/useBottomSheet';
@@ -39,18 +39,8 @@ export interface MemoryDraft {
 }
 export interface DraftSession {key:string; db:IDBDatabase; restored?:MemoryDraft}
 
-function sharedRow(place:PlaceProps) {
-  return {
-      ...placeRow({name:place.placeName}),
-      place:{...placeRow().place, id:place.id, place_name:place.placeName,
-        address_name:place.addressName, road_address_name:place.roadAddressName, category_group_code:place.categoryGroupCode,
-        category_group_name:place.categoryGroupName, category_name:place.categoryName, place_url:place.placeUrl,
-        phone:place.phone, x:place.x ?? '', y:place.y ?? ''},
-    };
-}
-
-export default function MemoryEditor({selectedPlace, occurrenceId, scheduleId, scheduleName, scheduleDate, places = [], memory, viewerId, firstWriter, draftSession}: {
-  selectedPlace?:PlaceProps; occurrenceId?:number | null; firstWriter?:boolean; draftSession?:DraftSession | null; scheduleId:number; scheduleName:string; scheduleDate:string; places?:PlannedStop[]; memory?:GetEachMemoryProps; viewerId?:number;
+export default function MemoryEditor({occurrenceId, scheduleId, scheduleName, scheduleDate, places = [], memory, viewerId, firstWriter, draftSession}: {
+  occurrenceId?:number | null; firstWriter?:boolean; draftSession?:DraftSession | null; scheduleId:number; scheduleName:string; scheduleDate:string; places?:PlannedStop[]; memory?:GetEachMemoryProps; viewerId?:number;
 }) {
   const [draftStatus,setDraftStatus] = useState(draftSession?.restored
     ? '이 기기에 저장한 초안을 불러왔어요.' : '작성 중인 사진과 글은 이 기기에 임시저장돼요.');
@@ -62,27 +52,22 @@ export default function MemoryEditor({selectedPlace, occurrenceId, scheduleId, s
   const own = memory?.userMemories.find(row => row.user.id === viewerId);
   const rows = memory?.placeMemories.flatMap(({place, comments}) => {
     const ownEntries = comments.filter(entry => entry.user.id === viewerId);
-    const row = sharedRow(place);
+    const row = {
+      ...placeRow({name:place.placeName}),
+      place:{...placeRow().place, id:place.id, place_name:place.placeName,
+        address_name:place.addressName, road_address_name:place.roadAddressName, category_group_code:place.categoryGroupCode,
+        category_group_name:place.categoryGroupName, category_name:place.categoryName, place_url:place.placeUrl,
+        phone:place.phone, x:place.x ?? '', y:place.y ?? ''},
+    };
     if (!ownEntries.length) return [row];
     return ownEntries.map(entry => ({
       ...row, entryId:entry.id, rating:entry.rating, comment:entry.comment ?? '',
       photos:entry.pictures as DraftPhoto[],
     }));
   });
-  const targetId = useSearchParams().get('place');
-  const restored = draftSession?.restored;
-  const initialRows = [...(restored?.placeMemories ?? rows ?? places.map(placeRow))];
-  if (selectedPlace && !initialRows.some(row => row.place.id === selectedPlace.id)) {
-    const match = initialRows.findIndex(row => !row.place.id && selectedPlace.id.startsWith('-') &&
-      row.placeName.trim() === selectedPlace.placeName && (row.place.x || '') === (selectedPlace.x || '') &&
-      (row.place.y || '') === (selectedPlace.y || ''));
-    const shared = sharedRow(selectedPlace);
-    if (match < 0) initialRows.push(shared);
-    else initialRows[match] = {...initialRows[match], place:shared.place};
-  }
-  const useFormReturn = useForm<MemoryDraft>({defaultValues:{
+  const useFormReturn = useForm<MemoryDraft>({defaultValues:draftSession?.restored ?? {
+    placeMemories:rows ?? (places.length ? places.map(placeRow) : [placeRow()]),
     mood:own?.mood ?? null, together:false, comment:own?.comment ?? '', cover:(own?.picture ? [own.picture] : []) as DraftPhoto[],
-    ...restored, placeMemories:initialRows.length || memory || restored ? initialRows : [placeRow()],
   }});
   const [saveLabel, setSaveLabel] = useState('저장하기');
   const { control, handleSubmit } = useFormReturn;
@@ -90,13 +75,6 @@ export default function MemoryEditor({selectedPlace, occurrenceId, scheduleId, s
     name: 'placeMemories',
     control,
   });
-  const targetField = fields.find(field => field.place.id === targetId)?.id;
-  useEffect(() => {
-    if (!targetField) return;
-    const frame = requestAnimationFrame(() =>
-      document.getElementById(targetField + '-place')?.scrollIntoView({block:'start'}));
-    return () => cancelAnimationFrame(frame);
-  }, [targetField]);
   const together=useFormReturn.watch('together');
   const {watch,getValues}=useFormReturn;
   useEffect(()=>{
@@ -138,7 +116,8 @@ export default function MemoryEditor({selectedPlace, occurrenceId, scheduleId, s
         }, (done, total) => setSaveLabel(done < total ? `사진 올리는 중 · ${done}/${total}` : '추억 저장 중'));
       const pictureId = draft.cover.length ? photoId(draft.cover[0]) : null;
       const placeMemories = rows.map(row => ({entryId:row.entryId, rating:row.rating, comment:row.comment,
-        pictureIds:row.photos.map(photoId), // Named places get their couple-scoped ID from the server.
+        pictureIds:row.photos.map(photoId),
+        // The server derives a couple-specific ID for manually entered places.
         place:{...row.place, id:row.place.id?.startsWith('-') ? '' : row.place.id, place_name:row.placeName.trim()} as CreatePlaceProps}));
       const data = {mood:draft.mood ?? ('NONE' as const), comment:draft.comment, pictureId, placeMemories};
       const result = memory ? await updateMemoryApi(memory.id, data)
@@ -151,7 +130,7 @@ export default function MemoryEditor({selectedPlace, occurrenceId, scheduleId, s
         try { await draftTransaction(draftSession.db,'readwrite',store=>store.delete(draftSession.key)); }
         catch { toast.warn('추억은 저장했지만 이 기기의 초안을 지우지 못했어요.'); }
       }
-      await mutate(String(id));
+      if (memory) await mutate(String(id));
       toast.success(memory ? '추억을 수정했어요.' : '추억을 작성했어요.');
       router.replace('/memory/' + id);
     } catch {
@@ -184,12 +163,11 @@ export default function MemoryEditor({selectedPlace, occurrenceId, scheduleId, s
         return (
           <MainWrapper primary round='all' key={field.id}>
             <RemoveButton type="button" aria-label={`방문 장소 ${index + 1} 빼기`} onClick={() => remove(index)} />
-            <div id={field.id + '-place'} className="w-full scroll-mt-4 rounded-lg bg-white p-3">
+            <div className="w-full rounded-lg bg-white p-3">
               <div className="flex flex-wrap items-center gap-x-3">
                 <label htmlFor={field.id + '-name'}>
                   <FontSelector variant="label">장소</FontSelector>
                 </label>
-                {targetField === field.id && <span className="text-sm text-navy-600">내 추억 남기기</span>}
                 {mapsReady && (
                   <ActionButton variant="quiet" type="button"
                     onClick={() => openPopup(<SearchPlace idx={index} useForm={useFormReturn} closePopup={closePopup}/>)}>

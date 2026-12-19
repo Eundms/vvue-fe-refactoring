@@ -48,7 +48,7 @@ test('지도에서 추억을 열어 내 장소를 수정하면 사진과 글이 
 });
 
 for (const hasNote of [true,false]) {
-  test(`상대가 쓴 장소에 내 기록 추가 (${hasNote ? '한마디 수정' : '첫 작성'})`, async ({page,browser,baseURL}) => {
+  test(`장소 카드에 별도 작성 버튼 없이 기존 편집 유지 (${hasNote ? '한마디 수정' : '첫 작성'})`, async ({page,browser,baseURL}) => {
     const peer = await browser.newPage({...devices['iPhone 13'],baseURL,serviceWorkers:'block'});
     const scheduleName = '영화 데이트 '+randomUUID().slice(0,8);
     const scheduleDate = '2025-12-06';
@@ -67,8 +67,16 @@ for (const hasNote of [true,false]) {
       const url = '/memory/'+memoryId;
       await peer.goto(url);
       const card = peer.getByRole('article',{name:/우리 영화관/});
-      await card.getByRole('link',{name:'여기에 내 추억 남기기'}).click();
-      const index = hasNote ? 1 : 0;
+      await expect(card).toContainText('우리 영화관에서 함께');
+      await expect(peer.getByRole('link',{name:'여기에 내 추억 남기기'})).toHaveCount(0);
+      const edit = peer.getByRole('link',{name:'내 추억 수정'});
+      if (!hasNote) {
+        await expect(edit).toHaveCount(0);
+        return;
+      }
+      await edit.click();
+      await expect(peer).toHaveURL(url+'/edit');
+      const index = 1;
       await expect(peer.getByRole('textbox',{name:'방문 장소 '+(index+1),exact:true})).toHaveValue('우리 영화관');
       const note = peer.getByRole('textbox',{name:'이곳에서의 추억'}).nth(index);
       await expect(note).toBeEmpty();
@@ -82,7 +90,7 @@ for (const hasNote of [true,false]) {
         await expect(movie).toContainText('다음에도 같이 보자');
         await expect(movie.getByRole('link')).toHaveCount(0);
         await expect(viewer.getByRole('article',{name:/우리 카페/})).not.toContainText('다음에도 같이 보자');
-        if (hasNote) await expect(viewer.getByText('내 한마디',{exact:true})).toBeVisible();
+        await expect(viewer.getByText('내 한마디',{exact:true})).toBeVisible();
       }
     } finally {
       await peer.close();
