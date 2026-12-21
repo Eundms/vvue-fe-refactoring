@@ -194,3 +194,37 @@
   display: flex;
   margin-left: 1px;
 }
+/* Keep the schedule dots below the date even when a date range spans several weeks. */
+.personal-dates .react-calendar__month-view__days__day {
+  height: 39px;
+  padding: 2px 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  background: transparent;
+  position: relative;
+  border-radius: 0;
+}
+.personal-dates .react-calendar__month-view__days__day abbr {
+  position: relative;
+  width: 27px;
+  line-height: 27px;
+  border-radius: 50%;
+  font-size: 14px;
+}
+.personal-dates .react-calendar__month-view__days__day.react-calendar__tile--active abbr {
+  outline: 1.5px solid #006bff;
+  outline-offset: 1px;
+  color: #00275c;
+}
+.personal-dates .react-calendar__month-view__days__day.react-calendar__tile--now abbr {
+  font-weight: 800;
+}
+.personal-dates .react-calendar__month-view__days__day:enabled:is(:hover, :focus) {
+  background: transparent;
+}
+.personal-dates .react-calendar__month-view__days__day:focus-visible abbr {
+  outline: 2px solid #0049ad;
+  outline-offset: 1px;
+}
