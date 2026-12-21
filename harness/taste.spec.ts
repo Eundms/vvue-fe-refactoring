@@ -324,6 +324,8 @@ test('KAN-164 생일에서 막은 미래 날짜를 결혼기념일에서는 선�
   await button(page, '생일 수정').click();
   const day = page.locator('button.react-calendar__tile').filter({hasText: /^26$/});
   await expect(day).toBeDisabled();
+  await button(page, "취소").click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.route('**/back/api/married/info', route => route.fulfill({json: {
     id: 7, first: api.user, second: api.spouse, marriedDay: '2026-12-01', picture: null,
   }}));
