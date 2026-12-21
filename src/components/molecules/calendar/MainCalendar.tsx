@@ -15,6 +15,10 @@ import { scheduleColors, getMonthScheduleApi, type ScheduleMarker } from 'apis/s
 export type bottomType = 'YES' | 'NO';
 
 interface IMainCalendarProps {
+  dayClass?: (date:Date) => string;
+  onDayTap?: (date:Date) => void;
+  dateTags?: React.ReactNode;
+  dateAction?: React.ReactNode;
   isProfile?: boolean;
   maxDate?: Date;
   bottomType: bottomType;
@@ -27,7 +31,7 @@ export default function MainCalendar({
   value,
   handleDateChange,
   isProfile,
-  maxDate,
+  maxDate, dayClass, dateAction, dateTags, onDayTap,
 }: IMainCalendarProps) {
   const selectedDate = moment(value).format('YYYY년 MM월 DD일');
 
@@ -63,10 +67,12 @@ export default function MainCalendar({
     <div>
       <Calendar
         maxDate={maxDate}
+        onClickDay={onDayTap}
+        tileClassName={({date,view}) => view==='month' && dayClass ? dayClass(date) : null}
         onActiveStartDateChange={({ activeStartDate }) => getActiveMonthYear(activeStartDate)}
         locale='ko'
         calendarType='gregory'
-        className='mx-auto w-full text-sm'
+        className={'mx-auto w-full text-sm'+(dayClass?' personal-dates':'')}
         onChange={handleDateChange}
         value={value}
         // 다음 연도 화살표
@@ -85,8 +91,10 @@ export default function MainCalendar({
         )}
       />
       {bottomType === 'NO' ? (
-        <div className='text-[#424242] ps-[16px] py-[16px] border-b border-b-[#9E9E9E]'>
+        <div className={`relative text-[#424242] ps-[16px] py-[16px] border-b border-b-[#9E9E9E] ${dateTags ? 'flex flex-wrap items-center justify-between gap-1 bg-white' : ''} ${dateAction ? 'pe-14' : 'pe-3'}`}>
           <FontSelector variant="label">{selectedDate}</FontSelector>
+          {dateTags}
+          {dateAction}
         </div>
       ) : null}
     </div>
