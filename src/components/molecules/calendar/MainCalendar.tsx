@@ -16,6 +16,7 @@ export type bottomType = 'YES' | 'NO';
 
 interface IMainCalendarProps {
   isProfile?: boolean;
+  maxDate?: Date;
   bottomType: bottomType;
   value: any;
   handleDateChange: any;
@@ -26,6 +27,7 @@ export default function MainCalendar({
   value,
   handleDateChange,
   isProfile,
+  maxDate,
 }: IMainCalendarProps) {
   const selectedDate = moment(value).format('YYYY년 MM월 DD일');
 
@@ -58,6 +60,7 @@ export default function MainCalendar({
   return (
     <div>
       <Calendar
+        maxDate={maxDate}
         onActiveStartDateChange={({ activeStartDate }) => getActiveMonthYear(activeStartDate)}
         locale='ko'
         calendarType='gregory'

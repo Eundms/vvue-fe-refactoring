@@ -1,6 +1,8 @@
 'use client';
 
 import useSWR from 'swr';
+import {IoBookOutline} from 'react-icons/io5';
+import {ActionLink} from '@components/atoms/button/ActionButton';
 import {LoadingRegion, Skeleton} from '@components/atoms/loading/Skeleton';
 import ProfileDetail from '@components/molecules/profileInfo/ProfileDetail';
 import {getMarriedInfoApi, getPartnerProfileApi} from 'apis/marriedApi';
@@ -33,5 +35,8 @@ export default function PartnerProfilePage() {
           <Skeleton className="h-7 w-44 max-w-full rounded-md" />
         </div>
       </LoadingRegion>)}
+    {partner && <ActionLink variant="secondary" className="w-full" href="/taste-note/partner" prefetch={false}>
+      <IoBookOutline size={16} aria-hidden="true"/>{partner.nickname}의 취향 노트 보기
+    </ActionLink>}
   </ProfileDetail>;
 }
