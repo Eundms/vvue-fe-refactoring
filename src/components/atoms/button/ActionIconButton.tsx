@@ -1,7 +1,7 @@
 import Link from 'next/link';
-import { IoAddOutline, IoClipboardOutline, IoReloadOutline, IoCreateOutline, IoDocumentTextOutline, IoTrashOutline } from 'react-icons/io5';
+import { IoAddOutline, IoClipboardOutline, IoReloadOutline, IoCreateOutline, IoDocumentTextOutline, IoPencilOutline, IoTrashOutline } from 'react-icons/io5';
 
-const icons = { add: IoAddOutline, copy: IoClipboardOutline, reload: IoReloadOutline, edit: IoCreateOutline, view: IoDocumentTextOutline, delete: IoTrashOutline };
+const icons = { add: IoAddOutline, copy: IoClipboardOutline, reload: IoReloadOutline, edit: IoCreateOutline, pencil: IoPencilOutline, view: IoDocumentTextOutline, delete: IoTrashOutline };
 
 type Props = { label: string; action: keyof typeof icons; compact?: boolean } & ({ href: string } | { onClick: () => void });
 
