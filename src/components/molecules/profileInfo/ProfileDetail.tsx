@@ -6,9 +6,10 @@ import type {UserProps} from 'apis/userApi';
 import ActionIconButton from '@components/atoms/button/ActionIconButton';
 
 export type EditableFact = 'birthday' | 'statusMessage';
-export default function ProfileDetail({profile, photoAlt, status, error, loading, children, onEdit}: {
+export default function ProfileDetail({profile, photoAlt, photoAction, status, error, loading, children, onEdit}: {
   profile?: Pick<UserProps, 'nickname' | 'picture'> & Partial<Pick<UserProps, 'birthday' | 'statusMessage'>>;
   photoAlt: string;
+  photoAction?: ReactNode;
   status?: string;
   error?: boolean;
   loading: boolean;
@@ -18,7 +19,10 @@ export default function ProfileDetail({profile, photoAlt, status, error, loading
   return <main className="vvue-scroll h-full bg-white px-4 py-8 text-gray-900">
     {profile ? (
       <div className="mx-auto flex max-w-sm flex-col items-center gap-4 text-center">
-        <ProfileImageView src={profile.picture?.url || Logo} alt={photoAlt} sizeType="xl" />
+        <div className="relative h-48 w-48">
+          <ProfileImageView src={profile.picture?.url || Logo} alt={photoAlt} sizeType="xl" />
+          {photoAction && <div className="absolute bottom-0 right-0 flex">{photoAction}</div>}
+        </div>
         <p className="w-full break-words text-xl font-semibold">{profile.nickname}</p>
         {'birthday' in profile && <dl className="w-full divide-y divide-gray-100 rounded-xl bg-gray-50 px-4 text-left">
           {(['birthday','statusMessage'] as const).map(field => {

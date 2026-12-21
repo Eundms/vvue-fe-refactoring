@@ -250,6 +250,15 @@ test('KAN-146 연결 전에는 내 프로필에 노트가 없고 예전 질문 �
 
 test('KAN-147 취소는 반영하지 않고 상태메시지, 생일, 닉네임을 하나씩 저장한다', async ({page, api}) => {
   await page.goto('/myvvue/profile');
+  const editProfile = link(page, '프로필 수정');
+  await expect(editProfile).toHaveText('');
+  await expect(editProfile.locator('svg')).toBeVisible();
+  const photo = await page.getByRole('img', {name: '내 프로필 사진'}).boundingBox();
+  const edit = await editProfile.boundingBox();
+  expect(edit!.width).toBeGreaterThanOrEqual(44);
+  expect(edit!.height).toBeGreaterThanOrEqual(44);
+  expect(edit!.x + edit!.width).toBeCloseTo(photo!.x + photo!.width, 0);
+  expect(edit!.y + edit!.height).toBeCloseTo(photo!.y + photo!.height, 0);
   const editStatus = button(page, '상태메시지 수정');
   const status = page.getByRole('textbox', {name: '한 줄 상태메시지'});
   await editStatus.click();
@@ -268,7 +277,7 @@ test('KAN-147 취소는 반영하지 않고 상태메시지, 생일, 닉네임�
   await button(page, '저장하기').click();
   await expect(page.locator('time')).toHaveAttribute('datetime', '1995-05-17');
   await expect(page.getByText('산책 가자')).toBeVisible();
-  await link(page, '프로필 수정').click();
+  await editProfile.click();
   await page.getByRole('textbox', {name: '닉네임'}).fill('잔물결');
   await expect(page.getByText(/생일|상태메시지/)).toHaveCount(0);
   await button(page, '저장하기').click();
