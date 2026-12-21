@@ -99,6 +99,7 @@ export default function DDayCreate() {
 
   // 입력 값 수정
   const handleSaveInput = async () => {
+    if (!visit && options.error) return;
     const data: NewScheduleProps = {
       ...options.fields,
       repeatCycle: nowRepeat,

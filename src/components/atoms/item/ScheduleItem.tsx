@@ -126,6 +126,9 @@ export const ScheduleItem = ({
       {calendarType === 'CALENDAR' ? (
         <div className="mx-4 flex items-center gap-2 border-b border-gray-100 py-3">
           <button type="button" onClick={clickSchedule} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+            <span className="w-12 shrink-0 text-sm font-bold">{selected?.startTime || '종일'}
+              {selected?.endTime && <span className="block text-xs font-normal text-gray-500">~ {selected.endTime}</span>}
+            </span>
             <div className="min-w-0 break-words">{children}
               <span className="mt-1 flex items-center gap-1 text-xs text-gray-600">
                 <span className="h-2 w-2 rounded-full" style={{backgroundColor:scheduleColors[selected?.ownerSlot ?? 0]}}/>

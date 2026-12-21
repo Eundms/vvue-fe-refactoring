@@ -15,6 +15,8 @@ export interface ScheduleProps {
   personalOwnerId?: number | null;
   ownerNickname?: string;
   ownerSlot?: number;
+  startTime?: string | null;
+  endTime?: string | null;
   occurrenceId?: number | null;
   plannedStops?: PlannedStop[];
   plannedPlaces?: string[];
@@ -41,6 +43,9 @@ export interface ScheduleTotalProps {
 // 일정 등록 또는 수정
 export interface NewScheduleProps {
   personal?: boolean;
+  allDay?: boolean;
+  startTime?: string | null;
+  endTime?: string | null;
   plannedStops?: PlannedStop[];
   plannedPlaces?: string[];
   repeatCycle: string | undefined;

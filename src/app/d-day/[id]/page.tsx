@@ -38,7 +38,7 @@ export default function ScheduleDetail() {
   return <main className="vvue-scroll h-full overflow-y-auto bg-white px-4 py-5">
     <header className="mb-5 flex items-start justify-between gap-3">
       <div><h1 className="break-words text-navy-900 vvue-type-title">{data.scheduleName}</h1>
-        <p className="mt-1 text-sm text-[#687282]"><time>{date || data.scheduleDate}</time> · {cycle}{data.ownerNickname && ' · '+data.ownerNickname}</p>
+        <p className="mt-1 text-sm text-[#687282]"><time>{date || data.scheduleDate}</time> · {data.startTime || '종일'}{data.endTime && ' ~ '+data.endTime} · {cycle}{data.ownerNickname && ' · '+data.ownerNickname}</p>
         {entry && <ActionLink variant="quiet" className="-ml-4 mt-1" href={entry.href}>
           <IoPencilOutline aria-hidden="true" size={16}/>{resume ? "이어서 쓰기" : entry.label}
         </ActionLink>}

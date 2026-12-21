@@ -61,6 +61,7 @@ export default function ScheduleCreateForm({date, name = '', places: initialPlac
 
   // 입력 값 저장
   const handleSaveInput = async () => {
+    if (options.error) return;
     const data: NewScheduleProps = {
       ...options.fields,
       repeatCycle: nowRepeat,
