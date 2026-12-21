@@ -35,7 +35,9 @@ export const getUserInfoApi = async () => {
 };
 
 export const modifyUserInfoApi = async (props: Partial<ModifyUserProps>) => {
-  const res = await axios.put<UserProps>(`${apiUrl}`, props);
+  const res = await axios.put<UserProps>(apiUrl, props);
+  // The shared interceptor also resolves transport failures without an HTTP status.
+  if (!(res.status >= 200 && res.status < 300)) throw new Error('Profile update failed');
   return res;
 };
 

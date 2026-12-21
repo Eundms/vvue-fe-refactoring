@@ -66,8 +66,8 @@ export default function CoupleGate({children}: {children: React.ReactNode}) {
       </ActionButton>
     </main>;
   }
-  if (!paired && check.stage === 'authed' && (path === '/calendar' || path === '/memory-map' || path.startsWith('/memory/') || path.startsWith('/d-day/'))) {
-    const feature = path.includes('memory') ? '추억 지도' : '달력';
+  if (!paired && check.stage === 'authed' && (path.startsWith('/taste-note/') || path === '/calendar' || path === '/memory-map' || path.startsWith('/memory/') || path.startsWith('/d-day/'))) {
+    const feature = path.startsWith('/taste-note/') ? '취향 노트' : path.includes('memory') ? '추억 지도' : '달력';
     return <main className="flex h-full flex-col items-center justify-center gap-5 bg-white px-6 text-center">
       <h1 className="vvue-type-title">{feature}</h1>
       <p className="text-sm text-gray-700">상대방과 연결하면 사용할 수 있어요.</p>

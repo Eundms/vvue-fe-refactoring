@@ -1,0 +1,15 @@
+.form {
+  display: grid;
+  gap: 16px;
+  padding: 22px 20px max(20px, env(safe-area-inset-bottom));
+}
+.form :global(.react-calendar) { width: 100%; border: 0; }
+.form :global(.react-calendar) abbr { text-decoration: none; }
+.form :global(.react-calendar__navigation) { background: #e5f0ff; color: #0049ad; border-radius: 8px; overflow: hidden; }
+.form :global(.react-calendar__navigation) button:disabled { background: transparent; opacity: .35; }
+.form :global(.react-calendar__navigation) button:enabled:is(:hover,:focus) { background: #b7d5ff; }
+.form :global(.react-calendar__tile) { height: 40px; }
+.form :global(.react-calendar__tile--now) { background: #e5f0ff; color: #0049ad; }
+.form :global(.react-calendar__tile--active):enabled { background: #2e86ff; color: white; }
+.form :global(.react-calendar__tile):disabled { background: transparent; color: #bdbdbd; }
+.form :global(.react-calendar) button:focus-visible { outline: 2px solid #005ad6; outline-offset: -2px; }

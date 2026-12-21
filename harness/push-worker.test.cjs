@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-for (const target of ['/calendar?date=2032-03-31','/myvvue/letters/42']) test('닫힌 앱에서 푸시 목적지를 연다 '+target, async () => {
+for (const target of ['/calendar?date=2032-03-31','/myvvue/letters/42','/taste-note/question/37']) test('닫힌 앱에서 푸시 목적지를 연다 '+target, async () => {
   const handlers = {};
   let shown, opened;
   const origin = 'https://vvue.example';

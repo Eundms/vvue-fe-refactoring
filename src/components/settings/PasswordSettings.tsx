@@ -29,6 +29,9 @@ export default function PasswordSettings() {
     for (const key of ['vvue.pendingInvite','vvue.pendingInviteUntil']) localStorage.removeItem(key);
     sessionStorage.removeItem('vvue.pendingInvite');
     sessionStorage.removeItem('vvue.pendingInviteUntil');
+    for (const key of Object.keys(sessionStorage)) {
+      if (key.startsWith('vvue:taste:')) sessionStorage.removeItem(key);
+    }
     localStorage.removeItem('accessToken');
     localStorage.removeItem('refreshToken');
     window.dispatchEvent(new Event('storage'));
