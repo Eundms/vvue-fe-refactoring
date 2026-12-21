@@ -4,7 +4,6 @@ import React, { useState, useEffect } from 'react';
 import moment from "moment-timezone";
 import { ScheduleItem } from '@components/atoms/item/ScheduleItem';
 import { PlanTitleText } from '@components/atoms/text/PlanTitleText';
-import { PlanPlaceText } from '@components/atoms/text/PlanPlaceText';
 import { GetDdayScheduleProps, ScheduleProps, getAllScheduleApi } from 'apis/schedulesApi';
 import ScheduleListSkeleton from './ScheduleListSkeleton';
 // import { getUserInfoApi } from 'apis/userApi';
@@ -65,7 +64,6 @@ const DDayScheduleList = () => {
                     scheduleName={scheduleName}
                   >
                     <PlanTitleText>{fix && fix.scheduleName}</PlanTitleText>
-                    <PlanPlaceText>{fixDate.format('YYYY-MM-DD')}</PlanPlaceText>
                   </ScheduleItem>
                 );
               }
@@ -92,7 +90,6 @@ const DDayScheduleList = () => {
                     scheduleName={scheduleName}
                   >
                     <PlanTitleText>{plan && plan.scheduleName}</PlanTitleText>
-                    <PlanPlaceText>{planDate.format('YYYY-MM-DD')}</PlanPlaceText>
                   </ScheduleItem>
                 );
               }
