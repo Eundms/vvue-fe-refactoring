@@ -66,7 +66,7 @@ function QuestionDialog({round}: {round: TasteRound}) {
         <IoCloseOutline size={21} aria-hidden="true"/>
       </button>
       <div className="flex items-center justify-center gap-1.5 text-sm font-semibold text-navy-700">
-        <Image src={Heart} alt="" width={21} height={21} unoptimized/>오늘의 질문
+        <Image src={Heart} alt="" width={21} height={21} unoptimized/>둘만의 질문
       </div>
       <h2 id="today-question" tabIndex={-1} className="outline-none vvue-type-memory-name mb-[22px] mt-2.5 px-1 text-[21px]">{question.prompt}</h2>
       <ActionLink href={`/taste-note/question/${round.id}`} prefetch={false} className="w-full">{resume?'이어서 답하기':'답하러 가기'}</ActionLink>

@@ -17,6 +17,7 @@ async function checkWidth(page: Page) {
 test('KAN-144 질문을 닫으면 같은 탭에서 다시 뜨지 않고 읽은 알림으로 다시 열린다', async ({page, api}) => {
   await page.goto('/main');
   const popup = page.getByRole('dialog', {name: questions.Q088.prompt});
+  await expect(popup.getByText('둘만의 질문', {exact: true})).toBeVisible();
   await expect(popup.getByRole('link', {name: '답하러 가기'})).toHaveAttribute('href', currentPath);
   await popup.getByRole('button', {name: '닫기'}).click();
   await expect(popup).toBeHidden();
@@ -27,6 +28,8 @@ test('KAN-144 질문을 닫으면 같은 탭에서 다시 뜨지 않고 읽은 �
   await expect(popup).toBeHidden();
   await link(page, '내 알림').click();
   const item = page.getByRole('link').filter({hasText: questions.Q088.prompt});
+  await expect(item.getByText(questions.Q088.prompt, {exact: true})).toHaveCount(1);
+  await expect(item).not.toContainText('둘만의 질문');
   await expect(item).toContainText('읽지 않음');
   await item.click();
   await expect(save(page)).toBeDisabled();
@@ -35,6 +38,20 @@ test('KAN-144 질문을 닫으면 같은 탭에서 다시 뜨지 않고 읽은 �
   await button(page, '뒤로 가기').click();
   await expect(item).toBeVisible();
   await expect(item).not.toContainText('읽지 않음');
+});
+
+test('KAN-219 수신한 질문은 앱 안에서도 질문 문장만 한 번 표시한다', async ({page, api}) => {
+  await page.goto('/myvvue');
+  await expect(link(page, '상대방 프로필 보기')).toBeVisible();
+  await page.route('**/back/api/notify/stream*', route => route.fulfill({
+    contentType: 'text/event-stream', body: 'event: inbox\ndata: 8\n\nevent: inbox\ndata: 9\n\nevent: inbox\ndata: 9\n\n',
+  }));
+  await page.evaluate(() => {
+    localStorage.setItem('accessToken', 'fixture-only');
+    window.dispatchEvent(new Event('storage'));
+  });
+  await expect(page.getByText(api.current.question.prompt, {exact:true})).toBeVisible();
+  await expect(page.getByText('새 알림이 도착했어요.')).toHaveCount(0);
 });
 
 test('KAN-144 푸시를 꺼도 알림은 남고 열 수 있는 편지가 홈에서 우선한다', async ({page, api}) => {
