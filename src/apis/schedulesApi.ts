@@ -10,14 +10,22 @@ export function stopsFor(schedule: ScheduleProps): PlannedStop[] {
   return schedule.plannedStops ?? (schedule.plannedPlaces ?? []).map(name => ({name}));
 }
 
-export const scheduleColors = ['#236fff', '#36B7E6', '#FA7BA4'];
-const scheduleLineColors = { special: '#006BFF', shared: '#FFB300' };
+export const scheduleColors = {
+  SPECIAL: '#006BFF',
+  SHARED: '#FFB300',
+  FIRST: '#36B7E6',
+  SECOND: '#FA7BA4',
+} as const;
+export type ScheduleMarker = keyof typeof scheduleColors;
+
+// Owner slots refer to the same partner for both viewers.
+function ownerMarker(slot?: number): ScheduleMarker {
+  return slot === 1 ? 'FIRST' : slot === 2 ? 'SECOND' : 'SHARED';
+}
 
 export function scheduleLineColor(schedule: Pick<ScheduleProps, 'dateType' | 'ownerSlot'>) {
-  if (schedule.dateType !== 'NORMAL') return scheduleLineColors.special;
-  // ownerSlot identifies the same partner for both viewers.
-  const slot = schedule.ownerSlot;
-  return slot === 1 || slot === 2 ? scheduleColors[slot] : scheduleLineColors.shared;
+  const marker = schedule.dateType === 'NORMAL' ? ownerMarker(schedule.ownerSlot) : 'SPECIAL';
+  return scheduleColors[marker];
 }
 
 export interface ScheduleProps {
@@ -94,14 +102,19 @@ export const deleteScheduleApi = async (scheduleId: number) => {
 };
 
 // 특정 달의 일정 조회
-export const getMonthScheduleApi = async (month: number, year: number) => {
-  const res = await axios.get<{ scheduledDates: string[]; ownerSlots?: Record<string,number[]> }>(`${apiUrl}/calendar`, {
-    params: {
-      month: month,
-      year: year,
-    },
-  });
-  return res.data.ownerSlots ?? Object.fromEntries(res.data.scheduledDates.map(date=>[date,[0]]));
+type MonthSchedules = {
+  scheduledDates: string[];
+  ownerSlots?: Record<string, number[]>;
+  scheduleMarkers?: Record<string, ScheduleMarker[]>;
+};
+
+export const getMonthScheduleApi = async (month: number, year: number): Promise<Record<string, ScheduleMarker[]>> => {
+  const {data} = await axios.get<MonthSchedules>(`${apiUrl}/calendar`, {params: {month, year}});
+  if (data.scheduleMarkers) return data.scheduleMarkers;
+
+  // Older servers group special and shared schedules under slot 0.
+  const slots = data.ownerSlots ?? Object.fromEntries(data.scheduledDates.map(date => [date, [0]]));
+  return Object.fromEntries(Object.entries(slots).map(([date, owners]) => [date, owners.map(ownerMarker)]));
 };
 
 // 특정 날짜의 일정 조회

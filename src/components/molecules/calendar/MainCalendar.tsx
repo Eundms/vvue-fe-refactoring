@@ -9,7 +9,7 @@ import moment from 'moment';
 // css 적용
 // import 'react-calendar/dist/Calendar.css';
 import '@components/molecules/calendar/MainCalendar.css';
-import { scheduleColors, getMonthScheduleApi } from 'apis/schedulesApi';
+import { scheduleColors, getMonthScheduleApi, type ScheduleMarker } from 'apis/schedulesApi';
 
 
 export type bottomType = 'YES' | 'NO';
@@ -45,7 +45,7 @@ export default function MainCalendar({
     setActiveYear(newActiveYear);
   };
 
-  const [monthList, setMonthList] = useState<Record<string,number[]>>({});
+  const [monthList, setMonthList] = useState<Record<string, ScheduleMarker[]>>({});
   useEffect(() => {
     const month = Number(activeMonth);
     const year = Number(activeYear);
@@ -78,8 +78,8 @@ export default function MainCalendar({
         formatDay={(locale: any, date: any) => moment(date).format('DD')}
         tileContent={({date}) => (
           <div className="flex justify-center items-center gap-0.5 absoluteDiv">
-            {monthList[moment(date).format('YYYY-MM-DD')]?.map(slot =>
-              <span key={slot} className="h-1.5 w-1.5 rounded-full" style={{backgroundColor:scheduleColors[slot]}}/>
+            {monthList[moment(date).format('YYYY-MM-DD')]?.map(kind =>
+              <span key={kind} className="h-1.5 w-1.5 rounded-full" style={{backgroundColor:scheduleColors[kind]}}/>
             ) ?? <div className="no-plan-dot"/>}
           </div>
         )}

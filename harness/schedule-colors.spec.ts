@@ -25,7 +25,10 @@ for (const width of [360, 390]) {
         '/api/auth/session': {user: {name: 'test'}, expires: '2030-01-01', vvue: {accessToken: 'test'}},
         '/back/api/landing/stage': {stage: 'complete'},
         '/back/api/users': {id: viewer},
-        '/back/api/schedules/calendar': {ownerSlots: {[date]: [0, 1, 2]}},
+        '/back/api/schedules/calendar': {
+          ownerSlots: {[date]: [0, 1, 2]},
+          scheduleMarkers: {[date]: ['SPECIAL', 'SHARED', 'FIRST', 'SECOND'], '2027-02-21': ['SHARED']},
+        },
         '/back/api/schedules/calendar-daily': {
           schedules: schedules.map(scheduleResDto => ({
             scheduleResDto, ...(scheduleResDto.id === 3 ? {memoryId: 9, wroteMemory: true} : {}),
@@ -71,9 +74,12 @@ for (const width of [360, 390]) {
           await expect(page.getByLabel('추억 보기')).toHaveAttribute('href', '/memory/9');
           await expect(page.getByLabel('내 추억 수정')).toHaveAttribute('href', '/memory/9/edit');
           const dots = page.locator('.react-calendar__tile--active .absoluteDiv span');
-          await expect(dots).toHaveCount(3);
+          await expect(dots).toHaveCount(4);
           expect(await dots.evaluateAll(nodes => nodes.map(el => getComputedStyle(el).backgroundColor)))
-            .toEqual(['rgb(35, 111, 255)', sky, pink]);
+            .toEqual([special, shared, sky, pink]);
+          const nextDay = page.locator('.react-calendar__tile').filter({hasText: /^21$/});
+          await expect(nextDay.locator('.absoluteDiv span')).toHaveCSS('background-color', shared);
+          expect(await dots.evaluateAll(nodes => nodes.every(el => el.getBoundingClientRect().width === 6))).toBe(true);
         } else {
           await expect(page.getByText('D-day', {exact: true})).toHaveCount(5);
           await expect(page.getByText('D-1', {exact: true})).toBeVisible();
