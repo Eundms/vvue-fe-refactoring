@@ -336,3 +336,100 @@ test('대표 사진을 넣었다 빼도 기록이 유지되고 앨범과 지도 
     }
   }
 });
+
+test('잠긴 회차는 달력과 일정 상세에서 한마디를 먼저 검사하고 초안과 사진을 유지한다', async ({page, browser, baseURL}) => {
+  const peer = await browser.newPage({...devices['iPhone 13'], baseURL, serviceWorkers:'block'});
+  const title = '잠금 ' + randomUUID().slice(0, 8);
+  const date = '2025-04-16';
+  const other = '2025-05-16';
+  const {openBlank, fill, save} = calendarVisit(title, date);
+  const note = (p:Page) => p.getByRole('textbox', {name:'나의 한마디'});
+  const place = peer.getByRole('textbox', {name:'이곳에서의 추억'});
+  const submit = peer.getByRole('button', {name:'저장하기', exact:true});
+  const hint = peer.getByText('둘 다 쓰고 열어보려면 나의 한마디가 필요해요.');
+  const photo = peer.getByRole('button', {name:'이날의 대표 사진 1 삭제'});
+  const paths:string[] = [];
+  let id:number | undefined;
+  try {
+    await login(page, 'sky');
+    await login(peer, 'sea');
+    expect((await api(page, '/users', 'GET')).id).not.toBe((await api(peer, '/users', 'GET')).id);
+    const plannedStops = [{name:'서울숲'}];
+    id = (await api(page, '/schedules', 'POST', {
+      scheduleName:title, scheduleDate:date, repeatCycle:'MONTHLY', plannedStops,
+    })).scheduleId;
+    await api(page, '/schedules/'+id+'/visits/'+other, 'PUT', {plannedStops});
+    await openBlank(page);
+    await page.getByRole('switch', {name:'둘 다 쓰고 열어보기'}).check();
+    await fill(page, '첫 기록');
+    const path = await save(page);
+    paths.push(path);
+    await openBlank(peer);
+    await expect(hint).toBeVisible();
+    const writes:string[] = [];
+    peer.on('request', req => {
+      if (req.method() === 'POST' && /\/back\/api\/(memory|pictures)/.test(req.url())) writes.push(req.url());
+    });
+    await place.fill('두 번째 산책');
+    await peer.getByLabel('이날의 대표 사진 선택').setInputFiles(join(__dirname,'../public/images/icon-192x192.png'));
+    await expect(photo).toBeVisible();
+    await submit.tap();
+    await expect(peer.getByText('함께 읽을 한마디를 남겨 주세요.')).toBeVisible();
+    await expect(peer.getByText('이 기기에 임시저장했어요.')).toBeVisible();
+    await peer.goto('/d-day/'+id+'?date='+date);
+    await peer.getByRole('link', {name:/이어서 쓰기|추억 남기기/}).tap();
+    await expect(hint).toBeVisible();
+    await expect(place).toHaveValue('두 번째 산책');
+    await note(peer).fill('   ');
+    await submit.tap();
+    await expect(peer.getByText('함께 읽을 한마디를 남겨 주세요.')).toBeVisible();
+    await expect(photo).toBeVisible();
+    await expect(place).toHaveValue('두 번째 산책');
+    const locked = await api(peer, path, 'GET');
+    expect(locked.letterSender).toBeTruthy();
+    expect(locked.userMemories).toEqual([]);
+    expect(locked.placeMemories).toEqual([]);
+    expect(writes).toEqual([]);
+
+    const ordinary = calendarVisit(title, other);
+    await ordinary.openBlank(page);
+    await page.getByRole('textbox', {name:'이곳에서의 추억'}).fill('다른 회차');
+    paths.push(await ordinary.save(page));
+    await ordinary.openBlank(peer);
+    await expect(hint).toHaveCount(0);
+    await place.fill('장소만 저장');
+    expect(await ordinary.save(peer)).toBe(paths[1]);
+    expect((await api(peer, path, 'GET')).letterSender).toBeTruthy();
+
+    await peer.goto('/d-day/'+id+'?date='+date);
+    await peer.getByRole('link', {name:'이어서 쓰기'}).tap();
+    await expect(photo).toBeVisible();
+    await note(peer).fill('두 번째 하루');
+    expect(await save(peer)).toBe(path);
+    expect(writes.filter(url => url.includes('/pictures/upload/'))).toHaveLength(1);
+    expect((await api(page, path, 'GET')).userMemories.find(
+      (entry:{comment:string}) => entry.comment === '두 번째 하루').picture.id).toBeGreaterThan(0);
+    for (const p of [page,peer]) {
+      await p.goto(path);
+      for (const text of ['첫 기록 하루','두 번째 하루','첫 기록 산책','두 번째 산책']) {
+        await expect(p.getByText(text, {exact:true})).toBeVisible();
+      }
+    }
+    for (const [p, own] of [[page,'첫 기록'],[peer,'두 번째']] as const) {
+      await p.goto('/calendar?date='+date);
+      await p.getByRole('button', {name:new RegExp(title)}).locator('..').getByRole('link',{name:'내 추억 수정'}).tap();
+      await expect(note(p)).toHaveValue(own+' 하루');
+      await note(p).fill(own+' 수정');
+      expect(await save(p)).toBe(path);
+    }
+    for (const p of [page,peer]) {
+      const opened = await api(p, path, 'GET');
+      expect(opened.userMemories.map((m:{comment:string})=>m.comment).sort()).toEqual(['두 번째 수정','첫 기록 수정']);
+    }
+  } finally {
+    try {
+      for (const path of paths) await api(page, path, 'DELETE');
+      if (id) await api(page, '/schedules/'+id, 'DELETE');
+    } finally { await peer.context().close(); }
+  }
+});
