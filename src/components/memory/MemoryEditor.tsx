@@ -39,8 +39,8 @@ export interface MemoryDraft {
 }
 export interface DraftSession {key:string; db:IDBDatabase; restored?:MemoryDraft}
 
-export default function MemoryEditor({occurrenceId, scheduleId, scheduleName, scheduleDate, places = [], memory, viewerId, firstWriter, draftSession}: {
-  occurrenceId?:number | null; firstWriter?:boolean; draftSession?:DraftSession | null; scheduleId:number; scheduleName:string; scheduleDate:string; places?:PlannedStop[]; memory?:GetEachMemoryProps; viewerId?:number;
+export default function MemoryEditor({occurrenceId, scheduleId, scheduleName, scheduleDate, places = [], memory, viewerId, firstWriter, locked, draftSession}: {
+  occurrenceId?:number | null; firstWriter?:boolean; locked?:boolean; draftSession?:DraftSession | null; scheduleId:number; scheduleName:string; scheduleDate:string; places?:PlannedStop[]; memory?:GetEachMemoryProps; viewerId?:number;
 }) {
   const [draftStatus,setDraftStatus] = useState(draftSession?.restored
     ? '이 기기에 저장한 초안을 불러왔어요.' : '작성 중인 사진과 글은 이 기기에 임시저장돼요.');
@@ -76,6 +76,7 @@ export default function MemoryEditor({occurrenceId, scheduleId, scheduleName, sc
     control,
   });
   const together=useFormReturn.watch('together');
+  const requiresComment = locked || (firstWriter && together);
   const {watch,getValues}=useFormReturn;
   useEffect(()=>{
     if (!draftSession) return;
@@ -97,7 +98,11 @@ export default function MemoryEditor({occurrenceId, scheduleId, scheduleName, sc
   const saving = useRef(false);
   const saveHandler = handleSubmit(async draft => {
     if (saving.current) return;
-    if (firstWriter && together && !draft.comment.trim()) { toast.error("함께 읽을 한마디를 남겨 주세요."); return; }
+    if (requiresComment && !draft.comment.trim()) {
+      useFormReturn.setFocus('comment');
+      toast.error('함께 읽을 한마디를 남겨 주세요.');
+      return;
+    }
     const rows = draft.placeMemories.filter(row => row.comment.trim() || row.photos.length || row.rating > 0);
     if (!draft.mood && !draft.cover.length && !draft.comment.trim() && !rows.length) {
       toast.error('기분이나 한마디, 사진 또는 장소별 기록을 남겨 주세요.'); return;
@@ -196,6 +201,9 @@ export default function MemoryEditor({occurrenceId, scheduleId, scheduleName, sc
     day={<fieldset className="contents" disabled={useFormReturn.formState.isSubmitting}>
       <MemoryPhotos label="이날의 대표 사진" optional limit={1} photos={useFormReturn.watch('cover')}
         onChange={photos => useFormReturn.setValue('cover', photos)}/>
+      {requiresComment && <p className="px-3 pt-3 text-sm text-gray-700">
+        둘 다 쓰고 열어보려면 나의 한마디가 필요해요.
+      </p>}
       <MemoryCommentInput maxLength={255} kind="day" id="create-memory-day-comment" inputName="comment" form={useFormReturn} />
     </fieldset>}
   />;
