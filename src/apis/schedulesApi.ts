@@ -10,7 +10,13 @@ export function stopsFor(schedule: ScheduleProps): PlannedStop[] {
   return schedule.plannedStops ?? (schedule.plannedPlaces ?? []).map(name => ({name}));
 }
 
+export const scheduleColors = ['#236fff','#36b7e6','#fa7ba4'];
 export interface ScheduleProps {
+  personalOwnerId?: number | null;
+  ownerNickname?: string;
+  ownerSlot?: number;
+  startTime?: string | null;
+  endTime?: string | null;
   occurrenceId?: number | null;
   plannedStops?: PlannedStop[];
   plannedPlaces?: string[];
@@ -36,6 +42,10 @@ export interface ScheduleTotalProps {
 }
 // 일정 등록 또는 수정
 export interface NewScheduleProps {
+  personal?: boolean;
+  allDay?: boolean;
+  startTime?: string | null;
+  endTime?: string | null;
   plannedStops?: PlannedStop[];
   plannedPlaces?: string[];
   repeatCycle: string | undefined;
@@ -76,13 +86,13 @@ export const deleteScheduleApi = async (scheduleId: number) => {
 
 // 특정 달의 일정 조회
 export const getMonthScheduleApi = async (month: number, year: number) => {
-  const res = await axios.get<{ scheduledDates: string[] }>(`${apiUrl}/calendar`, {
+  const res = await axios.get<{ scheduledDates: string[]; ownerSlots?: Record<string,number[]> }>(`${apiUrl}/calendar`, {
     params: {
       month: month,
       year: year,
     },
   });
-  return res.data.scheduledDates;
+  return res.data.ownerSlots ?? Object.fromEntries(res.data.scheduledDates.map(date=>[date,[0]]));
 };
 
 // 특정 날짜의 일정 조회

@@ -9,8 +9,8 @@ import moment from 'moment';
 // css 적용
 // import 'react-calendar/dist/Calendar.css';
 import '@components/molecules/calendar/MainCalendar.css';
-import { ScheduleProps, getMonthScheduleApi } from 'apis/schedulesApi';
-import { getCalendarDailyApi } from 'apis/schedulesApi';
+import { scheduleColors, getMonthScheduleApi } from 'apis/schedulesApi';
+
 
 export type bottomType = 'YES' | 'NO';
 
@@ -43,17 +43,19 @@ export default function MainCalendar({
     setActiveYear(newActiveYear);
   };
 
-  const [monthList, setMonthList] = useState<string[]>([]);
+  const [monthList, setMonthList] = useState<Record<string,number[]>>({});
   useEffect(() => {
     const month = Number(activeMonth);
     const year = Number(activeYear);
 
-    const getMonthSchedule = async () => {
-      const response = await getMonthScheduleApi(month, year);
-      await setMonthList(response);
-    };
-    !isProfile && getMonthSchedule();
-  }, [activeMonth, activeYear]);
+    let active = true;
+    if (!isProfile && bottomType === 'NO') {
+      getMonthScheduleApi(month, year).then(result => {
+        if (active) setMonthList(result);
+      }).catch(() => { if (active) setMonthList({}); });
+    }
+    return () => { active = false; };
+  }, [activeMonth, activeYear, isProfile, bottomType]);
 
   return (
     <div>
@@ -71,31 +73,13 @@ export default function MainCalendar({
         // 바로 근접해있는 이전 또는 다음 달의 날짜 보이지 않기
         showNeighboringMonth={false}
         formatDay={(locale: any, date: any) => moment(date).format('DD')}
-        tileContent={({ date, view }: any) => {
-          if (
-            bottomType === 'NO' &&
-            monthList &&
-            monthList.find((x) => x === moment(date).format('YYYY-MM-DD'))
-          ) {
-            return (
-              <div className='flex justify-center items-center absoluteDiv'>
-                <div className='fix-dot'></div>
-              </div>
-            );
-            // } else if (monthList.find((x) => x.date === moment(date).format('YYYY-MM-DD'))) {
-            //   return (
-            //     <div className='flex justify-center items-center absoluteDiv'>
-            //       <div className='plan-dot'></div>
-            //     </div>
-            //   );
-          } else {
-            return (
-              <div className='flex justify-center items-center absoluteDiv'>
-                <div className='no-plan-dot'></div>
-              </div>
-            );
-          }
-        }}
+        tileContent={({date}) => (
+          <div className="flex justify-center items-center gap-0.5 absoluteDiv">
+            {monthList[moment(date).format('YYYY-MM-DD')]?.map(slot =>
+              <span key={slot} className="h-1.5 w-1.5 rounded-full" style={{backgroundColor:scheduleColors[slot]}}/>
+            ) ?? <div className="no-plan-dot"/>}
+          </div>
+        )}
       />
       {bottomType === 'NO' ? (
         <div className='text-[#424242] ps-[16px] py-[16px] border-b border-b-[#9E9E9E]'>

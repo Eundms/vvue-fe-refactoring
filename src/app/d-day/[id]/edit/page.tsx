@@ -1,8 +1,10 @@
 // 각 일정의 수정 페이지
 'use client';
 
+import {getUserInfoApi} from 'apis/userApi';
 import Loading from '@components/atoms/loading/Loading';
 import ScheduleUnavailable from '@components/ScheduleUnavailable';
+import ScheduleOptions, {useScheduleOptions} from '@components/ScheduleOptions';
 import React, { useEffect, useState } from 'react';
 import { InputItem } from '@components/atoms/item/InputItem';
 import { PlannedStop, stopsFor } from 'apis/schedulesApi';
@@ -17,6 +19,7 @@ import { updateVisitPlaces, updateScheduleApi, NewScheduleProps } from 'apis/sch
 
 export default function DDayCreate() {
   // 일정명 입력 값
+  const options = useScheduleOptions();
   const [inputValue, setInputValue] = useState<string>('');
   // 날짜 입력 값
   const [value, setValue] = useState(moment(new Date()).format('YYYY-MM-DD'));
@@ -48,6 +51,12 @@ export default function DDayCreate() {
         router.replace(`/d-day/${scheduleId}/edit`);
         return;
       }
+      if (response.personalOwnerId != null) {
+        const viewer = await getUserInfoApi();
+        if (!active) return;
+        if (viewer.data.id !== response.personalOwnerId) { setUnavailable(true); return; }
+      }
+      options.load(response);
       setInputValue(response.scheduleName);
       setValue(response.scheduleDate);
       setPlaces(stopsFor(response));
@@ -90,7 +99,9 @@ export default function DDayCreate() {
 
   // 입력 값 수정
   const handleSaveInput = async () => {
+    if (!visit && options.error) return;
     const data: NewScheduleProps = {
+      ...options.fields,
       repeatCycle: nowRepeat,
       scheduleDate: value,
       scheduleName: inputValue,
@@ -116,9 +127,9 @@ export default function DDayCreate() {
           일정명
         </InputItem>
 
-        <DateItem value={value} handleDateChange={handleDateChange}>
-          날짜
-        </DateItem>
+        <ScheduleOptions options={options} edit>
+          <DateItem value={value} handleDateChange={handleDateChange}>날짜</DateItem>
+        </ScheduleOptions>
 
         <InputItem
           nowRepeat={nowRepeat}
@@ -127,7 +138,7 @@ export default function DDayCreate() {
           handleChooseAnnual={handleChooseAnnual}
           inputType='REPEAT'
         >
-          반복 유무
+          반복
         </InputItem>
         </>}
         {(visit || nowRepeat === 'NONREPEAT') && <PlannedPlaceInputs places={places} onChange={setPlaces} />}

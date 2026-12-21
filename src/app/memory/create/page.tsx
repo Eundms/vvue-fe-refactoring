@@ -31,7 +31,7 @@ function VisitDraft({id, date}: {id:number; date:string}) {
     return ()=>{active=false};
   },[id,date,attempt]);
   if (visit === undefined) return <p className="p-4">일정을 불러오고 있어요.</p>;
-  if (!visit) return <div className="p-4"><p>이날의 일정을 확인할 수 없어요.</p>
+  if (!visit || visit.scheduleResDto.personalOwnerId != null) return <div className="p-4"><p>이날의 일정을 확인할 수 없어요.</p>
     <ActionButton variant="quiet" onClick={()=>{setVisit(undefined);retry(n=>n+1)}}>다시 불러오기</ActionButton></div>;
   const schedule = visit.scheduleResDto;
   if (visit.wroteMemory && visit.memoryId) return <div className="p-4"><p>이미 저장한 추억이에요.</p>

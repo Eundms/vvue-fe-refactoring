@@ -4,15 +4,15 @@ import { ActionButton, ActionLink } from '@components/atoms/button/ActionButton'
 import React, { useEffect, useMemo } from 'react';
 import useSWR from 'swr';
 import {useRouter, useSearchParams} from 'next/navigation';
-import moment from "moment-timezone";
+
 import {calendarCell, calendarDay} from 'utils/calendarDay';
 import MainCalendar from '@components/molecules/calendar/MainCalendar';
 import { ScheduleItem } from '@components/atoms/item/ScheduleItem';
 import { PlanTitleText } from '@components/atoms/text/PlanTitleText';
-import { PlanPlaceText } from '@components/atoms/text/PlanPlaceText';
+
 import Link from 'next/link';
 import AddButton from '@components/atoms/iconButtons/AddButton';
-import { ScheduleTotalProps, getCalendarDayData } from 'apis/schedulesApi';
+import { getCalendarDayData } from 'apis/schedulesApi';
 import styles from './calendar.module.css';
 import { useSetAtom } from 'jotai';
 import { ScheduleAtom } from 'stores/schedule';
@@ -63,60 +63,15 @@ export default function Calendar() {
               href={{pathname:'/d-day/create', query:{date:selectedDate}}}>일정 추가</ActionLink>
           </section>)
         : <div className={styles.scheduleList}>
-            {nowScheduleList &&
-              nowScheduleList.map((fix: ScheduleTotalProps, idx: number) => {
-                if (
-                  selectedDate === fix.scheduleResDto.curDate &&
-                  fix.scheduleResDto.dateType !== 'NORMAL'
-                ) {
-                  const fixDate = moment(fix.scheduleResDto.curDate, 'YYYY-MM-DD');
-                  const today = moment().format('YYYY-MM-DD');
-                  const currentDate = moment(today, 'YYYY-MM-DD');
-                  const scheduleId = fix.scheduleResDto.id;
-                  return (
-                    <ScheduleItem
-                      key={idx}
-                      itemType='NOTNORMAL'
-                      calendarType='CALENDAR'
-                      calendarPlan={fix}
-                      scheduleId={scheduleId}
-                      scheduleName={fix.scheduleResDto.scheduleName}
-                      scheduleDate={fix.scheduleResDto.curDate}
-                    >
-                      <PlanTitleText>{fix && fix.scheduleResDto.scheduleName}</PlanTitleText>
-                      <PlanPlaceText>{fixDate.format('YYYY-MM-DD')}</PlanPlaceText>
-                    </ScheduleItem>
-                  );
-                }
-                return null;
-              })}
-            {nowScheduleList &&
-              nowScheduleList.map((plan: ScheduleTotalProps, idx: number) => {
-                if (
-                  selectedDate === plan.scheduleResDto.curDate &&
-                  plan.scheduleResDto.dateType === 'NORMAL'
-                ) {
-                  const planDate = moment(plan.scheduleResDto.curDate, 'YYYY-MM-DD');
-                  const today = moment().tz("Asia/Seoul").format('YYYY-MM-DD');
-                  const currentDate = moment(today, 'YYYY-MM-DD');
-                  const scheduleId = plan.scheduleResDto.id;
-                  return (
-                    <ScheduleItem
-                      key={idx}
-                      itemType='NORMAL'
-                      calendarType='CALENDAR'
-                      calendarPlan={plan}
-                      scheduleId={scheduleId}
-                      scheduleName={plan.scheduleResDto.scheduleName}
-                      scheduleDate={plan.scheduleResDto.curDate}
-                    >
-                      <PlanTitleText>{plan && plan.scheduleResDto.scheduleName}</PlanTitleText>
-                      <PlanPlaceText>{planDate.format('YYYY-MM-DD')}</PlanPlaceText>
-                    </ScheduleItem>
-                  );
-                }
-                return null;
-              })}
+          {nowScheduleList.map(visit => {
+            const schedule = visit.scheduleResDto;
+            return <ScheduleItem key={schedule.id} calendarType="CALENDAR"
+              itemType={schedule.dateType === 'NORMAL' ? 'NORMAL' : 'NOTNORMAL'}
+              calendarPlan={visit} scheduleId={schedule.id} scheduleName={schedule.scheduleName}
+              scheduleDate={schedule.curDate}>
+              <PlanTitleText>{schedule.scheduleName}</PlanTitleText>
+            </ScheduleItem>;
+          })}
         </div>}
         {archived.length > 0 && <section aria-label="삭제된 일정의 추억" className="mx-4 my-4 rounded-2xl bg-white p-4">
           <h2 className="vvue-type-label text-navy-900">삭제된 일정의 추억</h2>

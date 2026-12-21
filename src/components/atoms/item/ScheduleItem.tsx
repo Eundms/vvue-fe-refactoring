@@ -12,7 +12,9 @@ import FontSelector from '../fontSelector/FontSelector';
 import { useRouter } from 'next/navigation';
 import ScheduleDeleteDialog from '@components/organisms/modalWithButtons/ScheduleDeleteDialog';
 import {ActionButton} from '@components/atoms/button/ActionButton';
-import { ScheduleProps, ScheduleTotalProps } from 'apis/schedulesApi';
+import useSWR from 'swr';
+import {getUserInfoApi} from 'apis/userApi';
+import { scheduleColors, ScheduleProps, ScheduleTotalProps } from 'apis/schedulesApi';
 
 // 고정 일정 또는 새로 계획한 일정
 export type itemType = 'NORMAL' | 'NOTNORMAL';
@@ -46,6 +48,8 @@ export const ScheduleItem = ({
 }: ScheduleItemProps) => {
   const calendarSchedule = calendarPlan || calendarFix;
   const ddaySchedule = ddayFix || ddayPlan;
+  const {data:viewer} = useSWR(ddaySchedule?.personalOwnerId ? 'myInfo' : null, getUserInfoApi);
+  const canEdit = ddaySchedule?.personalOwnerId == null || viewer?.data.id === ddaySchedule.personalOwnerId;
   const memoryId = calendarSchedule?.memoryId;
   const entry = memoryEntry(calendarSchedule);
   const resume = useDraftLabel(calendarSchedule);
@@ -61,7 +65,7 @@ export const ScheduleItem = ({
     setLongPressed(true);
   }, []);
 
-  const bind = useLongPress(enabled ? callback : null, {
+  const bind = useLongPress(enabled && canEdit ? callback : null, {
     onFinish: (event: any, meta: any) => {
       setLongPressed(false);
       setOpenStatus(false);
@@ -120,51 +124,21 @@ export const ScheduleItem = ({
   return (
     <>
       {calendarType === 'CALENDAR' ? (
-        <div>
-          {(memoryId || entry) ? (
-            <div className='p-[16px] border-b border-b-[#9E9E9E] flex justify-between static'>
-              <div className='flex'>
-                <div>
-                  {itemType !== 'NORMAL' ? (
-                    <div className='me-[16px] bg-[#006BFF] w-[3px] h-[28px] rounded-[8px] inline-block'></div>
-                  ) : (
-                    <div className='me-[16px] bg-[#FFB300] w-[3px] h-[28px] rounded-[8px] inline-block'></div>
-                  )}
-                </div>
-                <button type="button" className="inline-block text-left" onClick={clickSchedule}>{children}</button>
-              </div>
-              <div className='inline-block ps-[4px]'>
-                <div className="flex gap-1">
-                  {memoryId && <ActionIconButton action="view" label="추억 보기" href={`/memory/${memoryId}`} />}
-                  {entry && <ActionIconButton {...entry} label={resume ? "이어서 쓰기" : entry.label} />}
-                  {itemType === 'NORMAL' && <ActionIconButton action="delete" label="일정 삭제" onClick={deleteSchedule} />}
-                </div>
-              </div>
+        <div className="mx-4 flex items-center gap-2 border-b border-gray-100 py-3">
+          <button type="button" onClick={clickSchedule} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+            <span className="w-12 shrink-0 text-sm font-bold">{selected?.startTime || '종일'}
+              {selected?.endTime && <span className="block text-xs font-normal text-gray-500">~ {selected.endTime}</span>}
+            </span>
+            <div className="min-w-0 break-words">{children}
+              <span className="mt-1 flex items-center gap-1 text-xs text-gray-600">
+                <span className="h-2 w-2 rounded-full" style={{backgroundColor:scheduleColors[selected?.ownerSlot ?? 0]}}/>
+                {selected?.ownerNickname || '함께'}
+                {selected?.repeatCycle !== 'NONREPEAT' && <IoRepeat aria-label="반복"/>}
+              </span>
             </div>
-          ) : (
-            <div
-              onClick={clickSchedule}
-              className='p-[16px] border-b border-b-[#9E9E9E] flex justify-between static cursor-pointer hover:bg-gray-100'
-            >
-              <div className='flex'>
-                <div>
-                  {itemType !== 'NORMAL' ? (
-                    <div className='me-[16px] bg-[#006BFF] w-[3px] h-[28px] rounded-[8px] inline-block'></div>
-                  ) : (
-                    <div className='me-[16px] bg-[#FFB300] w-[3px] h-[28px] rounded-[8px] inline-block'></div>
-                  )}
-                </div>
-                <div className='inline-block'>{children}</div>
-              </div>
-              <div className='inline-block ps-[4px]'>
-                {calendarSchedule?.scheduleResDto.repeatCycle !== 'NONREPEAT' ? (
-                  <div className='text-[24px]'>
-                    <IoRepeat />
-                  </div>
-                ) : null}
-              </div>
-            </div>
-          )}
+          </button>
+          {memoryId && <ActionIconButton action="view" label="추억 보기" href={`/memory/${memoryId}`} />}
+          {entry && <ActionIconButton {...entry} label={resume ? "이어서 쓰기" : entry.label} />}
         </div>
       ) : (
         <div

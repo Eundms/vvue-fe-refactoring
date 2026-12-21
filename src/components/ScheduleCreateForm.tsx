@@ -1,5 +1,6 @@
 'use client';
 
+import ScheduleOptions, {useScheduleOptions} from '@components/ScheduleOptions';
 import React, { useState } from 'react';
 import { InputItem } from '@components/atoms/item/InputItem';
 import { PlannedStop } from 'apis/schedulesApi';
@@ -17,6 +18,7 @@ export default function ScheduleCreateForm({date, name = '', places: initialPlac
 
 
   // 일정명 입력 값
+  const options = useScheduleOptions();
   const [inputValue, setInputValue] = useState<string>(name);
   // 날짜 입력 값
   const [value, setValue] = useState(date ?? new Date());
@@ -59,7 +61,9 @@ export default function ScheduleCreateForm({date, name = '', places: initialPlac
 
   // 입력 값 저장
   const handleSaveInput = async () => {
+    if (options.error) return;
     const data: NewScheduleProps = {
+      ...options.fields,
       repeatCycle: nowRepeat,
       scheduleDate: selectedDate,
       scheduleName: inputValue,
@@ -88,9 +92,9 @@ export default function ScheduleCreateForm({date, name = '', places: initialPlac
           일정명
         </InputItem>
 
-        <DateItem value={value} handleDateChange={handleDateChange}>
-          날짜
-        </DateItem>
+        <ScheduleOptions options={options}>
+          <DateItem value={value} handleDateChange={handleDateChange}>날짜</DateItem>
+        </ScheduleOptions>
 
         <InputItem
           nowRepeat={nowRepeat}
@@ -99,7 +103,7 @@ export default function ScheduleCreateForm({date, name = '', places: initialPlac
           handleChooseAnnual={handleChooseAnnual}
           inputType='REPEAT'
         >
-          반복 유무
+          반복
         </InputItem>
         <PlannedPlaceInputs places={places} onChange={setPlaces} />
       </div>
