@@ -38,6 +38,9 @@ export const getAllNotificationApi = async (query?: query) => {
       ...queryFilter(query),
     },
   });
+  if (res.status !== 200 || !Array.isArray(res.data?.vvueNotificationResDtoList)) {
+    throw new Error('알림을 불러오지 못했어요.');
+  }
   return res.data;
 };
 

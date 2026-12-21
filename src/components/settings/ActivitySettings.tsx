@@ -17,6 +17,8 @@ export default function ActivitySettings() {
       onChange={checked => void save('activity/' + key, checked)} />)}
     <SettingSwitch label="편지 도착 푸시" disabled={!data || busy} checked={data?.letterPushEnabled ?? true}
       onChange={checked => void save('letter',checked)} />
+    <SettingSwitch label="둘만의 질문 푸시" disabled={!data || busy} checked={data?.tastePushEnabled ?? true}
+      onChange={checked => void save('taste', checked)} />
     {message && <p role="status">{message}</p>}
   </section>;
 }

@@ -1,75 +1,42 @@
 'use client';
-import React, { useEffect } from 'react';
-import { useInfiniteQuery } from '@tanstack/react-query';
+
+import {useInfiniteQuery} from '@tanstack/react-query';
 import InfiniteScroll from 'hooks/InfiniteScroll';
-import { cls } from 'utils/cls';
-import Image from 'next/image';
-import Link from 'next/link';
-import FontSelector from '@components/atoms/fontSelector/FontSelector';
-import { getAllNotificationApi, GetNotificationProps } from 'apis/notificationApi';
+import {getAllNotificationApi} from 'apis/notificationApi';
 import NotificationItem from '@components/atoms/item/NotificationItem';
+import {ActionButton} from '@components/atoms/button/ActionButton';
 import Loading from '@components/atoms/loading/Loading';
 
-interface pageParamsProps {
-  nextCursor: number;
-  size: number;
-}
+const firstPage = {nextCursor: -1, size: 15};
 
-const NotificationInfo = () => {
-  const pageSize = 15;
-
-  let param: pageParamsProps = { nextCursor: -1, size: pageSize };
-
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, refetch } =
-    useInfiniteQuery(['notifications'], ({ pageParam = param }) => fetchMoreNotification(pageParam), {
-      getNextPageParam: (lastPage: any) => {
-        if (!lastPage?.hasNext) return undefined;
-        return { nextCursor: lastPage.lastCursorId, size: pageSize };
-      },
+export default function NotificationInfo() {
+  const {data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, isError, refetch} =
+    useInfiniteQuery(['notifications'], ({pageParam = firstPage}) => getAllNotificationApi(pageParam), {
+      getNextPageParam: page => page.hasNext
+        ? {nextCursor: page.lastCursorId, size: firstPage.size} : undefined,
+      retry: false,
+      refetchOnMount: 'always',
     });
 
-  useEffect(() => {
-    param = { nextCursor: -1, size: pageSize };
-    refetch();
-  }, [refetch]);
+  // A reveal can arrive while an abandoned edit is still saved on this device.
+  const items = data?.pages.flatMap(page => page.vvueNotificationResDtoList) ?? [];
+  const revealed = new Set(items.filter(item => item.notificationType === 'TASTE_REVEALED')
+    .map(item => item.data?.targetPath).filter(Boolean));
 
-  const fetchMoreNotification = async (pageParam: pageParamsProps) => {
-    const data = await getAllNotificationApi(pageParam);
-    return data;
-  };
-
-  return (
-    <main aria-label="내 알림" className="vvue-scroll h-full bg-gray-200">
-      <div className="p-2">
-        {isLoading ? (
-          <Loading/>
-        ) : data?.pages?.some((page) => page?.vvueNotificationResDtoList?.length > 0) ? (
-          <div>
-            {data?.pages?.map((page) =>
-              page?.vvueNotificationResDtoList.map((vvueNotification: GetNotificationProps) => (
-                <div key={vvueNotification.id}>
-                  <NotificationItem notification={vvueNotification} />
-                </div>
-              ))
-            )}
-          </div>
-        ) : (
-          <div className={cls('flex items-center justify-center pt-12')}>
-            <div className={cls('text-center')}>
-              <FontSelector variant="title">
-                <div className={cls('text-gray-600 mt-2')}>알림 없음</div>
-              </FontSelector>
-            </div>
-          </div>
-        )}
-        <InfiniteScroll
-          fetchNextPage={fetchNextPage}
-          hasNextPage={hasNextPage}
-          isFetchingNextPage={isFetchingNextPage}
-        />
-      </div>
-    </main>
-  );
-};
-
-export default NotificationInfo;
+  return <main aria-label="내 알림" className="vvue-scroll h-full bg-gray-200">
+    <div className="p-2">
+      {isLoading && <Loading/>}
+      {items.map(item => <NotificationItem key={item.id} notification={item}
+        revealed={revealed.has(item.data?.targetPath)}/>)}
+      {isError ? <div className="flex flex-col items-center gap-3 rounded-lg bg-white p-5">
+        <p role="alert">알림을 불러오지 못했어요.</p>
+        <ActionButton variant="secondary" onClick={() => void (hasNextPage ? fetchNextPage() : refetch())}>
+          다시 시도
+        </ActionButton>
+      </div> : <>
+        {!isLoading && !items.length && <p className="pt-12 text-center text-gray-600">알림 없음</p>}
+        <InfiniteScroll fetchNextPage={fetchNextPage} hasNextPage={hasNextPage} isFetchingNextPage={isFetchingNextPage}/>
+      </>}
+    </div>
+  </main>;
+}
