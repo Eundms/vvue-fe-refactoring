@@ -5,7 +5,7 @@ import {useDraftLabel} from '@components/memory/useDraftLabel';
 import {memoryEntry} from 'utils/memoryEntry';
 // D-day 계산하는 함수
 import { scheduleCountdown } from 'utils/calculateDays';
-import { IoRepeat } from 'react-icons/io5';
+import { IoRepeat, IoPeopleOutline, IoPersonOutline } from 'react-icons/io5';
 import ActionIconButton from '../button/ActionIconButton';
 import { useLongPress } from 'use-long-press';
 import FontSelector from '../fontSelector/FontSelector';
@@ -14,7 +14,7 @@ import ScheduleDeleteDialog from '@components/organisms/modalWithButtons/Schedul
 import {ActionButton} from '@components/atoms/button/ActionButton';
 import useSWR from 'swr';
 import {getUserInfoApi} from 'apis/userApi';
-import { scheduleColors, ScheduleProps, ScheduleTotalProps } from 'apis/schedulesApi';
+import { scheduleLineColor, ScheduleProps, ScheduleTotalProps } from 'apis/schedulesApi';
 
 // 고정 일정 또는 새로 계획한 일정
 export type itemType = 'NORMAL' | 'NOTNORMAL';
@@ -121,6 +121,22 @@ export const ScheduleItem = ({
     console.log('Update');
   };
 
+  if (!selected) return null;
+  const OwnerIcon = selected.personalOwnerId != null || selected.ownerSlot ? IoPersonOutline : IoPeopleOutline;
+  const details = (
+    <div className="min-w-0 border-l-[3px] pl-3 [overflow-wrap:anywhere]" style={{borderColor: scheduleLineColor(selected)}}>
+      {children}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-600">
+        {calendarType === 'DDAY' && <time dateTime={scheduleDate}>{scheduleDate}</time>}
+        <span className="flex min-w-0 items-center gap-1">
+          <OwnerIcon aria-hidden="true" size={14} className="shrink-0"/>
+          {selected.ownerNickname || '함께'}
+          {calendarType === 'CALENDAR' && selected.repeatCycle !== 'NONREPEAT' && <IoRepeat aria-label="반복" className="shrink-0"/>}
+        </span>
+      </div>
+    </div>
+  );
+
   return (
     <>
       {calendarType === 'CALENDAR' ? (
@@ -129,36 +145,20 @@ export const ScheduleItem = ({
             <span className="w-12 shrink-0 text-sm font-bold">{selected?.startTime || '종일'}
               {selected?.endTime && <span className="block text-xs font-normal text-gray-500">~ {selected.endTime}</span>}
             </span>
-            <div className="min-w-0 break-words">{children}
-              <span className="mt-1 flex items-center gap-1 text-xs text-gray-600">
-                <span className="h-2 w-2 rounded-full" style={{backgroundColor:scheduleColors[selected?.ownerSlot ?? 0]}}/>
-                {selected?.ownerNickname || '함께'}
-                {selected?.repeatCycle !== 'NONREPEAT' && <IoRepeat aria-label="반복"/>}
-              </span>
-            </div>
+            {details}
           </button>
           {memoryId && <ActionIconButton action="view" label="추억 보기" href={`/memory/${memoryId}`} />}
           {entry && <ActionIconButton {...entry} label={resume ? "이어서 쓰기" : entry.label} />}
         </div>
       ) : (
         <div
-          className='p-[16px] border-b border-b-[#9E9E9E] flex justify-between static'
+          className="mx-4 flex items-center gap-2 border-b border-gray-100 py-4"
           {...bind()}
         >
-          <div className='flex'>
-            <div>
-              {itemType !== 'NORMAL' ? (
-                <div className='me-[16px] bg-[#006BFF] w-[3px] h-[28px] rounded-[8px] inline-block'></div>
-              ) : (
-                <div className='me-[16px] bg-[#FFB300] w-[3px] h-[28px] rounded-[8px] inline-block'></div>
-              )}
-            </div>
-            <button type="button" className="inline-block text-left" onClick={() => { if (!longPressed && openButton !== 'Yes') clickSchedule(); }}>{children}</button>
-          </div>
-          <div className='inline-block ps-[4px]'>
-            {/* 디데이 페이지 & (고정 일정 or 새로 작성한 일정) => 남은 날짜 */}
-            <div className='text-2xl font-semibold w-[92px] text-end'>{scheduleCountdown(scheduleDate)}</div>
-          </div>
+          <button type="button" className="min-w-0 flex-1 text-left" onClick={() => { if (!longPressed && openButton !== 'Yes') clickSchedule(); }}>
+            {details}
+          </button>
+          <div className="shrink-0 whitespace-nowrap text-xl font-semibold">{scheduleCountdown(scheduleDate)}</div>
           {openButton === 'Yes' ? (
             <div
               className='z-20 absolute bg-gray-50 border border-gray-500 rounded-[8px]'

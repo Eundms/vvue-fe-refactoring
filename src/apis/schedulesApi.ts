@@ -10,7 +10,16 @@ export function stopsFor(schedule: ScheduleProps): PlannedStop[] {
   return schedule.plannedStops ?? (schedule.plannedPlaces ?? []).map(name => ({name}));
 }
 
-export const scheduleColors = ['#236fff','#36b7e6','#fa7ba4'];
+export const scheduleColors = ['#236fff', '#36B7E6', '#FA7BA4'];
+const scheduleLineColors = { special: '#006BFF', shared: '#FFB300' };
+
+export function scheduleLineColor(schedule: Pick<ScheduleProps, 'dateType' | 'ownerSlot'>) {
+  if (schedule.dateType !== 'NORMAL') return scheduleLineColors.special;
+  // ownerSlot identifies the same partner for both viewers.
+  const slot = schedule.ownerSlot;
+  return slot === 1 || slot === 2 ? scheduleColors[slot] : scheduleLineColors.shared;
+}
+
 export interface ScheduleProps {
   personalOwnerId?: number | null;
   ownerNickname?: string;
