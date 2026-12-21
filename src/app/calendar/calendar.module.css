@@ -3,11 +3,11 @@
   overflow-y: auto;
   overscroll-behavior-y: contain;
 }
-.daily { padding-bottom: 4rem; }
+.scheduleList { padding-bottom: 4rem; }
 
 /* On taller screens keep the month visible while the daily list scrolls. */
 @media (min-height: 640px) {
   .viewport { display: flex; flex-direction: column; }
   .viewport > :first-child { flex-shrink: 0; }
-  .daily { min-height: 0; overflow-y: auto; }
+  .scheduleList { min-height: 0; overflow-y: auto; }
 }

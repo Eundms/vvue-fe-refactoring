@@ -15,8 +15,6 @@ import { scheduleColors, getMonthScheduleApi } from 'apis/schedulesApi';
 export type bottomType = 'YES' | 'NO';
 
 interface IMainCalendarProps {
-  cycleButton?: React.ReactNode;
-  marker?: (day:string) => React.ReactNode;
   isProfile?: boolean;
   maxDate?: Date;
   bottomType: bottomType;
@@ -29,7 +27,7 @@ export default function MainCalendar({
   value,
   handleDateChange,
   isProfile,
-  maxDate, cycleButton, marker,
+  maxDate,
 }: IMainCalendarProps) {
   const selectedDate = moment(value).format('YYYY년 MM월 DD일');
 
@@ -78,20 +76,17 @@ export default function MainCalendar({
         // 바로 근접해있는 이전 또는 다음 달의 날짜 보이지 않기
         showNeighboringMonth={false}
         formatDay={(locale: any, date: any) => moment(date).format('DD')}
-        tileContent={({date,view}) => (
-          <>
+        tileContent={({date}) => (
           <div className="flex justify-center items-center gap-0.5 absoluteDiv">
             {monthList[moment(date).format('YYYY-MM-DD')]?.map(slot =>
               <span key={slot} className="h-1.5 w-1.5 rounded-full" style={{backgroundColor:scheduleColors[slot]}}/>
             ) ?? <div className="no-plan-dot"/>}
           </div>
-          {view === 'month' && marker?.(moment(date).format('YYYY-MM-DD'))}
-          </>
         )}
       />
       {bottomType === 'NO' ? (
-        <div className='flex items-center justify-between pe-4 text-[#424242] ps-[16px] py-[16px] border-b border-b-[#9E9E9E]'>
-          <FontSelector variant="label">{selectedDate}</FontSelector>{cycleButton}
+        <div className='text-[#424242] ps-[16px] py-[16px] border-b border-b-[#9E9E9E]'>
+          <FontSelector variant="label">{selectedDate}</FontSelector>
         </div>
       ) : null}
     </div>

@@ -13,7 +13,6 @@ import { PlanTitleText } from '@components/atoms/text/PlanTitleText';
 import Link from 'next/link';
 import AddButton from '@components/atoms/iconButtons/AddButton';
 import { getCalendarDayData } from 'apis/schedulesApi';
-import {useCycle} from './Cycle';
 import styles from './calendar.module.css';
 import { useSetAtom } from 'jotai';
 import { ScheduleAtom } from 'stores/schedule';
@@ -29,7 +28,6 @@ export default function Calendar() {
   const value = useMemo(() => calendarCell(requestedDate), [requestedDate]);
 
   const selectedDate = calendarDay(value);
-  const cycle = useCycle(selectedDate);
   const setScheduleMemory = useSetAtom(ScheduleAtom);
   useEffect(() => { setScheduleMemory(selectedDate); }, [selectedDate, setScheduleMemory]);
   const {data: day, error, mutate} = useSWR(['daily-schedules', selectedDate],
@@ -52,12 +50,10 @@ export default function Calendar() {
     <>
       <main className={styles.viewport}>
         <MainCalendar
-          marker={cycle.marker} cycleButton={cycle.button}
           bottomType='NO'
           value={value}
           handleDateChange={handleDateChange}
         ></MainCalendar>
-        <div className={styles.daily}>
         {error ? <ActionButton variant="quiet" className="mx-4 my-5" onClick={() => void mutate()}>일정을 다시 불러오기</ActionButton>
         : !nowScheduleList ? <ScheduleListSkeleton label="선택한 날짜의 일정을 불러오는 중" />
         : nowScheduleList.length === 0 ? (
@@ -77,7 +73,6 @@ export default function Calendar() {
             </ScheduleItem>;
           })}
         </div>}
-        {cycle.detail}
         {archived.length > 0 && <section aria-label="삭제된 일정의 추억" className="mx-4 my-4 rounded-2xl bg-white p-4">
           <h2 className="vvue-type-label text-navy-900">삭제된 일정의 추억</h2>
           {archived.map(visit => <Link key={visit.memoryId} href={`/memory/${visit.memoryId}`}
@@ -85,9 +80,7 @@ export default function Calendar() {
             {visit.scheduleName}<span aria-hidden="true">→</span>
           </Link>)}
         </section>}
-        </div>
       </main>
-      {cycle.dialog}
       {nowScheduleList && nowScheduleList.length > 0 && <div className='absolute bottom-20 right-2'>
         <Link href={{
           pathname: '/d-day/create',
