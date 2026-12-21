@@ -3,6 +3,7 @@ import { ActionLink } from '@components/atoms/button/ActionButton';
 import {useParams} from 'next/navigation';
 import {IoPencilOutline} from 'react-icons/io5';
 
+import {getUserInfoApi} from 'apis/userApi';
 import Loading from '@components/atoms/loading/Loading';
 import ScheduleUnavailable from '@components/ScheduleUnavailable';
 import ActionIconButton from '@components/atoms/button/ActionIconButton';
@@ -18,7 +19,7 @@ import {getCalendarDayData, getEachScheduleApi, stopsFor} from 'apis/schedulesAp
 
 export default function ScheduleDetail() {
   const [deleting,setDeleting] = useState(false);
-  const params = useParams<{id: string}>();
+  const params = useParams();
   const date = useSearchParams().get('date');
   const {data, isLoading, isValidating, mutate} = useSWR(['schedule-detail',params.id,date], () => getEachScheduleApi(Number(params.id),date), {revalidateOnMount:true, dedupingInterval:0});
   const stops = useMemo(() => data?.id ? stopsFor(data) : [], [data]);
@@ -27,6 +28,8 @@ export default function ScheduleDetail() {
     () => getCalendarDayData(visitDate!));
   const visit = day?.schedules.find(visit =>
     visit.scheduleResDto.id === data?.id && visit.scheduleResDto.curDate === visitDate);
+  const {data: viewer} = useSWR(data?.personalOwnerId ? 'myInfo' : null, getUserInfoApi);
+  const canEdit = data?.personalOwnerId == null || data.personalOwnerId === viewer?.data.id;
   const entry=memoryEntry(visit);
   const resume=useDraftLabel(visit);
   if (isLoading || (!data?.id && isValidating)) return <Loading label="일정을 불러오는 중이에요." />;
@@ -35,22 +38,22 @@ export default function ScheduleDetail() {
   return <main className="vvue-scroll h-full overflow-y-auto bg-white px-4 py-5">
     <header className="mb-5 flex items-start justify-between gap-3">
       <div><h1 className="break-words text-navy-900 vvue-type-title">{data.scheduleName}</h1>
-        <p className="mt-1 text-sm text-[#687282]"><time>{date || data.scheduleDate}</time> · {cycle}</p>
+        <p className="mt-1 text-sm text-[#687282]"><time>{date || data.scheduleDate}</time> · {cycle}{data.ownerNickname && ' · '+data.ownerNickname}</p>
         {entry && <ActionLink variant="quiet" className="-ml-4 mt-1" href={entry.href}>
           <IoPencilOutline aria-hidden="true" size={16}/>{resume ? "이어서 쓰기" : entry.label}
         </ActionLink>}
       </div>
-      <div className="flex">
+      {canEdit && <div className="flex">
       <ActionIconButton action="edit" label="일정 수정" href={`/d-day/${data.id}/edit`} />
       {data.dateType === 'NORMAL' && <ActionIconButton action="delete" label="일정 삭제" onClick={()=>setDeleting(true)} />}
-      </div>
+      </div>}
     </header>
     {deleting && <ScheduleDeleteDialog id={data.id} repeating={data.repeatCycle !== 'NONREPEAT'} onClose={()=>setDeleting(false)}
       onDeleted={()=>window.location.replace('/calendar?date='+encodeURIComponent(date || data.scheduleDate))}/>}
     <section aria-labelledby="planned-heading">
       <div className="mb-2 flex items-center justify-between gap-3">
         <h2 id="planned-heading" className="vvue-type-section">방문 예정 장소</h2>
-        {visitDate && data.repeatCycle !== 'NONREPEAT' && (
+        {canEdit && visitDate && data.repeatCycle !== 'NONREPEAT' && (
           <ActionLink variant="quiet" href={`/d-day/${data.id}/edit?date=${encodeURIComponent(visitDate)}`}>
             이날 장소 수정
           </ActionLink>
