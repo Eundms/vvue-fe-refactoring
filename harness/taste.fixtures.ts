@@ -137,7 +137,7 @@ export const test = base.extend<{api: ReturnType<typeof fixtures>}>({
               content: {title: '둘의 답', body: '구름도 답했어요. 같이 볼까요?', image: ''}}] : []),
             {id: 9, notificationType: 'TASTE', receiverId: user.id,
             data: {targetPath: currentPath}, createdAt: current.issuedAt, isRead: api.read,
-            content: {title: '둘만의 질문', body: current.question.prompt, image: ''}}],
+            content: {title: '', body: current.question.prompt, image: ''}}],
           hasNext: false, lastCursorId: 9,
         });
         case 'GET /notify/read/10':

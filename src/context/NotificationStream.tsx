@@ -5,6 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { EventSourcePolyfill } from 'event-source-polyfill';
 import { toast } from 'react-toastify';
 import axios from 'apis';
+import {getAllNotificationApi} from 'apis/notificationApi';
 
 export default function NotificationStream() {
   const queries = useQueryClient();
@@ -13,6 +14,20 @@ export default function NotificationStream() {
     let stream: EventSourcePolyfill | undefined;
     let token: string | null = null;
     let latest: string | undefined;
+    async function announce(id: string, source: EventSourcePolyfill) {
+      // The stream carries only the latest inbox ID. Never show text from another session.
+      const page = await getAllNotificationApi({size: 1}).catch(() => null);
+      if (stream !== source || token !== localStorage.getItem('accessToken') || id !== latest) return;
+      const item = page?.vvueNotificationResDtoList[0];
+      if (item?.notificationType === 'TASTE' && String(item.id) === id) {
+        // The home dialog and inbox already display the question.
+        if (location.pathname !== '/main' && location.pathname !== '/notification') {
+          toast(item.content.body);
+        }
+        return;
+      }
+      toast('새 알림이 도착했어요.');
+    }
     function syncSession() {
       const current = localStorage.getItem('accessToken');
       if (current === token) return;
@@ -30,7 +45,7 @@ export default function NotificationStream() {
         if (current !== localStorage.getItem('accessToken')) return;
         const id = (event as MessageEvent<string>).data;
         if (id === latest) return;
-        if (latest !== undefined) toast('새 알림이 도착했어요.');
+        if (latest !== undefined) void announce(id, source);
         latest = id;
         window.dispatchEvent(new Event('vvue:mail'));
         window.dispatchEvent(new Event('vvue:taste'));
@@ -55,6 +70,7 @@ export default function NotificationStream() {
       window.clearInterval(timer);
       window.removeEventListener('storage', syncSession);
       stream?.close();
+      stream = undefined;
     };
   }, [queries]);
 
