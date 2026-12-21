@@ -135,7 +135,8 @@ export default function MemoryEditor({occurrenceId, scheduleId, scheduleName, sc
         try { await draftTransaction(draftSession.db,'readwrite',store=>store.delete(draftSession.key)); }
         catch { toast.warn('추억은 저장했지만 이 기기의 초안을 지우지 못했어요.'); }
       }
-      if (memory) await mutate(String(id));
+      // A second writer returns to a previously cached shared detail.
+      await mutate(String(id));
       toast.success(memory ? '추억을 수정했어요.' : '추억을 작성했어요.');
       router.replace('/memory/' + id);
     } catch {

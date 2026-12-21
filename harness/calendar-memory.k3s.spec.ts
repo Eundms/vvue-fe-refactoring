@@ -59,6 +59,7 @@ test('달력에서 같은 날의 추억을 두 사람이 작성하고 각자 기
   const title = '달력 추억 ' + randomUUID().slice(0, 8);
   const date = new Date(Date.now() - 2 * 86400000).toISOString().slice(0, 10);
   const {create, checkEditor, fill, save} = calendarVisit(title, date);
+  let memoryPath: string | undefined;
   let scheduleId: number | undefined;
   try {
     await login(page, 'sky');
@@ -68,16 +69,34 @@ test('달력에서 같은 날의 추억을 두 사람이 작성하고 각자 기
       scheduleName:title, scheduleDate:date, repeatCycle:'NONREPEAT', plannedStops:[{name:'서울숲'}],
     })).scheduleId;
     const path = await create(page, '첫 기록', 4);
+    memoryPath = path;
+    const original = await api(page, path, 'GET');
     await checkEditor(page, path, '첫 기록', 4);
     await peer.goto('/calendar?date=' + date);
     const visit = peer.getByRole('button', {name:new RegExp(title)}).locator('..');
     await visit.getByRole('link', {name:'추억 보기', exact:true}).tap();
     await expect(peer).toHaveURL(new URL(path, peer.url()).href);
-    expect(await create(peer, '두 번째 기록', 5)).toBe(path);
+    await expect(peer.getByRole('link', {name:'내 추억 수정'})).toHaveCount(0);
+    await peer.getByRole('link', {name:'추억 남기기', exact:true}).tap();
+    await expect(peer).toHaveURL(/\/memory\/create\?/);
+    expect(new URL(peer.url()).searchParams.get('scheduleDate')).toBe(date);
+    expect(new URL(peer.url()).searchParams.get('scheduleId')).toBe(String(scheduleId));
+    await expect(peer.getByLabel('나의 한마디')).toHaveValue('');
+    await expect(peer.getByLabel('이곳에서의 추억')).toHaveValue('');
+    await fill(peer, '두 번째 기록');
+    await peer.getByLabel('5점', {exact:true}).check();
+    await peer.getByLabel('이날의 대표 사진 선택').setInputFiles(join(__dirname, '../public/images/icon-192x192.png'));
+    expect(await save(peer)).toBe(path);
+    await expect(peer.getByRole('link', {name:'내 추억 수정'})).toBeVisible();
+    await expect(peer.getByRole('link', {name:'추억 남기기'})).toHaveCount(0);
 
     await checkEditor(peer, path, '두 번째 기록', 5);
     await fill(peer, '두 번째 수정');
     expect(await save(peer)).toBe(path);
+    const updated = await api(page, path, 'GET');
+    expect(updated.userMemories).toContainEqual(original.userMemories[0]);
+    expect(updated.placeMemories.flatMap((row: {comments:unknown[]}) => row.comments))
+      .toContainEqual(original.placeMemories[0].comments[0]);
     await checkEditor(page, path, '첫 기록', 4);
     await fill(page, '첫 수정');
     expect(await save(page)).toBe(path);
@@ -86,6 +105,7 @@ test('달력에서 같은 날의 추억을 두 사람이 작성하고 각자 기
     await checkEditor(page, path, '첫 수정', 4);
   } finally {
     try {
+      if (memoryPath) await api(page, memoryPath, 'DELETE');
       if (scheduleId) await api(page, '/schedules/' + scheduleId, 'DELETE');
     } finally {
       await peer.context().close();
@@ -100,6 +120,7 @@ test('반복 일정의 추억 버튼과 편집 내용은 작성자와 회차별�
   const nextDate = '2025-02-15';
   const first = calendarVisit(title, firstDate);
   const next = calendarVisit(title, nextDate);
+  const created: [Page,string][] = [];
   let scheduleId: number | undefined;
   try {
     await login(page, 'sky');
@@ -107,10 +128,13 @@ test('반복 일정의 추억 버튼과 편집 내용은 작성자와 회차별�
     scheduleId = (await api(page, '/schedules', 'POST', {
       scheduleName:title, scheduleDate:firstDate, repeatCycle:'MONTHLY', plannedStops:[{name:'서울숲'}],
     })).scheduleId;
-    // Planned stops belong to one occurrence, so seed both dates used by openBlank.
-    await api(page, '/schedules/'+scheduleId+'/visits/'+nextDate, 'PUT', {plannedStops:[{name:'서울숲'}]});
+    await api(page, '/schedules/' + scheduleId + '/visits/' + nextDate, 'PUT', {
+      plannedStops:[{name:'서울숲'}],
+    });
     const firstPath = await first.create(page, '첫 회차', 4);
+    created.push([page,firstPath]);
     const nextPath = await next.create(peer, '다음 회차', 5);
+    created.push([peer,nextPath]);
     expect(firstPath).not.toBe(nextPath);
     const secondRecord = () => api(peer, nextPath, 'GET');
     const before = await secondRecord();
@@ -129,6 +153,7 @@ test('반복 일정의 추억 버튼과 편집 내용은 작성자와 회차별�
     expect(await secondRecord()).toEqual(before);
   } finally {
     try {
+      for (const [owner,path] of created) await api(owner, path, 'DELETE');
       if (scheduleId) await api(page, '/schedules/' + scheduleId, 'DELETE');
     } finally {
       await peer.context().close();
@@ -202,7 +227,7 @@ test('당일 반복 일정은 달력과 상세에서 같은 회차에 추억을 
   try {
     await page.goto('/calendar?date=' + date);
     const schedule = page.getByRole('button', {name:new RegExp(title)});
-    const cardLink = schedule.locator('../..').getByRole('link', {name:'추억 남기기'});
+    const cardLink = schedule.locator('..').getByRole('link', {name:'추억 남기기'});
     await expect(cardLink).toBeVisible();
     const href = await cardLink.getAttribute('href');
     await schedule.tap();
@@ -217,7 +242,7 @@ test('당일 반복 일정은 달력과 상세에서 같은 회차에 추억을 
     memoryPath = new URL(page.url()).pathname;
     expect((await api(page, memoryPath, 'GET')).scheduleInfo.date).toBe(date);
     await page.goto('/calendar?date=' + date);
-    await expect(schedule.locator('../..').getByRole('link', {name:'추억 보기'})).toHaveAttribute('href', memoryPath);
+    await expect(schedule.locator('..').getByRole('link', {name:'추억 보기'})).toHaveAttribute('href', memoryPath);
     await page.goto('/d-day/' + scheduleId + '?date=' + start);
     await expect(page.getByRole('link', {name:'추억 남기기'})).toBeVisible();
   } finally {

@@ -10,14 +10,20 @@ import {IoStar} from 'react-icons/io5';
 import VisitMap from '@components/VisitMap';
 import ImageCarousel from '@components/atoms/carousel/ImageCarousel';
 import ImageView from '@components/atoms/image/ImageView';
+import {getCalendarDayData} from 'apis/schedulesApi';
+import {memoryEntry} from 'utils/memoryEntry';
 import {getUserInfoApi} from 'apis/userApi';
 import {dayMoods, getEachMemoryApi} from 'apis/memoryApi';
 import {headerMemoryAtom} from 'stores/headerStore';
 
+function validId(id?: number): id is number {
+  return id != null && Number.isSafeInteger(id) && id > 0;
+}
+
 export default function DetailMemoryPage() {
   const router=useRouter();
   const id = usePathname().split('/')[2];
-  const {data: viewer} = useSWR('myInfo', getUserInfoApi);
+  const {data: viewer, error: viewerError, mutate: refreshViewer} = useSWR('myInfo', getUserInfoApi);
   const {data} = useSWR(id, () => getEachMemoryApi(Number(id)));
   const [selectedCard, setSelectedCard] = useState('');
   const setHeader = useSetAtom(headerMemoryAtom);
@@ -29,11 +35,24 @@ export default function DetailMemoryPage() {
       ? {name:place.placeName, lat, lng} : {name:place.placeName};
   }), [data?.placeMemories]);
   const cardId = (placeId: string) => `memory-${id}-place-${placeId}`;
-  const viewerId = viewer?.data.id;
-  const canEdit = viewerId !== undefined && (
-    data?.userMemories?.some(entry => entry.user.id === viewerId) ||
-    data?.placeMemories?.some(({comments}) => comments.some(entry => entry.user.id === viewerId))
+  const viewerId = viewer?.data?.id;
+  const viewerFailed = viewerError || (viewer && !validId(viewerId));
+  const canEdit = validId(viewerId) && data?.userMemories?.some(entry => entry.user.id === viewerId);
+  const schedule = data?.scheduleInfo;
+  // Deleted schedules can still have album entries. Check the exact active visit before adding.
+  const visitKey = data && schedule && validId(viewerId) && !viewerError && !canEdit && !data?.letterSender &&
+    validId(data.id) && data.id === Number(id) && validId(schedule.id) && schedule.date
+    ? {type:'memory-visit', viewerId, memoryId:data.id, scheduleId:schedule.id, date:schedule.date}
+    : null;
+  const {data: day, error: visitError, mutate: refreshVisit} = useSWR(
+    visitKey, ({date}) => getCalendarDayData(date)
   );
+  const visit = !visitError ? day?.schedules.find(v => v.wroteMemory === false &&
+    v.memoryId === data?.id && v.scheduleResDto.id === schedule?.id &&
+    v.scheduleResDto.curDate === schedule?.date) : undefined;
+  const entry = canEdit
+    ? {action:'edit' as const, label:'내 추억 수정', href:`/memory/${id}/edit`}
+    : memoryEntry(visit);
 
   function selectStop(index: number) {
     const place = data?.placeMemories[index]?.place;
@@ -52,7 +71,9 @@ export default function DetailMemoryPage() {
       <section aria-labelledby="day-notes" className="my-4">
         <div className="mb-2 flex items-center justify-between gap-3">
           <h2 id="day-notes" className="vvue-type-section">우리의 하루, 서로의 한마디</h2>
-          {canEdit && <ActionIconButton action="edit" label="내 추억 수정" href={`/memory/${id}/edit`} />}
+          {entry ? <ActionIconButton {...entry} /> : (viewerFailed || visitError) &&
+            <ActionIconButton action="reload" label="작성 권한 다시 확인"
+              onClick={() => void (viewerFailed ? refreshViewer() : refreshVisit())} />}
         </div>
         <div className="space-y-2">
           {data?.userMemories?.map(entry => (
