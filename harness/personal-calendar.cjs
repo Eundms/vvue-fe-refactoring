@@ -3,18 +3,22 @@ const { chromium } = require("playwright");
 const sharp = require("sharp");
 const fs = require("fs");
 const assert = require("node:assert/strict");
-const out = "../../outputs/calendar-jarvis/";
+const out = "../../outputs/calendar-evidence/";
 async function run() {
   fs.mkdirSync(out, { recursive: true });
   const browser = await chromium.launch();
   try {
-    for (const day of [22, 21, 25, 26, 20]) {
+    for (const day of [7, 31, 22, 21, 25, 26, 20]) {
       const date =
-        day === 26
+        day === 7
+          ? "2026-12-22"
+          : day === 31
+          ? "2027-01-22"
+          : day === 26
           ? "2027-02-20"
           : "2027-01-" + (day === 25 ? 24 : day === 22 ? 21 : day);
       const shots = [];
-      for (const id of day === 20 ? [1] : [1, 2]) {
+      for (const id of [7, 31, 20].includes(day) ? [1] : [1, 2]) {
         const page = await browser.newPage({
           viewport: { width: 390, height: 844 },
           isMobile: true,
@@ -33,7 +37,9 @@ async function run() {
         );
         let data = JSON.parse(
           fs.readFileSync(
-            "../cycle-api/build/cycle/" + id + "-" + day + ".json"
+            day === 7
+              ? "../cycle-api/build/cycle/december.json"
+              : "../cycle-api/build/cycle/" + id + "-" + day + ".json"
           )
         );
         const schedules = (
@@ -130,6 +136,93 @@ async function run() {
         assert.equal(await flower.count(), id === 1 ? 1 : 0);
         const marks = page.locator("main .personal-dates");
         assert.equal(await marks.count(), 0);
+        if (day === 7 || day === 31) {
+          await flower.tap();
+          const panel = page.getByRole("dialog", { name: "개인 기록" });
+          const summary = panel.locator('[class*="_summary"] b');
+          await summary.first().waitFor();
+          if (day === 7) {
+            assert.deepEqual(await summary.allTextContents(), [
+              "12월 7일 – 11일",
+              "1월 4일 – 8일",
+              "12월 15일 – 20일",
+              "12월 20일 (일)",
+            ]);
+            assert.deepEqual(
+              await panel.locator('[class*="_window"] abbr').allTextContents(),
+              ["15", "16", "17", "18", "19"]
+            );
+            assert.equal(
+              await panel.locator('[class*="_reference"] abbr').textContent(),
+              "20"
+            );
+            await shot("december");
+            await panel
+              .locator(".react-calendar__navigation__next-button")
+              .tap();
+            await pause();
+            assert.match(await summary.last().textContent(), /1월 17일/);
+            await panel
+              .locator(".react-calendar__navigation__prev-button")
+              .tap();
+            await pause();
+            assert.match(await summary.last().textContent(), /12월 20일/);
+          } else {
+            assert.equal(await summary.last().textContent(), "—");
+            await panel.getByText(/예측하기 어려워요/).waitFor();
+            assert.equal(await summary.nth(1).textContent(), "2월 12일 – 21일");
+            await shot("variable");
+            await click("설정");
+            assert.equal(
+              await page
+                .getByLabel("평균 생리 주기", { exact: true })
+                .inputValue(),
+              "30"
+            );
+            assert.equal(
+              await page
+                .getByLabel("평균 생리 기간", { exact: true })
+                .inputValue(),
+              "6"
+            );
+            await shot("automatic");
+            await click("평균 생리 주기 하루 늘리기");
+            await click("평균 생리 주기 하루 늘리기");
+            await shot("adjusted");
+            assert.equal(
+              await page
+                .getByLabel("평균 생리 주기", { exact: true })
+                .inputValue(),
+              "32"
+            );
+            await click("평균 생리 주기 자동으로 복원");
+            assert.equal(
+              await page
+                .getByLabel("평균 생리 주기", { exact: true })
+                .inputValue(),
+              "30"
+            );
+            await page.getByLabel("평균 생리 기간", { exact: true }).fill("4");
+            await click("평균 생리 기간 자동으로 복원");
+            await click("평균 생리 주기 하루 줄이기");
+            await click("평균 생리 주기 하루 줄이기");
+            assert.equal(
+              await page
+                .getByLabel("평균 생리 주기", { exact: true })
+                .inputValue(),
+              "28"
+            );
+            await click("저장하기");
+            await panel.waitFor({ state: "detached" });
+            assert.deepEqual(put.automatic, {
+              interval: false,
+              duration: true,
+            });
+            assert.equal(put.interval, 28);
+          }
+          await page.close();
+          continue;
+        }
         if (day === 22 && id === 1) {
           shots.push(await shot("home"));
           await flower.tap();
@@ -322,7 +415,7 @@ async function run() {
         shots.push(await shot());
         await page.close();
       }
-      if (day !== 20)
+      if (shots.length === 2)
         await sharp({
           create: {
             width: 796,

@@ -20,6 +20,7 @@ import {
   range,
   labels,
   short,
+  shift,
   type View,
   type Layer,
   type Edit,
@@ -89,6 +90,7 @@ function Panel({
   close,
 }: Props & { close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const [month, setMonth] = useState(selected.slice(0, 7));
   const [info, setInfo] = useState(false);
   const [day, setDay] = useState(selected);
   const [editing, setEditing] = useState<"dates" | "settings" | null>(null);
@@ -98,10 +100,35 @@ function Panel({
   const next =
     personal.periods?.find((p) => covers(p, day, today)) ||
     personal.periods?.[0];
-  const windowIndex =
-    personal.fertile?.findIndex((p) => covers(p, day, today)) ?? -1;
-  const index = Math.max(0, windowIndex);
-  const reference = personal.ovulation?.[index];
+  const windows = personal.fertile ?? [];
+  const selectedWindow = day.startsWith(month)
+    ? windows.find((p) => covers(p, day, today))
+    : undefined;
+  const inMonth = windows.filter(
+    (p) => p.end?.startsWith(month) || p.start.startsWith(month)
+  );
+  const fertile =
+    selectedWindow ??
+    inMonth.find((p) => p.end && p.end >= day) ??
+    inMonth.at(-1);
+  const reference = fertile?.end;
+  const history = view.history;
+  const auto =
+    mine.automatic?.interval && history && history.cycles > 0
+      ? history
+      : undefined;
+  const variable = history?.variable;
+  const unavailable = latest && !personal.periods?.length;
+  const startRange =
+    latest && auto && variable && auto.shortest !== auto.longest && !unavailable
+      ? {
+          start: shift(latest.start, auto.shortest),
+          end: shift(latest.start, auto.longest),
+        }
+      : undefined;
+  const showRange = startRange && startRange.end >= today;
+  const limited =
+    variable || (!auto && (mine.interval < 21 || mine.interval > 35));
   const tile = dayStyle(personal, today);
   useEffect(() => {
     ref.current?.showModal();
@@ -132,9 +159,9 @@ function Panel({
       </header>
       <div className={styles.content}>
         <div id="personal-info" hidden={!info} className={styles.info}>
-          예정일은 최근 시작일과 평균 간격으로 계산해요. 예상 배란일은 예정
-          시작일 14일 전, 예상 가임기는 그날까지 6일간이에요. 실제와 다를 수
-          있어 피임 기준으로 사용할 수 없어요.
+          생리 시작일이 주기 1일째예요. 28일 주기라면 14일째를 배란일로, 그날과
+          앞선 5일을 가임기로 예상해요. 실제 날짜는 달라질 수 있어요. 피임
+          기준으로 사용하지 마세요.
         </div>
         <section className={styles.box}>
           <Calendar
@@ -146,7 +173,14 @@ function Panel({
             prev2Label={null}
             showNeighboringMonth={false}
             formatDay={(_, d) => String(d.getDate())}
-            onClickDay={(d) => setDay(calendarDay(d))}
+            onActiveStartDateChange={({ activeStartDate }) => {
+              if (activeStartDate)
+                setMonth(calendarDay(activeStartDate).slice(0, 7));
+            }}
+            onClickDay={(d) => {
+              setDay(calendarDay(d));
+              setMonth(calendarDay(d).slice(0, 7));
+            }}
             tileClassName={({ date, view }) =>
               view === "month" ? tile(date) : null
             }
@@ -156,10 +190,11 @@ function Panel({
               생리 기간<b>{range(hit || latest)}</b>
             </div>
             <div>
-              다음 생리 예정일<b>{range(next)}</b>
+              {showRange ? "예상 시작일 범위" : "다음 생리 예정일"}
+              <b>{range(showRange ? startRange : next)}</b>
             </div>
             <div>
-              예상 가임기<b>{range(personal.fertile?.[index])}</b>
+              예상 가임기<b>{range(fertile)}</b>
             </div>
             <div>
               예상 배란일
@@ -173,6 +208,19 @@ function Panel({
               </b>
             </div>
           </div>
+          {unavailable ? (
+            <p className={styles.caution}>
+              기록 간격과 생리 기간을 확인해 주세요. 지금은 예상일을 계산하기
+              어려워요.
+            </p>
+          ) : limited && latest ? (
+            <p className={styles.caution}>
+              {showRange &&
+                "최근 가장 짧은 주기와 긴 주기로 시작일 범위를 표시했어요. "}
+              {variable ? "최근 기록으로는" : "설정한 주기로는"} 가임기와
+              배란일을 예측하기 어려워요.
+            </p>
+          ) : null}
         </section>
         <div className={styles.actions}>
           <ActionButton
@@ -194,6 +242,7 @@ function Panel({
         <Editor
           settings={editing === "settings"}
           mine={mine}
+          history={history}
           day={day}
           today={today}
           mode={mode}
@@ -209,7 +258,13 @@ function Panel({
   );
 }
 
+const averages = [
+  { field: "duration", label: "평균 생리 기간", min: 1, max: 364 },
+  { field: "interval", label: "평균 생리 주기", min: 15, max: 365 },
+] as const;
+
 function Editor({
+  history,
   settings,
   mine,
   day,
@@ -218,6 +273,7 @@ function Editor({
   cancel,
   commit,
 }: {
+  history?: View["history"];
   mine: Edit;
   day: string;
   today: string;
@@ -241,6 +297,18 @@ function Editor({
   const [start, setStart] = useState(initial?.start || newStart);
   const [end, setEnd] = useState(initial?.end || "");
   const [active, setActive] = useState(!initial?.end);
+  const [adjustments, setAdjustments] = useState({
+    interval: mine.automatic?.interval ? null : String(mine.interval),
+    duration: mine.automatic?.duration ? null : String(mine.duration),
+  });
+  const automatic = {
+    interval: adjustments.interval === null,
+    duration: adjustments.duration === null,
+  };
+  const means = {
+    interval: history?.interval || 28,
+    duration: history?.duration || 5,
+  };
   const [share, setShare] = useState(mine.share);
   const [display, setDisplay] = useState(mode);
   const [error, setError] = useState("");
@@ -259,13 +327,15 @@ function Editor({
       <form
         onSubmit={async (e) => {
           e.preventDefault();
-          const form = new FormData(e.currentTarget);
-          const interval = settings
-              ? Number(form.get("interval"))
-              : mine.interval,
-            duration = settings ? Number(form.get("duration")) : mine.duration;
-          if (duration >= interval)
-            return setError("지속 기간은 시작 간격보다 짧아야 해요.");
+          const interval = Number(adjustments.interval ?? 28);
+          const duration = Number(adjustments.duration ?? 5);
+          if (
+            settings &&
+            (adjustments.interval !== null || adjustments.duration !== null) &&
+            Number(adjustments.duration ?? means.duration) >=
+              Number(adjustments.interval ?? means.interval)
+          )
+            return setError("생리 기간은 주기보다 짧아야 해요.");
           if (share && !Object.values(share).some(Boolean))
             return setError("공유할 항목을 선택해 주세요.");
           if (!settings && !start) return setError("시작일을 입력해 주세요.");
@@ -284,7 +354,7 @@ function Editor({
           setBusy(true);
           const result = await api.put<View>(
             "/cycle",
-            { ...mine, records, share, interval, duration },
+            { ...mine, records, share, interval, duration, automatic },
             { timeout: 15000 }
           );
           setBusy(false);
@@ -393,32 +463,83 @@ function Editor({
           )}
           {settings && (
             <>
-              <label>
-                평균 지속 기간
-                <input
-                  aria-label="평균 지속 기간"
-                  name="duration"
-                  type="number"
-                  min="1"
-                  max="364"
-                  required
-                  defaultValue={mine.duration}
-                />
-                일
-              </label>
-              <label>
-                평균 시작 간격
-                <input
-                  aria-label="평균 시작 간격"
-                  name="interval"
-                  type="number"
-                  min="15"
-                  max="365"
-                  required
-                  defaultValue={mine.interval}
-                />
-                일
-              </label>
+              {averages.map(({ field, label, min, max }) => {
+                const auto = automatic[field];
+                const mean = means[field];
+                const value = adjustments[field] ?? String(mean);
+                const count =
+                  field === "interval" ? history?.cycles : history?.completed;
+                const change = (v: string | null) =>
+                  setAdjustments((prev) => ({ ...prev, [field]: v }));
+                const step = (delta: number) =>
+                  change(
+                    String(
+                      Math.max(
+                        min,
+                        Math.min(max, Number(value || mean) + delta)
+                      )
+                    )
+                  );
+                return (
+                  <div className={styles.average} key={field}>
+                    <div>
+                      <label htmlFor={"average-" + field}>{label}</label>
+                      {auto ? (
+                        <small>
+                          {count
+                            ? "자동 · 최근 " +
+                              count +
+                              (field === "interval" ? "개 주기" : "건")
+                            : "자동 · 기본값"}
+                        </small>
+                      ) : (
+                        history && (
+                          <button
+                            className={styles.restore}
+                            type="button"
+                            aria-label={label + " 자동으로 복원"}
+                            onClick={() => change(null)}
+                          >
+                            자동 {mean}일로 복원
+                          </button>
+                        )
+                      )}
+                    </div>
+                    <div className={styles.stepper}>
+                      <button
+                        type="button"
+                        aria-label={label + " 하루 줄이기"}
+                        onClick={() => step(-1)}
+                        disabled={Number(value) <= min}
+                      >
+                        −
+                      </button>
+                      <div>
+                        <input
+                          id={"average-" + field}
+                          type="number"
+                          inputMode="numeric"
+                          min={auto ? undefined : min}
+                          max={auto ? undefined : max}
+                          required
+                          value={value}
+                          onFocus={(e) => e.currentTarget.select()}
+                          onChange={(e) => change(e.target.value)}
+                        />
+                        일
+                      </div>
+                      <button
+                        type="button"
+                        aria-label={label + " 하루 늘리기"}
+                        onClick={() => step(1)}
+                        disabled={Number(value) >= max}
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
               <SettingSwitch
                 label="내 달력에 표시"
                 checked={display === "personal"}
