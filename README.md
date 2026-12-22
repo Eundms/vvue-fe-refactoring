@@ -14,9 +14,11 @@ pnpm dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-## Vercel 배포
+## 배포
 
-### 추억 지도 회귀 테스트
+서울 운영 배포는 Jenkins와 Argo CD에서 진행한다. 모든 브랜치의 Vercel Git 자동 배포는 `vercel.json`에서 꺼 두었다.
+
+## 추억 지도 회귀 테스트
 
 Node 22에서 `npm ci --legacy-peer-deps`로 설치한다. `npx playwright install chromium` 후 `npm run harness`를 실행하면 Storybook의 지도 화면을 모바일 크기로 검증한다. 로컬 Chrome을 사용하려면 `VVUE_BROWSER_CHANNEL=chrome`을 설정한다. 테스트 결과는 `harness/harness-results/`에 생성된다.
 
