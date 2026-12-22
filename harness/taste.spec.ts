@@ -361,3 +361,33 @@ test('KAN-164 생일에서 막은 미래 날짜를 결혼기념일에서는 선�
   await day.click();
   await expect(button(page, '결혼기념일 · 2026-12-26')).toBeVisible();
 });
+
+test('KAN-265 프로필 아래 제목 줄 없이 앨범과 빈 상태를 표시한다', async ({page, api}) => {
+  await page.goto('/myvvue');
+  await expect(page.getByText('추억 없음', {exact:true})).toBeVisible();
+  const heading = page.getByRole('heading', {name:'앨범', exact:true});
+  await expect(heading).toHaveCSS('position', 'absolute');
+  await expect(heading).toHaveCSS('height', '1px');
+
+  await page.route('**/back/api/memory?*', route => route.fulfill({json:{
+    allMemories: [1, 2, 3].map(id => ({
+      scheduleMemoryId: id, scheduleName: '산책 '+id, scheduleDate: '2026-12-0'+(4-id),
+      pictureUrl: '/back/api/pictures/content/'+id,
+    })),
+    hasNext: false,
+  }}));
+  await page.route('**/back/api/pictures/content/*', route => route.fulfill({
+    contentType:'image/svg+xml',
+    body:'<svg xmlns="http://www.w3.org/2000/svg" width="240" height="120"><rect width="240" height="120" fill="#58a"/></svg>',
+  }));
+  await page.reload();
+  const photos = page.getByRole('img', {name:/^산책 /});
+  await expect(photos).toHaveCount(3);
+  await expect(photos.last()).toHaveCSS('opacity', '1');
+  const boxes = await photos.evaluateAll(images => images.map(img => img.getBoundingClientRect().toJSON()));
+  for (const box of boxes) {
+    expect(box.top).toBe(boxes[0].top);
+    expect(Math.abs(box.width-box.height)).toBeLessThan(1);
+  }
+  expect(boxes[2].right).toBeCloseTo(page.viewportSize()!.width, 0);
+});
