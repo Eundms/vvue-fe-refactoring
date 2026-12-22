@@ -71,3 +71,38 @@ test('장소 패널이 화면 하단 전체 너비를 쓰고 본문 스크롤과
   await page.keyboard.press('Escape');
   await expect(trigger).toBeFocused();
 });
+
+test('기간과 한마디로 방문을 좁히고 잠긴 기록은 검색과 사진에서 제외한다',async ({page})=>{
+  await page.goto(story('mixed'));
+  const rows=page.getByRole('list').getByRole('button');
+  await expect(rows.first()).toContainText('카페');
+  await page.getByLabel('장소 정렬').selectOption('count');
+  await expect(rows.first()).toContainText('서울숲');
+  await expect(rows.first()).toContainText('2번 방문');
+  await expect(rows.last().locator('img')).toHaveCount(0);
+  await page.getByRole('searchbox').fill('03-01 후기');
+  await expect(rows).toHaveCount(0);
+  await page.getByRole('searchbox').fill('바다의');
+  await expect(rows).toHaveCount(2);
+  await page.getByLabel('방문 기간').selectOption('2025-04');
+  await expect(rows).toHaveCount(1);
+  await rows.click();
+  await expect(page.getByRole('article')).toHaveCount(1);
+  await expect(page.getByRole('article').locator('time')).toHaveText('2025-04-01');
+});
+
+test('지도 아래 손잡이로 목록을 펼치고 줄인다',async ({page})=>{
+  await page.goto(story('panel'));
+  const handle=page.getByRole('button',{name:/장소 목록/});
+  await handle.tap();
+  await expect(handle).toHaveAttribute('aria-expanded','true');
+  for (const distance of [60,60,-60]) {
+    const rect=(await handle.boundingBox())!;
+    await page.mouse.move(rect.x+20,rect.y+10);
+    await page.mouse.down();
+    await page.mouse.move(rect.x+20,rect.y+10+distance);
+    await page.mouse.up();
+    if(distance>0) await expect(handle).toHaveAttribute('aria-expanded','false');
+  }
+  await expect(page.getByRole('list')).toBeVisible();
+});
