@@ -24,6 +24,7 @@ import {
   labels,
   short,
   shift,
+  type Period,
   type View,
   type Layer,
   type Edit,
@@ -80,8 +81,11 @@ type CalendarSelection = Pick<Props, "view" | "mode" | "selected" | "layer">;
 
 function flowerTone({ view, layer, selected }: CalendarSelection) {
   if (!layer) return "gray";
-  if (sharedLabels(layer, selected, view.today).length) return "blue";
+  if (sharedLabels(layer, selected, view.today).length ||
+      (layer.startRange && covers(layer.startRange, selected, view.today))) return "blue";
   if (
+    (layer.ovulationRange && covers(layer.ovulationRange, selected, view.today)) ||
+    (layer.fertileRange && covers(layer.fertileRange, selected, view.today)) ||
     layer.ovulation?.includes(selected) ||
     layer.fertile?.some((p) => covers(p, selected, view.today))
   ) return "pink";
@@ -104,8 +108,16 @@ export function SharedDates(props: CalendarSelection & {
       : partner[key];
     return (dates ?? [])
       .filter((p) => p.start <= last && (p.end ?? view.today) >= first)
-      .map((period) => ({ key, period }));
+      .map((period) => ({ label: labels[key] as string, period }));
   });
+  for (const [label, period] of [
+    ["예상 시작일 범위", partner.startRange],
+    ["예상 가임기", partner.fertileRange],
+    ["예상 배란 범위", partner.ovulationRange],
+  ] as const) {
+    if (period?.end && period.start <= last && period.end >= first)
+      rows.push({ label, period });
+  }
   return (
     <>
       <button
@@ -125,13 +137,16 @@ export function SharedDates(props: CalendarSelection & {
           <button type="button" onClick={() => dialog.current?.close()}>닫기</button>
         </header>
         <dl className={styles.sharedDates}>
-          {rows.map(({ key, period }) => (
-            <div key={key + period.start}>
-              <dt>{labels[key]}</dt>
+          {rows.map(({ label, period }) => (
+            <div key={label + period.start}>
+              <dt>{label}</dt>
               <dd>{range(period)}</dd>
             </div>
           ))}
         </dl>
+        {(partner.fertileRange || partner.ovulationRange) && (
+          <p className={styles.info}>날짜는 달라질 수 있어요. 피임 기준으로 사용하지 마세요.</p>
+        )}
         {!rows.length && <p className={styles.info}>이달에 공유받은 날짜가 없어요.</p>}
         <SettingSwitch
           label="공유받은 날짜 표시"
@@ -192,24 +207,16 @@ function Panel({
     selectedWindow ??
     inMonth.find((p) => p.end && p.end >= day) ??
     inMonth.at(-1);
+  const overlapsMonth = (p?: Period) =>
+    p?.end && p.start.slice(0, 7) <= month && p.end.slice(0, 7) >= month;
+  const showWindow = !selectedWindow && (
+    overlapsMonth(personal.fertileRange) || overlapsMonth(personal.ovulationRange)
+  );
   const reference = fertile?.end;
   const history = view.history;
-  const auto =
-    mine.automatic?.interval && history && history.cycles > 0
-      ? history
-      : undefined;
-  const variable = history?.variable;
   const unavailable = latest && !personal.periods?.length;
-  const startRange =
-    latest && auto && variable && auto.shortest !== auto.longest && !unavailable
-      ? {
-          start: shift(latest.start, auto.shortest),
-          end: shift(latest.start, auto.longest),
-        }
-      : undefined;
-  const showRange = startRange && startRange.end >= today;
-  const limited =
-    variable || (!auto && (mine.interval < 21 || mine.interval > 35));
+  const startRange = personal.startRange;
+  const limited = history?.variable || personal.ovulationRange;
   const tile = dayStyle(personal, today);
   useEffect(() => {
     ref.current?.showModal();
@@ -240,9 +247,11 @@ function Panel({
       </header>
       <div className={styles.content}>
         <div id="personal-info" hidden={!info} className={styles.info}>
-          생리 시작일이 주기 1일째예요. 28일 주기라면 14일째를 배란일로, 그날과
-          앞선 5일을 가임기로 예상해요. 실제 날짜는 달라질 수 있어요. 피임
-          기준으로 사용하지 마세요.
+          자동 계산은 최근 두 시작일의 간격과 마지막으로 끝난 생리 기간을 써요.
+          기록이 부족하면 주기 28일, 기간 5일을 기본으로 해요.
+          주기가 불규칙하면 최근 최대 6개 주기를 참고해요.
+          예상 배란 범위는 다음 시작일보다 10~16일 전으로 보고, 가임기에는 그 앞 5일도 포함해요.
+          실제 배란 여부와 날짜는 알 수 없어요. 피임 기준으로 사용하지 마세요.
         </div>
         <section className={styles.box}>
           <Calendar
@@ -271,16 +280,16 @@ function Panel({
               생리 기간<b>{range(hit || latest)}</b>
             </div>
             <div>
-              {showRange ? "예상 시작일 범위" : "다음 생리 예정일"}
-              <b>{range(showRange ? startRange : next)}</b>
+              다음 생리 예정일
+              <b>{range(next)}</b>
             </div>
             <div>
-              예상 가임기<b>{range(fertile)}</b>
+              예상 가임기<b>{range(showWindow ? personal.fertileRange : fertile)}</b>
             </div>
             <div>
-              예상 배란일
+              {showWindow ? "예상 배란 범위" : "예상 배란일"}
               <b>
-                {reference
+                {showWindow ? range(personal.ovulationRange) : reference
                   ? short(reference) +
                     " (" +
                     "일월화수목금토"[moment.utc(reference).day()] +
@@ -289,17 +298,17 @@ function Panel({
               </b>
             </div>
           </div>
+          {startRange && (
+            <div className={styles.bounds}>
+              예상 시작일 범위 <strong>{range(startRange)}</strong>
+            </div>
+          )}
           {unavailable ? (
-            <p className={styles.caution}>
-              기록 간격과 생리 기간을 확인해 주세요. 지금은 예상일을 계산하기
-              어려워요.
-            </p>
+            <p className={styles.caution}>기록 간격과 생리 기간을 확인해 주세요.</p>
           ) : limited && latest ? (
             <p className={styles.caution}>
-              {showRange &&
-                "최근 가장 짧은 주기와 긴 주기로 시작일 범위를 표시했어요. "}
-              {variable ? "최근 기록으로는" : "설정한 주기로는"} 가임기와
-              배란일을 예측하기 어려워요.
+              {startRange ? "주기마다 시작일이 달라질 수 있어요. " : ""}
+              배란 예측은 피임 기준으로 사용할 수 없어요.
             </p>
           ) : null}
         </section>
@@ -308,7 +317,7 @@ function Panel({
             className={styles.primary}
             onClick={() => setEditing("dates")}
           >
-            {latest ? "날짜 수정" : "기록하기"}
+            {hit || (latest && (!latest.end || day > today)) ? "날짜 수정" : "기록하기"}
           </ActionButton>
           <button
             className={styles.settings}
@@ -340,9 +349,9 @@ function Panel({
   );
 }
 
-const averages = [
-  { field: "duration", label: "평균 생리 기간", min: 1, max: 364 },
-  { field: "interval", label: "평균 생리 주기", min: 15, max: 365 },
+const forecastFields = [
+  { field: "duration", label: "생리 기간", min: 1, max: 364 },
+  { field: "interval", label: "생리 주기", min: 15, max: 365 },
 ] as const;
 
 function DateSwitches({ name, value, onChange }: {
@@ -394,12 +403,13 @@ function Editor({
     ? undefined
     : mine.records.find((p) => covers(p, day, today)) ||
       ongoing ||
-      mine.records[mine.records.length - 1];
+      (day > today ? mine.records.at(-1) : undefined);
   const [selected, setSelected] = useState(initial?.start || "");
   const newStart = day <= today ? day : today;
   const [start, setStart] = useState(initial?.start || newStart);
   const [end, setEnd] = useState(initial?.end || "");
   const [active, setActive] = useState(!initial?.end);
+  const maxDays = start ? moment.utc(today).diff(moment.utc(start), "days") + 1 : 0;
   const [adjustments, setAdjustments] = useState({
     interval: mine.automatic?.interval ? null : String(mine.interval),
     duration: mine.automatic?.duration ? null : String(mine.duration),
@@ -408,7 +418,7 @@ function Editor({
     interval: adjustments.interval === null,
     duration: adjustments.duration === null,
   };
-  const means = {
+  const defaults = {
     interval: history?.interval || 28,
     duration: history?.duration || 5,
   };
@@ -434,7 +444,7 @@ function Editor({
           if (settings && display === "personal" && !Object.values(fields).some(Boolean))
             return setError("내 달력에 표시할 항목을 선택해 주세요.");
           const sameSharing = dateFields.every((key) => share?.[key] === mine.share?.[key]);
-          const displayOnly = settings && sameSharing && averages.every(({ field }) =>
+          const displayOnly = settings && sameSharing && forecastFields.every(({ field }) =>
             adjustments[field] === (mine.automatic?.[field] ? null : String(mine[field]))
           );
           const selection = { ...fields, enabled: display === "personal" };
@@ -443,8 +453,8 @@ function Editor({
           if (
             settings && !displayOnly &&
             (adjustments.interval !== null || adjustments.duration !== null) &&
-            Number(adjustments.duration ?? means.duration) >=
-              Number(adjustments.interval ?? means.interval)
+            Number(adjustments.duration ?? defaults.duration) >=
+              Number(adjustments.interval ?? defaults.interval)
           )
             return setError("생리 기간은 주기보다 짧아야 해요.");
           if (share && !Object.values(share).some(Boolean))
@@ -512,7 +522,8 @@ function Editor({
                   <option value="">새 기록</option>
                   {[...mine.records].reverse().map((p) => (
                     <option key={p.start} value={p.start}>
-                      {p.start} ~ {p.end || "진행 중"}
+                      {p.start === selected ? start || p.start : p.start} ~{" "}
+                      {p.start === selected ? (active ? "진행 중" : end) : p.end || "진행 중"}
                     </option>
                   ))}
                 </select>
@@ -552,12 +563,36 @@ function Editor({
                   />
                 )}
               </label>
+              {!active && (
+                <label>
+                  실제 기간
+                  <span>
+                    <input
+                      className={styles.actualDays}
+                      type="number"
+                      aria-label="실제 기간"
+                      inputMode="numeric"
+                      min={1}
+                      max={maxDays || undefined}
+                      required
+                      disabled={!start}
+                      value={start && end && end >= start ? moment.utc(end).diff(moment.utc(start), "days") + 1 : ""}
+                      onFocus={(event) => event.currentTarget.select()}
+                      onChange={(event) => {
+                        const days = event.target.valueAsNumber;
+                        setEnd(Number.isInteger(days) && days > 0 && days <= maxDays
+                          ? shift(start, days - 1) : "");
+                      }}
+                    /> 일
+                  </span>
+                </label>
+              )}
               <SettingSwitch
                 label="진행 중"
                 checked={active}
                 onChange={(on) => {
                   setActive(on);
-                  setEnd(on ? "" : today);
+                  setEnd(on ? "" : (start === initial?.start && initial?.end) || today);
                 }}
               />
               <p>
@@ -577,10 +612,10 @@ function Editor({
           )}
           {settings && (
             <div className={styles.settingsBody}>
-              {averages.map(({ field, label, min, max }) => {
+              {forecastFields.map(({ field, label, min, max }) => {
                 const auto = automatic[field];
-                const mean = means[field];
-                const value = adjustments[field] ?? String(mean);
+                const suggested = defaults[field];
+                const value = adjustments[field] ?? String(suggested);
                 const count =
                   field === "interval" ? history?.cycles : history?.completed;
                 const change = (v: string | null) =>
@@ -590,7 +625,7 @@ function Editor({
                     String(
                       Math.max(
                         min,
-                        Math.min(max, Number(value || mean) + delta)
+                        Math.min(max, Number(value || suggested) + delta)
                       )
                     )
                   );
@@ -599,24 +634,19 @@ function Editor({
                     <div>
                       <label htmlFor={"average-" + field}>{label}</label>
                       {auto ? (
-                        <small>
-                          {count
-                            ? "자동 · 최근 " +
-                              count +
-                              (field === "interval" ? "개 주기" : "건")
-                            : "자동 · 기본값"}
-                        </small>
+                        <small>{count ? "자동 · 직전 기록" : "자동 · 기본값"}</small>
                       ) : (
-                        history && (
+                        <div className={styles.manual}>
+                          직접 설정
                           <button
                             className={styles.restore}
                             type="button"
-                            aria-label={label + " 자동으로 복원"}
+                            aria-label={label + " 자동 계산으로 변경"}
                             onClick={() => change(null)}
                           >
-                            자동 {mean}일로 복원
+                            자동 계산
                           </button>
-                        )
+                        </div>
                       )}
                     </div>
                     <div className={styles.stepper}>

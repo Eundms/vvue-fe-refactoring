@@ -18,7 +18,7 @@ async function run() {
           ? "2027-02-20"
           : "2027-01-" + (day === 25 ? 24 : day === 22 ? 21 : day);
       const shots = [];
-      for (const id of [7, 31, 20].includes(day) ? [1] : [1, 2]) {
+      for (const id of [7, 20].includes(day) ? [1] : [1, 2]) {
         const page = await browser.newPage({
           viewport: { width: 390, height: 844 },
           isMobile: true,
@@ -163,6 +163,21 @@ async function run() {
         assert.equal(await sharedFlower.count(), id === 2 && day !== 21 ? 1 : 0);
         const marks = page.locator("main .personal-dates");
         assert.equal(await marks.count(), 0);
+        if (day === 31 && id === 2) {
+          await sharedFlower.tap();
+          await sharedPanel.waitFor();
+          assert.deepEqual(await sharedPanel.locator("dt").allTextContents(), ["예상 가임기", "예상 배란 범위"]);
+          await sw("공유받은 날짜 표시").tap();
+          await click("닫기");
+          await marks.waitFor();
+          assert.equal(await marks.locator('[class*="_ovulationRange"]').count(), 5);
+          assert.equal(await marks.locator('[class*="_recorded"]').count(), 0);
+          assert.equal(await marks.locator('[class*="_startRange"]').count(), 0);
+          await sharedFlower.tap();
+          await shot("partner-range");
+          await page.close();
+          continue;
+        }
         if (day === 7 || day === 31) {
           await flower.tap();
           const panel = page.getByRole("dialog", { name: "개인 기록" });
@@ -327,49 +342,57 @@ async function run() {
             assert.equal(displayWrites.length, writes);
             assert.equal(await page.evaluate((key) => localStorage.getItem(key), storageKey), null);
           } else {
-            assert.equal(await summary.last().textContent(), "—");
-            await panel.getByText(/예측하기 어려워요/).waitFor();
-            assert.equal(await summary.nth(1).textContent(), "2월 12일 – 21일");
+            assert.equal(await summary.nth(1).textContent(), "2월 21일 – 25일");
+            assert.equal(await summary.nth(2).textContent(), "1월 22일 – 2월 11일");
+            assert.equal(await summary.last().textContent(), "1월 27일 – 2월 11일");
+            await panel.getByText("2월 12일 – 21일").waitFor();
+            assert.equal(await panel.locator('[class*="_ovulationRange"]').count(), 5);
             await shot("variable");
+            await panel.locator(".react-calendar__navigation__next-button").tap();
+            await pause();
+            assert.equal(await panel.locator('[class*="_ovulationRange"]').count(), 11);
+            assert.equal(await panel.locator('[class*="_startRange"]').count(), 9);
+            assert.equal(await panel.locator('[class*="_planned"]').count(), 5);
+            await shot("next-range");
             await click("설정");
             assert.equal(
               await page
-                .getByLabel("평균 생리 주기", { exact: true })
+                .getByLabel("생리 주기", { exact: true })
                 .inputValue(),
-              "30"
+              "34"
             );
             assert.equal(
               await page
-                .getByLabel("평균 생리 기간", { exact: true })
+                .getByLabel("생리 기간", { exact: true })
                 .inputValue(),
-              "6"
+              "5"
             );
             await shot("automatic");
-            await click("평균 생리 주기 하루 늘리기");
-            await click("평균 생리 주기 하루 늘리기");
+            await click("생리 주기 하루 늘리기");
+            await click("생리 주기 하루 늘리기");
             await shot("adjusted");
             assert.equal(
               await page
-                .getByLabel("평균 생리 주기", { exact: true })
+                .getByLabel("생리 주기", { exact: true })
+                .inputValue(),
+              "36"
+            );
+            await click("생리 주기 자동 계산으로 변경");
+            assert.equal(
+              await page
+                .getByLabel("생리 주기", { exact: true })
+                .inputValue(),
+              "34"
+            );
+            await page.getByLabel("생리 기간", { exact: true }).fill("4");
+            await click("생리 기간 자동 계산으로 변경");
+            await click("생리 주기 하루 줄이기");
+            await click("생리 주기 하루 줄이기");
+            assert.equal(
+              await page
+                .getByLabel("생리 주기", { exact: true })
                 .inputValue(),
               "32"
-            );
-            await click("평균 생리 주기 자동으로 복원");
-            assert.equal(
-              await page
-                .getByLabel("평균 생리 주기", { exact: true })
-                .inputValue(),
-              "30"
-            );
-            await page.getByLabel("평균 생리 기간", { exact: true }).fill("4");
-            await click("평균 생리 기간 자동으로 복원");
-            await click("평균 생리 주기 하루 줄이기");
-            await click("평균 생리 주기 하루 줄이기");
-            assert.equal(
-              await page
-                .getByLabel("평균 생리 주기", { exact: true })
-                .inputValue(),
-              "28"
             );
             await click("저장하기");
             await panel.waitFor({ state: "detached" });
@@ -377,7 +400,7 @@ async function run() {
               interval: false,
               duration: true,
             });
-            assert.equal(put.interval, 28);
+            assert.equal(put.interval, 32);
           }
           await page.close();
           continue;
@@ -445,9 +468,17 @@ async function run() {
               await panel.locator('[class*="_reference"]').count(),
               1
             );
-            await click("날짜 수정");
+            await click("기록하기");
+            assert.equal(await page.getByLabel("시작일", { exact: true }).inputValue(), "2027-01-21");
+            await page.getByLabel("기록 선택").selectOption("2027-01-08");
+            const duration = page.getByLabel("실제 기간", { exact: true });
+            const end = page.getByLabel("종료일", { exact: true });
+            assert.equal(await duration.inputValue(), "4");
+            await duration.fill("5");
+            assert.equal(await end.inputValue(), "2027-01-12");
             await shot("edit");
-            await page.getByLabel("종료일", { exact: true }).fill("2027-01-11");
+            await end.fill("2027-01-11");
+            assert.equal(await duration.inputValue(), "4");
           } else if (day === 20) {
             await click("기록하기");
             assert.equal(
