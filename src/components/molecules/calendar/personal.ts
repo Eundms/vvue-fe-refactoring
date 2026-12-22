@@ -66,10 +66,8 @@ export const labels = {
   ovulation: "예상 배란일",
 };
 export function sharedLabels(layer: Layer, day: string, today: string) {
-  return (Object.keys(labels) as (keyof Share)[]).filter((key) =>
-    key === "ovulation"
-      ? layer.ovulation?.includes(day)
-      : layer[key]?.some((p) => covers(p, day, today))
+  return (["actual", "periods"] as const).filter((key) =>
+    layer[key]?.some((p) => covers(p, day, today))
   );
 }
 export const shift = (day: string, n: number) =>

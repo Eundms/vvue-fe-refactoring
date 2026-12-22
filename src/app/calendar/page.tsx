@@ -6,7 +6,7 @@ import useSWR from 'swr';
 import {useRouter, useSearchParams} from 'next/navigation';
 
 import {calendarCell, calendarDay} from 'utils/calendarDay';
-import { PersonalDates } from '@components/molecules/calendar/PersonalDates';
+import { PersonalDates, SharedDates } from '@components/molecules/calendar/PersonalDates';
 import personalStyles from "@components/molecules/calendar/personal.module.css";
 import { labels, sharedLabels, dayStyle, usePersonalCalendar } from '@components/molecules/calendar/personal';
 import MainCalendar from '@components/molecules/calendar/MainCalendar';
@@ -31,7 +31,7 @@ export default function Calendar() {
   const value = useMemo(() => calendarCell(requestedDate), [requestedDate]);
 
   const selectedDate = calendarDay(value);
-  const {view, mode, saved} = usePersonalCalendar();
+  const {view, mode, saved, display} = usePersonalCalendar();
   const layer = mode === 'off' ? undefined : view?.[mode];
   const [tappedDate, setTappedDate] = React.useState<string>();
   useEffect(() => {
@@ -66,9 +66,12 @@ export default function Calendar() {
           dateTags={tags.length > 0 && <div className={personalStyles.tags}>
             {tags.map(key => <span className={personalStyles[key]} key={key}>{labels[key]}</span>)}
           </div>}
-          dateAction={view?.mine && view.personal && <PersonalDates
+          dateAction={view?.mine && view.personal ? <PersonalDates
             key={[view.viewer,view.link,view.mine.revision].join("-")} view={view} mine={view.mine} personal={view.personal}
-            selected={selectedDate} mode={mode} saved={saved} />}
+            selected={selectedDate} mode={mode} saved={saved} />
+            : view?.partner && view.link ? <SharedDates
+              key={[view.viewer, view.link].join("-")} view={view} partner={view.partner}
+              selected={selectedDate} mode={mode} display={display} /> : null}
           bottomType='NO'
           value={value}
           handleDateChange={handleDateChange}

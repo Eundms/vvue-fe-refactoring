@@ -10,7 +10,7 @@
   border-radius: 50%;
 }
 .flower:active {
-  background: #fff0f5;
+  background: #f3f5f8;
 }
 .panel,
 .sheet {
@@ -180,14 +180,6 @@
   padding: 1px 8px;
   font-weight: 650;
   border-radius: 20px;
-}
-.fertile {
-  color: #90465f;
-  background: #fff1f6;
-}
-.ovulation {
-  background: #ffdfeb;
-  color: #883651;
 }
 .actual {
   background: #d7eaff;
@@ -444,4 +436,21 @@
   display: block;
   padding: 10px 14px 0;
   margin: 0;
+}
+
+.sharedDates > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid #edf0f4;
+}
+.sharedDates dt {
+  color: #536779;
+  flex: none;
+}
+.sharedDates dd {
+  font-weight: 650;
+  text-align: right;
 }

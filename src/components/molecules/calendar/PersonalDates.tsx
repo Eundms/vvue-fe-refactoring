@@ -17,6 +17,7 @@ import {
 import {
   covers,
   dayStyle,
+  sharedLabels,
   range,
   labels,
   short,
@@ -29,7 +30,15 @@ import {
 } from "./personal";
 import styles from "./personal.module.css";
 
-function Flower() {
+const flowerColors = {
+  gray: { stroke: "#929BA6", fill: "none", center: "none" },
+  blue: { stroke: "#3982DF", fill: "#8ABBFF", center: "#3982DF" },
+  pink: { stroke: "#E55D8C", fill: "#FFA7C3", center: "#E55D8C" },
+  header: { stroke: "#E55D8C", fill: "#FFD6E5", center: "#FA7BA4" },
+};
+
+function Flower({ tone = "header" }: { tone?: keyof typeof flowerColors }) {
+  const { stroke, fill, center } = flowerColors[tone];
   return (
     <svg width="22" height="22" viewBox="0 0 28 28" aria-hidden="true">
       {Array.from({ length: 5 }, (_, i) => (
@@ -37,8 +46,8 @@ function Flower() {
           key={i}
           transform={"rotate(" + 72 * i + " 14 14)"}
           d="M14 13 C7 9.4 8.3 2 14 2 C19.7 2 21 9.4 14 13Z"
-          fill="#FFD6E5"
-          stroke="#E55D8C"
+          fill={fill}
+          stroke={stroke}
           strokeWidth="1.6"
           strokeLinejoin="round"
         />
@@ -47,8 +56,8 @@ function Flower() {
         cx="14"
         cy="14"
         r="3.4"
-        stroke="#DE527F"
-        fill="#FA7BA4"
+        stroke={stroke}
+        fill={center}
         strokeWidth="1.2"
       />
     </svg>
@@ -63,6 +72,74 @@ type Props = {
   mode: Display;
   saved: (data: View, mode: Display) => void;
 };
+type CalendarSelection = Pick<Props, "view" | "mode" | "selected">;
+
+function flowerTone({ view, mode, selected }: CalendarSelection) {
+  const layer = mode === "off" ? undefined : view[mode];
+  if (!layer) return "gray";
+  if (sharedLabels(layer, selected, view.today).length) return "blue";
+  if (
+    layer.ovulation?.includes(selected) ||
+    layer.fertile?.some((p) => covers(p, selected, view.today))
+  ) return "pink";
+  return "gray";
+}
+
+export function SharedDates(props: CalendarSelection & {
+  partner: Layer;
+  display: (view: View, mode: Display) => void;
+}) {
+  const { view, partner, selected, mode, display } = props;
+  const dialog = useRef<HTMLDialogElement>(null);
+  const tone = flowerTone(props);
+  const month = moment.utc(selected);
+  const first = month.clone().startOf("month").format("YYYY-MM-DD");
+  const last = month.clone().endOf("month").format("YYYY-MM-DD");
+  const rows = (Object.keys(labels) as (keyof Share)[]).flatMap((key) => {
+    const dates = key === "ovulation"
+      ? partner.ovulation?.map((day) => ({ start: day, end: day }))
+      : partner[key];
+    return (dates ?? [])
+      .filter((p) => p.start <= last && (p.end ?? view.today) >= first)
+      .map((period) => ({ key, period }));
+  });
+  return (
+    <>
+      <button
+        className={styles.flower}
+        aria-label="공유받은 날짜 열기"
+        aria-haspopup="dialog"
+        onClick={() => dialog.current?.showModal()}
+      >
+        <Flower tone={tone} />
+      </button>
+      <dialog ref={dialog} className={styles.sheet} aria-label="공유받은 날짜">
+        <header>
+          <h2 className="vvue-type-header-title">
+            <Flower tone={tone} />
+            {month.format("M월")} 공유받은 날짜
+          </h2>
+          <button type="button" onClick={() => dialog.current?.close()}>닫기</button>
+        </header>
+        <dl className={styles.sharedDates}>
+          {rows.map(({ key, period }) => (
+            <div key={key + period.start}>
+              <dt>{labels[key]}</dt>
+              <dd>{range(period)}</dd>
+            </div>
+          ))}
+        </dl>
+        {!rows.length && <p className={styles.info}>이달에 공유받은 날짜가 없어요.</p>}
+        <SettingSwitch
+          label="공유받은 날짜 표시"
+          checked={mode === "partner"}
+          onChange={(on) => display(view, on ? "partner" : "off")}
+        />
+      </dialog>
+    </>
+  );
+}
+
 export function PersonalDates(props: Props) {
   const [open, setOpen] = useState(false);
   return (
@@ -73,7 +150,7 @@ export function PersonalDates(props: Props) {
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
       >
-        <Flower />
+        <Flower tone={flowerTone(props)} />
       </button>
       {open && <Panel {...props} close={() => setOpen(false)} />}
     </>
