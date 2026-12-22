@@ -35,10 +35,10 @@ export default function Calendar() {
   const layer = mode === 'off' ? undefined : view?.[mode];
   const [tappedDate, setTappedDate] = React.useState<string>();
   useEffect(() => {
-    if(mode !== 'partner' || !layer) setTappedDate(undefined);
+    if (!layer) setTappedDate(undefined);
   }, [mode, layer]);
-  const tags = tappedDate === selectedDate && mode === "partner" && view && layer ? sharedLabels(layer,selectedDate,view.today) : [];
-  const dayClass = useMemo(() => layer && view ? dayStyle(mode === 'personal' ? {actual:layer.actual, periods:layer.periods} : layer,view.today) : undefined, [layer,view,mode]);
+  const tags = tappedDate === selectedDate && view && layer ? sharedLabels(layer,selectedDate,view.today) : [];
+  const dayClass = useMemo(() => layer && view ? dayStyle(layer, view.today) : undefined, [layer, view]);
   const setScheduleMemory = useSetAtom(ScheduleAtom);
   useEffect(() => { setScheduleMemory(selectedDate); }, [selectedDate, setScheduleMemory]);
   const {data: day, error, mutate} = useSWR(['daily-schedules', selectedDate],

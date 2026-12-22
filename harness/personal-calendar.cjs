@@ -167,6 +167,34 @@ async function run() {
               .tap();
             await pause();
             assert.match(await summary.last().textContent(), /12월 20일/);
+            await click("설정");
+            await sw("내 달력에 표시").tap();
+            await click("저장하기");
+            await panel.waitFor({ state: "detached" });
+            await marks.waitFor();
+            const dates = marks.locator('[class*="_window"] abbr');
+            const reference = marks.locator('[class*="_reference"] abbr');
+            assert.deepEqual(await dates.allTextContents(), ["15", "16", "17", "18", "19"]);
+            assert.deepEqual(await reference.allTextContents(), ["20"]);
+            const tags = page.locator('main [class*="_tags"] span');
+            assert.equal(await tags.count(), 0);
+            await dates.first().tap();
+            await tags.first().waitFor();
+            assert.deepEqual(await tags.allTextContents(), ["예상 가임기"]);
+            await reference.tap();
+            await tags.nth(1).waitFor();
+            assert.deepEqual(await tags.allTextContents(), ["예상 가임기", "예상 배란일"]);
+            await shot("own-calendar");
+            await page.reload();
+            await marks.waitFor();
+            assert.equal(await dates.count(), 5);
+            assert.equal(await tags.count(), 0);
+            await flower.tap();
+            await click("설정");
+            await sw("내 달력에 표시").tap();
+            await click("저장하기");
+            await panel.waitFor({ state: "detached" });
+            assert.equal(await marks.count(), 0);
           } else {
             assert.equal(await summary.last().textContent(), "—");
             await panel.getByText(/예측하기 어려워요/).waitFor();
@@ -330,10 +358,10 @@ async function run() {
           await click("저장하기");
           await panel.waitFor({ state: "detached" });
           await marks.waitFor();
-          assert.equal(
-            await page.locator('main [class*="_reference"]').count(),
-            0
-          );
+          if (day === 21) {
+            assert.equal(await marks.locator('[class*="_reference"]').count(), 1);
+            assert.equal(await marks.locator('[class*="_window"]').count(), 5);
+          }
           if (day !== 26)
             assert.equal(
               await page
@@ -398,10 +426,10 @@ async function run() {
             await page.close();
             continue;
           }
-          assert.equal(
-            await page.locator('main [class*="_reference"]').count(),
-            0
-          );
+          if (day === 21) {
+            assert.equal(await marks.locator('[class*="_reference"]').count(), 1);
+            assert.equal(await marks.locator('[class*="_window"]').count(), 5);
+          }
           assert.equal(await flower.count(), 0);
           assert.equal(
             await page.locator('main [class*="_planned"]').count(),
