@@ -134,6 +134,9 @@ async function run() {
         };
         await pause();
         assert.equal(await flower.count(), id === 1 ? 1 : 0);
+        const sharedFlower = page.getByRole("button", { name: "공유받은 날짜 열기" });
+        const sharedPanel = page.getByRole("dialog", { name: "공유받은 날짜" });
+        assert.equal(await sharedFlower.count(), id === 2 && day !== 21 ? 1 : 0);
         const marks = page.locator("main .personal-dates");
         assert.equal(await marks.count(), 0);
         if (day === 7 || day === 31) {
@@ -167,6 +170,56 @@ async function run() {
               .tap();
             await pause();
             assert.match(await summary.last().textContent(), /12월 20일/);
+            await click("설정");
+            await sw("내 달력에 표시").tap();
+            await click("저장하기");
+            await panel.waitFor({ state: "detached" });
+            await marks.waitFor();
+            const dates = marks.locator('[class*="_window"] abbr');
+            const reference = marks.locator('[class*="_reference"] abbr');
+            assert.deepEqual(await dates.allTextContents(), ["15", "16", "17", "18", "19"]);
+            assert.deepEqual(await reference.allTextContents(), ["20"]);
+            const tags = page.locator('main [class*="_tags"] span');
+            assert.equal(await tags.count(), 0);
+            const checkFlower = async (fill) => {
+              assert.deepEqual(
+                await flower.locator("path").evaluateAll((paths) =>
+                  paths.map((path) => path.getAttribute("fill"))
+                ),
+                Array(5).fill(fill)
+              );
+            };
+            await checkFlower("none");
+            const gray = await shot("flower-gray");
+            await marks.locator('[class*="_recorded"] abbr').first().tap();
+            const blue = await shot("flower-blue");
+            await checkFlower("#8ABBFF");
+            await dates.first().tap();
+            await pause();
+            assert.equal(await tags.count(), 0);
+            await checkFlower("#FFA7C3");
+            await reference.tap();
+            await pause();
+            assert.equal(await tags.count(), 0);
+            const pink = await shot("own-calendar");
+            await checkFlower("#FFA7C3");
+            await sharp({
+              create: { width: 1194, height: 844, channels: 3, background: "#e4ebf5" },
+            })
+              .composite([gray, blue, pink].map((input, i) => ({ input, left: i * 402, top: 0 })))
+              .png()
+              .toFile(out + "flower-comparison.png");
+            await page.reload();
+            await marks.waitFor();
+            assert.equal(await dates.count(), 5);
+            assert.equal(await tags.count(), 0);
+            await flower.tap();
+            await click("설정");
+            await sw("내 달력에 표시").tap();
+            await click("저장하기");
+            await panel.waitFor({ state: "detached" });
+            assert.equal(await marks.count(), 0);
+            await checkFlower("none");
           } else {
             assert.equal(await summary.last().textContent(), "—");
             await panel.getByText(/예측하기 어려워요/).waitFor();
@@ -330,10 +383,10 @@ async function run() {
           await click("저장하기");
           await panel.waitFor({ state: "detached" });
           await marks.waitFor();
-          assert.equal(
-            await page.locator('main [class*="_reference"]').count(),
-            0
-          );
+          if (day === 21) {
+            assert.equal(await marks.locator('[class*="_reference"]').count(), 1);
+            assert.equal(await marks.locator('[class*="_window"]').count(), 5);
+          }
           if (day !== 26)
             assert.equal(
               await page
@@ -342,19 +395,28 @@ async function run() {
               3
             );
         } else if (day !== 21) {
-          await page.goto(base + "/settings");
-          await sw("공유받은 날짜 표시").tap();
+          assert.equal(await sharedFlower.locator("path").first().getAttribute("fill"), "none");
+          if (day === 22) {
+            await sharedFlower.tap();
+            await sharedPanel.waitFor();
+            assert.deepEqual(await sharedPanel.locator("dt").allTextContents(), ["예상 가임기", "예상 배란일"]);
+            assert.equal(await sharedPanel.locator("input, select").count(), 0);
+            await sw("공유받은 날짜 표시").tap();
+            await click("닫기");
+          } else {
+            await page.goto(base + "/settings");
+            await sw("공유받은 날짜 표시").tap();
+          }
+          assert.equal(put, undefined);
           await page.goto(base + "/calendar?date=" + date);
           await marks.waitFor();
           if (day === 22) {
             const tags = page.locator('main [class*="_tags"] span');
             assert.equal(await tags.count(), 0);
             await page.locator("main .react-calendar__tile--active").tap();
-            await tags.first().waitFor();
-            assert.deepEqual(await tags.allTextContents(), [
-              "예상 가임기",
-              "예상 배란일",
-            ]);
+            await pause();
+            assert.equal(await tags.count(), 0);
+            assert.equal(await marks.locator('[class*="_reference"]').count(), 1);
             assert.equal(
               await page.locator('main [class*="_recorded"]').count(),
               0
@@ -372,13 +434,17 @@ async function run() {
                 .evaluate((e) => getComputedStyle(e).backgroundColor),
               "rgba(0, 0, 0, 0)"
             );
+            assert.equal(await sharedFlower.locator("path").first().getAttribute("fill"), "#FFA7C3");
             shots.push(await shot("partner21"));
+            await sharedFlower.tap();
+            await shot("shared-dates");
+            await click("닫기");
             await page
               .locator("main .react-calendar__month-view__days__day")
               .nth(18)
               .tap();
             await pause();
-            assert.deepEqual(await tags.allTextContents(), ["예상 가임기"]);
+            assert.equal(await tags.count(), 0);
             await shot("partner19");
             for (const width of [320, 500]) {
               await page.setViewportSize({
@@ -390,8 +456,12 @@ async function run() {
                 width
               );
             }
+            await sharedFlower.tap();
+            await sharedPanel.waitFor();
             data = { viewer: 2, link: 3, today: data.today };
-            await page.reload();
+            await page.evaluate(() => window.dispatchEvent(new Event("storage")));
+            await sharedPanel.waitFor({ state: "detached" });
+            assert.equal(await sharedFlower.count(), 0);
             await pause();
             assert.equal(await marks.count(), 0);
             assert.equal(await tags.count(), 0);
@@ -403,6 +473,11 @@ async function run() {
             0
           );
           assert.equal(await flower.count(), 0);
+          assert.equal(await sharedFlower.locator("path").first().getAttribute("fill"), "#8ABBFF");
+          await sharedFlower.tap();
+          assert.deepEqual(await sharedPanel.locator("dt").allTextContents(), ["생리 예정일"]);
+          await click("닫기");
+          assert.equal(put, undefined);
           assert.equal(
             await page.locator('main [class*="_planned"]').count(),
             5
