@@ -10,7 +10,17 @@ export type Share = {
   fertile: boolean;
   ovulation: boolean;
 };
+export type HistoryStats = {
+  cycles: number;
+  completed: number;
+  interval: number;
+  duration: number;
+  shortest: number;
+  longest: number;
+  variable: boolean;
+};
 export type Edit = {
+  automatic?: { interval: boolean; duration: boolean };
   owner: number;
   revision: number;
   link: number;
@@ -29,6 +39,7 @@ export type View = {
   viewer: number;
   link?: number;
   today: string;
+  history?: HistoryStats;
   mine?: Edit;
   personal?: Layer;
   partner?: Layer;

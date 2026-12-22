@@ -272,10 +272,66 @@
   max-width: 68%;
   background: none;
 }
-.sheet input[type="number"] {
-  width: 65px;
-  margin-left: auto;
-  margin-right: 5px;
+.average,
+.stepper,
+.stepper div {
+  display: flex;
+  align-items: center;
+}
+.average {
+  justify-content: space-between;
+  min-height: 76px;
+  border-bottom: 1px solid #e9eff7;
+  gap: 6px;
+}
+.average label {
+  border: 0;
+  min-height: 22px;
+}
+.average small,
+.restore {
+  display: block;
+  line-height: 26px;
+  font-size: 13px;
+  color: #607285;
+}
+.restore {
+  color: #005ad6;
+  font-weight: 650;
+}
+.stepper {
+  border-radius: 12px;
+  background: #f3f7fd;
+  flex: none;
+}
+.stepper button {
+  height: 44px;
+  width: 44px;
+  color: #005ad6;
+  font-size: 22px;
+}
+.stepper button:disabled {
+  color: #95a4b6;
+}
+.stepper div {
+  width: 54px;
+  justify-content: center;
+  font-size: 15px;
+  color: #233b58;
+}
+.stepper input[type="number"] {
+  appearance: textfield;
+  width: 34px;
+  font-size: 17px;
+  text-align: center;
+  color: #16385f;
+  font-weight: 750;
+  padding: 0;
+}
+.stepper input::-webkit-inner-spin-button,
+.stepper input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 .consent {
   padding: 0 14px;
@@ -383,4 +439,9 @@
   .actions {
     margin-top: 6px;
   }
+}
+.panel p.caution {
+  display: block;
+  padding: 10px 14px 0;
+  margin: 0;
 }
