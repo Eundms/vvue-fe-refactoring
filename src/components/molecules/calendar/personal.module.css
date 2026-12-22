@@ -477,3 +477,47 @@
 .sheet .settingsBody button[role="switch"] {
   min-height: 44px;
 }
+.startRange {
+  --band: #edf5ff;
+  color: #285a9c;
+}
+.ovulationRange {
+  --band: #ffdae7;
+  color: #80374f;
+}
+.bounds {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 10px 14px 0;
+  padding: 10px 12px;
+  background: #f1f7ff;
+  color: #385e89;
+  font-size: 13px;
+  border-radius: 12px;
+}
+.summary b {
+  word-break: keep-all;
+  font-variant-numeric: tabular-nums;
+}
+.manual {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+  color: #536779;
+}
+@media (max-width: 350px) {
+  .manual { gap: 4px; font-size: 12px; }
+}
+
+.sheet label span input.actualDays {
+  width: 56px;
+  max-width: none;
+  background: #f3f7fd;
+  border-radius: 9px;
+  text-align: center;
+  height: 38px;
+  margin-right: 4px;
+}

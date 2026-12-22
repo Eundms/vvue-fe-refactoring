@@ -36,6 +36,9 @@ export type Layer = {
   periods?: Period[];
   fertile?: Period[];
   ovulation?: string[];
+  startRange?: Period;
+  ovulationRange?: Period;
+  fertileRange?: Period;
 };
 export type View = {
   viewer: number;
@@ -144,6 +147,9 @@ export function usePersonalCalendar() {
     if (mode !== "personal" || !view?.personal) return;
     const visible = { ...view.personal };
     for (const field of dateFields) if (!options[field]) delete visible[field];
+    if (!options.periods) delete visible.startRange;
+    if (!options.fertile) delete visible.fertileRange;
+    if (!options.ovulation) delete visible.ovulationRange;
     return visible;
   }, [view, mode, options]);
 
@@ -199,11 +205,17 @@ export function dayStyle(layer: Layer, today: string) {
     // Long ongoing records are handled by the interval check below.
     for (let d = start; d <= end; d = shift(d, 1)) days.set(d, kind);
   }
+  function windowBand(period: Period | undefined, kind: string) {
+    if (period?.end) fill(period.start, period.end, kind);
+  }
+  windowBand(layer.fertileRange, styles.window);
+  windowBand(layer.ovulationRange, styles.ovulationRange);
   for (const p of layer.fertile || [])
     fill(p.start, p.end || p.start, styles.window);
   for (const day of layer.ovulation || []) {
     days.set(day, styles.reference);
   }
+  windowBand(layer.startRange, styles.startRange);
   for (const p of layer.periods || [])
     fill(p.start, p.end || p.start, styles.planned);
   return (date: Date) => {
@@ -217,8 +229,8 @@ export function dayStyle(layer: Layer, today: string) {
       const adjacent = days.get(neighbor);
       return (
         adjacent === kind ||
-        ([styles.window, styles.reference].includes(kind) &&
-          [styles.window, styles.reference].includes(adjacent || ""))
+        ([styles.window, styles.reference, styles.ovulationRange].includes(kind) &&
+          [styles.window, styles.reference, styles.ovulationRange].includes(adjacent || ""))
       );
     };
     return [
