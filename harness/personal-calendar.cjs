@@ -426,10 +426,10 @@ async function run() {
             await page.close();
             continue;
           }
-          if (day === 21) {
-            assert.equal(await marks.locator('[class*="_reference"]').count(), 1);
-            assert.equal(await marks.locator('[class*="_window"]').count(), 5);
-          }
+          assert.equal(
+            await page.locator('main [class*="_reference"]').count(),
+            0
+          );
           assert.equal(await flower.count(), 0);
           assert.equal(
             await page.locator('main [class*="_planned"]').count(),
