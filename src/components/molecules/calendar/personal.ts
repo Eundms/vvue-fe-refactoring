@@ -19,7 +19,9 @@ export type HistoryStats = {
   longest: number;
   variable: boolean;
 };
+type DisplaySettings = Share & { enabled: boolean };
 export type Edit = {
+  display?: DisplaySettings | null;
   automatic?: { interval: boolean; duration: boolean };
   owner: number;
   revision: number;
@@ -73,7 +75,7 @@ export function sharedLabels(layer: Layer, day: string, today: string) {
 export const shift = (day: string, n: number) =>
   moment.utc(day).add(n, "days").format("YYYY-MM-DD");
 
-// Only the display preference is stored on this device. A new pairing starts hidden.
+// Device storage is used for receiver visibility and one-time owner migration only.
 function key(view: View) {
   return "calendar-display:" + view.viewer + ":" + view.link;
 }
@@ -83,23 +85,54 @@ const allDates: Share = { actual: true, periods: true, fertile: true, ovulation:
 type Preference = { mode: Display; options: Share };
 const hidden: Preference = { mode: "off", options: allDates };
 
-function preference(view: View): Preference {
+export function saveDisplay(mine: Edit, display: DisplaySettings) {
+  const { owner, link, revision } = mine;
+  return api.put<View>("/cycle/display", { owner, link, revision, display }, { timeout: 10000 });
+}
+
+function localMode(view: View) {
   try {
-    const [mode, fields] = (localStorage.getItem(key(view)) || "off").split(":");
-    // Earlier versions stored just the mode and displayed every category.
-    const enabled = fields?.split(",");
-    const options = enabled ? {
-      actual: enabled.includes("actual"),
-      periods: enabled.includes("periods"),
-      fertile: enabled.includes("fertile"),
-      ovulation: enabled.includes("ovulation"),
-    } : allDates;
-    if (mode === "partner" && view.partner) return { mode, options };
-    if (mode === "personal" && view.mine) return { mode, options };
-    return { mode: "off", options };
+    return localStorage.getItem(key(view));
   } catch {
-    return hidden;
+    return null;
   }
+}
+
+function preference(view: View): Preference {
+  if (view.partner && localMode(view)?.split(":")[0] === "partner")
+    return { mode: "partner", options: view.mine?.display ?? allDates };
+  if (!view.mine?.display) return hidden;
+  const { enabled, ...options } = view.mine.display;
+  return { mode: enabled ? "personal" : "off", options };
+}
+
+function clearLegacy(view: View) {
+  if (!view.mine?.display) return;
+  const mode = localMode(view)?.split(":")[0];
+  if (mode !== "personal" && mode !== "off") return;
+  try {
+    localStorage.removeItem(key(view));
+  } catch {}
+}
+
+async function migrate(view: View): Promise<View | undefined> {
+  const mine = view.mine;
+  if (!mine || mine.display !== null) return view;
+  const [mode, fields] = (localMode(view) ?? "").split(":");
+  if (mode !== "personal" && mode !== "off") return view;
+  const selected = fields?.split(",");
+  const options = { ...allDates };
+  if (selected) {
+    for (const field of dateFields) options[field] = selected.includes(field);
+  }
+  const result = await saveDisplay(mine, { ...options, enabled: mode === "personal" });
+  if (result.status === 200 && result.data?.mine?.display) return result.data;
+  // A second device may have saved first. Never retry with a newer revision.
+  if (result.status === 409) {
+    const fresh = await api.get<View>("/cycle", { timeout: 10000 });
+    return fresh.status === 200 ? fresh.data : undefined;
+  }
+  return view;
 }
 
 export function usePersonalCalendar() {
@@ -114,20 +147,18 @@ export function usePersonalCalendar() {
     return visible;
   }, [view, mode, options]);
 
-  function display(data: View, value: Display, fields = options) {
-    setPreference({ mode: value, options: fields });
+  function display(data: View, value: Display) {
+    setPreference({ mode: value, options });
     try {
-      const selected = dateFields.filter((field) => fields[field]);
-      localStorage.setItem(key(data), value + ":" + selected.join(","));
+      if (value === "partner") localStorage.setItem(key(data), "partner");
+      else localStorage.removeItem(key(data));
     } catch {}
   }
-  function saved(data: View | undefined, value: Display, fields: Share) {
-    if (data) {
-      sequence.current++;
-      setView(data);
-    }
-    const current = data ?? view;
-    if (current) display(current, value, fields);
+  function saved(data: View) {
+    sequence.current++;
+    clearLegacy(data);
+    setView(data);
+    setPreference(preference(data));
   }
   useEffect(() => {
     let live = true;
@@ -139,8 +170,11 @@ export function usePersonalCalendar() {
       }
       const result = await api.get<View>("/cycle", { timeout: 10000 });
       if (!live || ticket !== sequence.current) return;
-      const data =
-        result.status === 200 && result.data?.viewer ? result.data : undefined;
+      const data = result.status === 200 && result.data?.viewer
+        ? await migrate(result.data)
+        : undefined;
+      if (!live || ticket !== sequence.current) return;
+      if (data) clearLegacy(data);
       setView(data);
       setPreference(data ? preference(data) : hidden);
     }

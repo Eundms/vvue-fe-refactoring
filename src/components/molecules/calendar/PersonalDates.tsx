@@ -19,6 +19,7 @@ import {
   dayStyle,
   dateFields,
   sharedLabels,
+  saveDisplay,
   range,
   labels,
   short,
@@ -73,7 +74,7 @@ type Props = {
   mode: Display;
   layer?: Layer;
   options: Share;
-  saved: (data: View | undefined, mode: Display, options: Share) => void;
+  saved: (data: View) => void;
 };
 type CalendarSelection = Pick<Props, "view" | "mode" | "selected" | "layer">;
 
@@ -328,8 +329,8 @@ function Panel({
           mode={mode}
           options={options}
           cancel={() => setEditing(null)}
-          commit={(data, display, fields) => {
-            saved(data, display, fields);
+          commit={(data) => {
+            saved(data);
             setEditing(null);
             close();
           }}
@@ -433,15 +434,14 @@ function Editor({
           if (settings && display === "personal" && !Object.values(fields).some(Boolean))
             return setError("내 달력에 표시할 항목을 선택해 주세요.");
           const sameSharing = dateFields.every((key) => share?.[key] === mine.share?.[key]);
-          if (settings && sameSharing && averages.every(({ field }) =>
+          const displayOnly = settings && sameSharing && averages.every(({ field }) =>
             adjustments[field] === (mine.automatic?.[field] ? null : String(mine[field]))
-          )) {
-            return commit(undefined, display, fields);
-          }
+          );
+          const selection = { ...fields, enabled: display === "personal" };
           const interval = Number(adjustments.interval ?? 28);
           const duration = Number(adjustments.duration ?? 5);
           if (
-            settings &&
+            settings && !displayOnly &&
             (adjustments.interval !== null || adjustments.duration !== null) &&
             Number(adjustments.duration ?? means.duration) >=
               Number(adjustments.interval ?? means.interval)
@@ -463,14 +463,17 @@ function Editor({
               "날짜가 겹쳐요. 이전 기록의 종료일을 확인해 주세요."
             );
           setBusy(true);
-          const result = await api.put<View>(
-            "/cycle",
-            { ...mine, records, share, interval, duration, automatic },
-            { timeout: 15000 }
-          );
+          const result = displayOnly
+            ? await saveDisplay(mine, selection)
+            : await api.put<View>(
+                "/cycle",
+                { ...mine, records, share, interval, duration, automatic,
+                  display: settings ? selection : undefined },
+                { timeout: 15000 }
+              );
           setBusy(false);
-          if (result.status === 200 && result.data?.mine)
-            commit(result.data, display, fields);
+          if (result.status === 200 && result.data?.mine && (!settings || result.data.mine.display))
+            commit(result.data);
           else
             setError(
               result.status === 409
