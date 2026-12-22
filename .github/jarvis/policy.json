@@ -1,0 +1,7 @@
+{
+  "production": "master",
+  "integration": "develop",
+  "project": "KAN",
+  "components": {"web": "frontend", "api": "backend", "gitops": "gitops"},
+  "environments": ["staging", "seoul"]
+}
