@@ -1,4 +1,5 @@
 {
+  "github": {"web": "Eundms/vvue-fe-refactoring", "api": "Eundms/vvue-be-refactoring"},
   "production": "master",
   "integration": "develop",
   "project": "KAN",
