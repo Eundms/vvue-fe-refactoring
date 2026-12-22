@@ -17,6 +17,7 @@ import {
 import {
   covers,
   dayStyle,
+  dateFields,
   sharedLabels,
   range,
   labels,
@@ -70,12 +71,13 @@ type Props = {
   personal: Layer;
   selected: string;
   mode: Display;
-  saved: (data: View, mode: Display) => void;
+  layer?: Layer;
+  options: Share;
+  saved: (data: View | undefined, mode: Display, options: Share) => void;
 };
-type CalendarSelection = Pick<Props, "view" | "mode" | "selected">;
+type CalendarSelection = Pick<Props, "view" | "mode" | "selected" | "layer">;
 
-function flowerTone({ view, mode, selected }: CalendarSelection) {
-  const layer = mode === "off" ? undefined : view[mode];
+function flowerTone({ view, layer, selected }: CalendarSelection) {
   if (!layer) return "gray";
   if (sharedLabels(layer, selected, view.today).length) return "blue";
   if (
@@ -95,7 +97,7 @@ export function SharedDates(props: CalendarSelection & {
   const month = moment.utc(selected);
   const first = month.clone().startOf("month").format("YYYY-MM-DD");
   const last = month.clone().endOf("month").format("YYYY-MM-DD");
-  const rows = (Object.keys(labels) as (keyof Share)[]).flatMap((key) => {
+  const rows = dateFields.flatMap((key) => {
     const dates = key === "ovulation"
       ? partner.ovulation?.map((day) => ({ start: day, end: day }))
       : partner[key];
@@ -163,6 +165,7 @@ function Panel({
   personal,
   selected,
   mode,
+  options,
   saved,
   close,
 }: Props & { close: () => void }) {
@@ -323,9 +326,10 @@ function Panel({
           day={day}
           today={today}
           mode={mode}
+          options={options}
           cancel={() => setEditing(null)}
-          commit={(data, display) => {
-            saved(data, display);
+          commit={(data, display, fields) => {
+            saved(data, display, fields);
             setEditing(null);
             close();
           }}
@@ -340,6 +344,25 @@ const averages = [
   { field: "interval", label: "평균 생리 주기", min: 15, max: 365 },
 ] as const;
 
+function DateSwitches({ name, value, onChange }: {
+  name: string;
+  value: Share;
+  onChange: (fields: Share) => void;
+}) {
+  return (
+    <div className={styles.consent} role="group" aria-label={name}>
+      {dateFields.map((field) => (
+        <SettingSwitch
+          key={field}
+          label={labels[field]}
+          checked={value[field]}
+          onChange={(checked) => onChange({ ...value, [field]: checked })}
+        />
+      ))}
+    </div>
+  );
+}
+
 function Editor({
   history,
   settings,
@@ -347,6 +370,7 @@ function Editor({
   day,
   today,
   mode,
+  options,
   cancel,
   commit,
 }: {
@@ -355,6 +379,7 @@ function Editor({
   day: string;
   today: string;
   mode: Display;
+  options: Share;
   settings: boolean;
   cancel: () => void;
   commit: Props["saved"];
@@ -388,6 +413,7 @@ function Editor({
   };
   const [share, setShare] = useState(mine.share);
   const [display, setDisplay] = useState(mode);
+  const [fields, setFields] = useState(options);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   return (
@@ -404,6 +430,14 @@ function Editor({
       <form
         onSubmit={async (e) => {
           e.preventDefault();
+          if (settings && display === "personal" && !Object.values(fields).some(Boolean))
+            return setError("내 달력에 표시할 항목을 선택해 주세요.");
+          const sameSharing = dateFields.every((key) => share?.[key] === mine.share?.[key]);
+          if (settings && sameSharing && averages.every(({ field }) =>
+            adjustments[field] === (mine.automatic?.[field] ? null : String(mine[field]))
+          )) {
+            return commit(undefined, display, fields);
+          }
           const interval = Number(adjustments.interval ?? 28);
           const duration = Number(adjustments.duration ?? 5);
           if (
@@ -436,7 +470,7 @@ function Editor({
           );
           setBusy(false);
           if (result.status === 200 && result.data?.mine)
-            commit(result.data, display);
+            commit(result.data, display, fields);
           else
             setError(
               result.status === 409
@@ -445,7 +479,7 @@ function Editor({
             );
         }}
       >
-        <fieldset disabled={busy}>
+        <fieldset disabled={busy} className={settings ? styles.settingsLayout : undefined}>
           <header>
             <h2 className="vvue-type-header-title">
               <Flower />
@@ -539,7 +573,7 @@ function Editor({
             </>
           )}
           {settings && (
-            <>
+            <div className={styles.settingsBody}>
               {averages.map(({ field, label, min, max }) => {
                 const auto = automatic[field];
                 const mean = means[field];
@@ -622,6 +656,9 @@ function Editor({
                 checked={display === "personal"}
                 onChange={(on) => setDisplay(on ? "personal" : "off")}
               />
+              {display === "personal" && (
+                <DateSwitches name="내 달력에 표시" value={fields} onChange={setFields} />
+              )}
               <SettingSwitch
                 label="상대방과 공유"
                 checked={!!share}
@@ -640,16 +677,7 @@ function Editor({
               />
               {share && (
                 <>
-                  <div className={styles.consent}>
-                    {(Object.keys(labels) as (keyof Share)[]).map((k) => (
-                      <SettingSwitch
-                        key={k}
-                        label={labels[k]}
-                        checked={share[k]}
-                        onChange={(value) => setShare({ ...share, [k]: value })}
-                      />
-                    ))}
-                  </div>
+                  <DateSwitches name="상대방과 공유" value={share} onChange={setShare} />
                   {share.periods && !share.actual && (
                     <p className={styles.note}>
                       <IoTimeOutline aria-hidden />
@@ -671,7 +699,7 @@ function Editor({
                   )}
                 </>
               )}
-            </>
+            </div>
           )}
           {error && <p role="alert">{error}</p>}
           <ActionButton type="submit" className={styles.primary}>

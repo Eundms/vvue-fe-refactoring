@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import api from "apis";
 import moment from "moment";
 import styles from "./personal.module.css";
@@ -77,29 +77,57 @@ export const shift = (day: string, n: number) =>
 function key(view: View) {
   return "calendar-display:" + view.viewer + ":" + view.link;
 }
-function preference(view: View): Display {
+export const dateFields = Object.keys(labels) as (keyof Share)[];
+const allDates: Share = { actual: true, periods: true, fertile: true, ovulation: true };
+
+type Preference = { mode: Display; options: Share };
+const hidden: Preference = { mode: "off", options: allDates };
+
+function preference(view: View): Preference {
   try {
-    const mode = localStorage.getItem(key(view));
-    if (mode === "partner" && view.partner) return mode;
-    if (mode === "personal" && view.mine) return mode;
-  } catch {}
-  return "off";
+    const [mode, fields] = (localStorage.getItem(key(view)) || "off").split(":");
+    // Earlier versions stored just the mode and displayed every category.
+    const enabled = fields?.split(",");
+    const options = enabled ? {
+      actual: enabled.includes("actual"),
+      periods: enabled.includes("periods"),
+      fertile: enabled.includes("fertile"),
+      ovulation: enabled.includes("ovulation"),
+    } : allDates;
+    if (mode === "partner" && view.partner) return { mode, options };
+    if (mode === "personal" && view.mine) return { mode, options };
+    return { mode: "off", options };
+  } catch {
+    return hidden;
+  }
 }
 
 export function usePersonalCalendar() {
   const [view, setView] = useState<View>();
-  const [mode, setMode] = useState<Display>("off");
+  const [{ mode, options }, setPreference] = useState<Preference>(hidden);
   const sequence = useRef(0);
-  function display(data: View, value: Display) {
-    setMode(value);
+  const layer = useMemo(() => {
+    if (mode === "partner") return view?.partner;
+    if (mode !== "personal" || !view?.personal) return;
+    const visible = { ...view.personal };
+    for (const field of dateFields) if (!options[field]) delete visible[field];
+    return visible;
+  }, [view, mode, options]);
+
+  function display(data: View, value: Display, fields = options) {
+    setPreference({ mode: value, options: fields });
     try {
-      localStorage.setItem(key(data), value);
+      const selected = dateFields.filter((field) => fields[field]);
+      localStorage.setItem(key(data), value + ":" + selected.join(","));
     } catch {}
   }
-  function saved(data: View, value: Display) {
-    sequence.current++;
-    setView(data);
-    display(data, value);
+  function saved(data: View | undefined, value: Display, fields: Share) {
+    if (data) {
+      sequence.current++;
+      setView(data);
+    }
+    const current = data ?? view;
+    if (current) display(current, value, fields);
   }
   useEffect(() => {
     let live = true;
@@ -114,7 +142,7 @@ export function usePersonalCalendar() {
       const data =
         result.status === 200 && result.data?.viewer ? result.data : undefined;
       setView(data);
-      setMode(data ? preference(data) : "off");
+      setPreference(data ? preference(data) : hidden);
     }
     void load();
     const timer = setInterval(load, 30000);
@@ -127,7 +155,7 @@ export function usePersonalCalendar() {
       window.removeEventListener("storage", load);
     };
   }, []);
-  return { view, mode, display, saved };
+  return { view, mode, options, layer, display, saved };
 }
 
 // Only draw ranges supplied by the server for this viewer.
