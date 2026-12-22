@@ -454,3 +454,26 @@
   font-weight: 650;
   text-align: right;
 }
+
+.settingsLayout {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-height: calc(93dvh - 13px - max(20px, env(safe-area-inset-bottom)));
+}
+.settingsLayout > :not(.settingsBody) {
+  flex: none;
+}
+.settingsBody {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.settingsBody .average {
+  min-height: 62px;
+}
+.settingsBody .consent {
+  margin: 4px 0 6px;
+}
+.sheet .settingsBody button[role="switch"] {
+  min-height: 44px;
+}

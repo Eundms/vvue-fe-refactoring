@@ -31,8 +31,7 @@ export default function Calendar() {
   const value = useMemo(() => calendarCell(requestedDate), [requestedDate]);
 
   const selectedDate = calendarDay(value);
-  const {view, mode, saved, display} = usePersonalCalendar();
-  const layer = mode === 'off' ? undefined : view?.[mode];
+  const {view, mode, options, layer, saved, display} = usePersonalCalendar();
   const [tappedDate, setTappedDate] = React.useState<string>();
   useEffect(() => {
     if (!layer) setTappedDate(undefined);
@@ -68,10 +67,10 @@ export default function Calendar() {
           </div>}
           dateAction={view?.mine && view.personal ? <PersonalDates
             key={[view.viewer,view.link,view.mine.revision].join("-")} view={view} mine={view.mine} personal={view.personal}
-            selected={selectedDate} mode={mode} saved={saved} />
+            selected={selectedDate} mode={mode} layer={layer} options={options} saved={saved} />
             : view?.partner && view.link ? <SharedDates
               key={[view.viewer, view.link].join("-")} view={view} partner={view.partner}
-              selected={selectedDate} mode={mode} display={display} /> : null}
+              selected={selectedDate} mode={mode} layer={layer} display={display} /> : null}
           bottomType='NO'
           value={value}
           handleDateChange={handleDateChange}

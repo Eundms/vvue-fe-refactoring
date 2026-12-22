@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import api from "apis";
 import moment from "moment";
 import styles from "./personal.module.css";
@@ -19,7 +19,9 @@ export type HistoryStats = {
   longest: number;
   variable: boolean;
 };
+type DisplaySettings = Share & { enabled: boolean };
 export type Edit = {
+  display?: DisplaySettings | null;
   automatic?: { interval: boolean; duration: boolean };
   owner: number;
   revision: number;
@@ -73,33 +75,90 @@ export function sharedLabels(layer: Layer, day: string, today: string) {
 export const shift = (day: string, n: number) =>
   moment.utc(day).add(n, "days").format("YYYY-MM-DD");
 
-// Only the display preference is stored on this device. A new pairing starts hidden.
+// Device storage is used for receiver visibility and one-time owner migration only.
 function key(view: View) {
   return "calendar-display:" + view.viewer + ":" + view.link;
 }
-function preference(view: View): Display {
+export const dateFields = Object.keys(labels) as (keyof Share)[];
+const allDates: Share = { actual: true, periods: true, fertile: true, ovulation: true };
+
+type Preference = { mode: Display; options: Share };
+const hidden: Preference = { mode: "off", options: allDates };
+
+export function saveDisplay(mine: Edit, display: DisplaySettings) {
+  const { owner, link, revision } = mine;
+  return api.put<View>("/cycle/display", { owner, link, revision, display }, { timeout: 10000 });
+}
+
+function localMode(view: View) {
   try {
-    const mode = localStorage.getItem(key(view));
-    if (mode === "partner" && view.partner) return mode;
-    if (mode === "personal" && view.mine) return mode;
+    return localStorage.getItem(key(view));
+  } catch {
+    return null;
+  }
+}
+
+function preference(view: View): Preference {
+  if (view.partner && localMode(view)?.split(":")[0] === "partner")
+    return { mode: "partner", options: view.mine?.display ?? allDates };
+  if (!view.mine?.display) return hidden;
+  const { enabled, ...options } = view.mine.display;
+  return { mode: enabled ? "personal" : "off", options };
+}
+
+function clearLegacy(view: View) {
+  if (!view.mine?.display) return;
+  const mode = localMode(view)?.split(":")[0];
+  if (mode !== "personal" && mode !== "off") return;
+  try {
+    localStorage.removeItem(key(view));
   } catch {}
-  return "off";
+}
+
+async function migrate(view: View): Promise<View | undefined> {
+  const mine = view.mine;
+  if (!mine || mine.display !== null) return view;
+  const [mode, fields] = (localMode(view) ?? "").split(":");
+  if (mode !== "personal" && mode !== "off") return view;
+  const selected = fields?.split(",");
+  const options = { ...allDates };
+  if (selected) {
+    for (const field of dateFields) options[field] = selected.includes(field);
+  }
+  const result = await saveDisplay(mine, { ...options, enabled: mode === "personal" });
+  if (result.status === 200 && result.data?.mine?.display) return result.data;
+  // A second device may have saved first. Never retry with a newer revision.
+  if (result.status === 409) {
+    const fresh = await api.get<View>("/cycle", { timeout: 10000 });
+    return fresh.status === 200 ? fresh.data : undefined;
+  }
+  return view;
 }
 
 export function usePersonalCalendar() {
   const [view, setView] = useState<View>();
-  const [mode, setMode] = useState<Display>("off");
+  const [{ mode, options }, setPreference] = useState<Preference>(hidden);
   const sequence = useRef(0);
+  const layer = useMemo(() => {
+    if (mode === "partner") return view?.partner;
+    if (mode !== "personal" || !view?.personal) return;
+    const visible = { ...view.personal };
+    for (const field of dateFields) if (!options[field]) delete visible[field];
+    return visible;
+  }, [view, mode, options]);
+
   function display(data: View, value: Display) {
-    setMode(value);
+    setPreference({ mode: value, options });
     try {
-      localStorage.setItem(key(data), value);
+      if (value === "partner") localStorage.setItem(key(data), "partner");
+      else localStorage.removeItem(key(data));
     } catch {}
   }
-  function saved(data: View, value: Display) {
+  function saved(data: View) {
     sequence.current++;
+    clearLegacy(data);
     setView(data);
-    display(data, value);
+    setPreference(preference(data));
   }
   useEffect(() => {
     let live = true;
@@ -111,10 +170,13 @@ export function usePersonalCalendar() {
       }
       const result = await api.get<View>("/cycle", { timeout: 10000 });
       if (!live || ticket !== sequence.current) return;
-      const data =
-        result.status === 200 && result.data?.viewer ? result.data : undefined;
+      const data = result.status === 200 && result.data?.viewer
+        ? await migrate(result.data)
+        : undefined;
+      if (!live || ticket !== sequence.current) return;
+      if (data) clearLegacy(data);
       setView(data);
-      setMode(data ? preference(data) : "off");
+      setPreference(data ? preference(data) : hidden);
     }
     void load();
     const timer = setInterval(load, 30000);
@@ -127,7 +189,7 @@ export function usePersonalCalendar() {
       window.removeEventListener("storage", load);
     };
   }, []);
-  return { view, mode, display, saved };
+  return { view, mode, options, layer, display, saved };
 }
 
 // Only draw ranges supplied by the server for this viewer.

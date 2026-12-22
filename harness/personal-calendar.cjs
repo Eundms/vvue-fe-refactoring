@@ -61,6 +61,9 @@ async function run() {
           },
         }));
         let put;
+        const displayWrites = [];
+        let migrationConflict = false;
+        const storageKey = "calendar-display:" + data.viewer + ":" + data.link;
         await page.route("**/*", (route) => {
           const url = new URL(route.request().url());
           if (url.hostname !== "127.0.0.1")
@@ -79,6 +82,22 @@ async function run() {
               body: "retry: 60000\n\n",
             });
           if (!path.startsWith("/back/")) return route.continue();
+          if (path.endsWith("/cycle/display") && route.request().method() === "PUT") {
+            const body = route.request().postDataJSON();
+            assert.deepEqual(Object.keys(body).sort(), ["display", "link", "owner", "revision"]);
+            assert.equal(body.owner, data.viewer);
+            assert.equal(body.link, data.link);
+            assert.equal(body.revision, data.mine.revision);
+            if (migrationConflict) {
+              migrationConflict = false;
+              data.mine = { ...data.mine, revision: body.revision + 1,
+                display: { ...body.display, enabled: false } };
+              return route.fulfill({ status: 409, json: {} });
+            }
+            displayWrites.push(body.display);
+            data.mine = { ...data.mine, display: body.display, revision: body.revision + 1 };
+            return route.fulfill({ json: data });
+          }
           if (path.endsWith("/cycle") && route.request().method() === "PUT") {
             put = route.request().postDataJSON();
             if (day === 20)
@@ -87,6 +106,7 @@ async function run() {
                   "../cycle-api/build/cycle/saved-" + put.revision + ".json"
                 )
               );
+            if (put.display) data.mine.display = put.display;
           }
           const json = path.endsWith("/notify/settings")
             ? { reminderDays: [], activityMask: 0 }
@@ -123,6 +143,10 @@ async function run() {
         await initial;
         const flower = page.getByRole("button", { name: "개인 기록 열기" });
         const sw = (name) => page.getByRole("switch", { name, exact: true });
+        const option = (name, group) =>
+          page.getByRole("group", { name: group, exact: true }).getByRole("switch", { name, exact: true });
+        const own = (name) => option(name, "내 달력에 표시");
+        const share = (name) => option(name, "상대방과 공유");
         const pause = () => page.waitForTimeout(300);
         const shot = async (name) => {
           await pause();
@@ -215,11 +239,93 @@ async function run() {
             assert.equal(await tags.count(), 0);
             await flower.tap();
             await click("설정");
+            await own("예상 가임기").tap();
+            await own("예상 배란일").tap();
+            assert.equal(await share("예상 가임기").getAttribute("aria-checked"), "true");
+            assert.equal(await share("예상 배란일").getAttribute("aria-checked"), "true");
+            await shot("display-options");
+            await page.setViewportSize({ width: 320, height: 568 });
+            const save = page.getByRole("button", { name: "저장하기" });
+            const box = await save.boundingBox();
+            assert(box.y >= 0 && box.y + box.height <= 568);
+            await share("예상 배란일").scrollIntoViewIfNeeded();
+            assert.equal((await save.boundingBox()).y, box.y);
+            await page.setViewportSize({ width: 390, height: 844 });
+            await click("저장하기");
+            await panel.waitFor({ state: "detached" });
+            assert.equal(put, undefined);
+            assert.deepEqual(displayWrites.at(-1), {
+              enabled: true, actual: true, periods: true, fertile: false, ovulation: false,
+            });
+            assert.equal(await page.evaluate((key) => localStorage.getItem(key), storageKey), null);
+            // Simulate another device with a stale local preference.
+            await page.evaluate((key) => localStorage.setItem(key, "personal"), storageKey);
+            const count = displayWrites.length;
+            await page.reload();
+            await marks.waitFor();
+            assert.equal(await dates.count(), 0);
+            assert.equal(await reference.count(), 0);
+            assert.equal(await marks.locator('[class*="_recorded"]').count(), 5);
+            assert.equal(displayWrites.length, count);
+            assert.equal(await page.evaluate((key) => localStorage.getItem(key), storageKey), null);
+            await checkFlower("none");
+            await flower.tap();
+            assert.equal(await panel.locator('[class*="_reference"]').count(), 1);
+            await click("설정");
+            await own("생리 기간").tap();
+            await own("생리 예정일").tap();
+            await click("저장하기");
+            await page.getByRole("alert").filter({ hasText: "내 달력에 표시할 항목" }).waitFor();
+            await own("예상 배란일").tap();
+            await click("저장하기");
+            await panel.waitFor({ state: "detached" });
+            assert.equal(await dates.count(), 0);
+            assert.equal(await reference.count(), 1);
+            assert.equal(await marks.locator('[class*="_recorded"]').count(), 0);
+            await checkFlower("#FFA7C3");
+            await flower.tap();
+            await click("설정");
+            await own("예상 가임기").tap();
+            await own("예상 배란일").tap();
+            await click("저장하기");
+            await panel.waitFor({ state: "detached" });
+            assert.equal(await dates.count(), 6);
+            assert.equal(await reference.count(), 0);
+            await flower.tap();
+            await click("설정");
             await sw("내 달력에 표시").tap();
             await click("저장하기");
             await panel.waitFor({ state: "detached" });
             assert.equal(await marks.count(), 0);
             await checkFlower("none");
+            await flower.tap();
+            await click("설정");
+            await sw("내 달력에 표시").tap();
+            assert.equal(await own("예상 가임기").getAttribute("aria-checked"), "true");
+            assert.equal(await own("예상 배란일").getAttribute("aria-checked"), "false");
+            await click("취소");
+            assert.equal(put, undefined);
+            assert.equal(displayWrites.at(-1).enabled, false);
+            data.mine.display = null;
+            await page.evaluate((key) => localStorage.setItem(key, "personal:actual,periods"), storageKey);
+            await page.reload();
+            await marks.waitFor();
+            assert.deepEqual(displayWrites.at(-1), {
+              enabled: true, actual: true, periods: true, fertile: false, ovulation: false,
+            });
+            assert.equal(await page.evaluate((key) => localStorage.getItem(key), storageKey), null);
+            assert.equal(await dates.count(), 0);
+            data.mine.display = null;
+            migrationConflict = true;
+            const writes = displayWrites.length;
+            await page.evaluate((key) => localStorage.setItem(key, "personal"), storageKey);
+            const conflict = page.waitForResponse((r) => r.url().endsWith("/cycle/display") && r.status() === 409);
+            await page.reload();
+            await conflict;
+            await flower.waitFor();
+            assert.equal(await marks.count(), 0);
+            assert.equal(displayWrites.length, writes);
+            assert.equal(await page.evaluate((key) => localStorage.getItem(key), storageKey), null);
           } else {
             assert.equal(await summary.last().textContent(), "—");
             await panel.getByText(/예측하기 어려워요/).waitFor();
@@ -361,12 +467,17 @@ async function run() {
             await flower.tap();
             await click("설정");
             await sw("내 달력에 표시").tap();
+            await own("예상 배란일").tap();
+            await shot("display-only");
             await sw("상대방과 공유").tap();
-            await sw("생리 예정일").tap();
+            await share("생리 예정일").tap();
             await shot("periods-only");
             await click("저장하기");
             await panel.waitFor({ state: "detached" });
             assert.deepEqual(put.records, [{ start: "2027-01-20", end: null }]);
+            assert.deepEqual(put.display, {
+              enabled: true, actual: true, periods: true, fertile: true, ovulation: false,
+            });
             assert.deepEqual(put.share, {
               actual: false,
               periods: true,
