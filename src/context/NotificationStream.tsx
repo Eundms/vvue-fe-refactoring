@@ -41,6 +41,11 @@ export default function NotificationStream() {
         withCredentials: true,
       });
       stream = source;
+      source.addEventListener('bucket', () => {
+        if (stream === source && current === localStorage.getItem('accessToken')) {
+          void queries.invalidateQueries(['bucket']);
+        }
+      });
       source.addEventListener('inbox', event => {
         if (current !== localStorage.getItem('accessToken')) return;
         const id = (event as MessageEvent<string>).data;
