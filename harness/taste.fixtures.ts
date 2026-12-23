@@ -110,6 +110,8 @@ export const test = base.extend<{api: ReturnType<typeof fixtures>}>({
       const rounds = [current, ...api.archive];
       switch (request) {
         case 'GET /landing/stage': return json({stage: api.paired ? 'complete' : 'authed'});
+        case 'GET /cycle': return json({viewer:user.id, today:'2026-12-25', partner:null});
+        case 'GET /bucket': return json({coupleId: current.marriedId, today:'2026-12-25', items:[]});
         case 'GET /users': return json(user);
         case 'PUT /users': {
           const patch = req.postDataJSON();

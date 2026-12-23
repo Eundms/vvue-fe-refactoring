@@ -30,7 +30,7 @@ function CoupleInfoTitle() {
 const Header = () => {
   const headerMemory = useAtomValue(headerMemoryAtom);
   let pathname: string = usePathname();
-  if (pathname.startsWith('/taste-note/') || pathname === '/anniversary' || pathname === '/milestones' || pathname === '/user/marry/code') return null;
+  if (pathname === '/myvvue/bucket' || pathname.startsWith('/taste-note/') || pathname === '/anniversary' || pathname === '/milestones' || pathname === '/user/marry/code') return null;
   const secondPathname: string = pathname.split('/')[2];
   const thirdPathname: string = pathname.split('/')[3];
   const isProfileEdit = pathname === '/myvvue/profile/edit';
