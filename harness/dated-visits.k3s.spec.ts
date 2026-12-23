@@ -12,7 +12,7 @@ test('상세에서 회차 장소를 최신 순서와 주소로 가져와 저장�
  try{
    id=(await api(page,'/schedules','POST',{scheduleName:name,scheduleDate:first,repeatCycle:'MONTHLY',plannedStops:[a,b]})).scheduleId;
    await page.goto('/d-day/'+id+'?date='+date);
-   const link=page.locator('main header').getByRole('link',{name:'추억 남기기'});
+   const link=page.locator('main footer').getByRole('link',{name:'추억 남기기'});
    await expect(link).toBeVisible();await link.click();
    const place=(i:number)=>page.getByRole('textbox',{name:'방문 장소 '+i,exact:true});
    await expect(place(1)).toHaveValue('');

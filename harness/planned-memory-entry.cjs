@@ -23,6 +23,24 @@ async function main(){
       }
       await r.fulfill({json});
     });
+    const entry=page.locator('main footer').getByRole('link',{name:'추억 남기기'});
+    const stops=schedule.plannedStops;
+    for(const width of [360,390]){
+      await page.setViewportSize({width,height:780});
+      schedule.plannedStops=Array.from({length:12},(_,i)=>({...stops[i%2],name:'장소 '+(i+1)}));
+      await page.goto('/d-day/7?date='+date);
+      await expect(entry).toBeInViewport({ratio:1});
+      const before=await entry.boundingBox();
+      expect(before.width).toBe(width-32);
+      expect(before.y+before.height).toBeGreaterThan(740);
+      const last=page.locator('main ol li').last();
+      await last.scrollIntoViewIfNeeded();
+      await expect(last).toBeInViewport({ratio:1});
+      expect(await entry.boundingBox()).toEqual(before);
+      const box=await last.boundingBox();
+      expect(box.y+box.height).toBeLessThanOrEqual(before.y);
+    }
+    schedule.plannedStops=stops;
     await page.goto('/d-day/7?date='+date);
     await expect(page.getByText('서울숲',{exact:true})).toBeVisible();
     await page.getByRole('link',{name:'추억 남기기'}).click();
