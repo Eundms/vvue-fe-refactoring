@@ -329,26 +329,25 @@ test('반복 일정의 방문 장소와 추억 기본 장소는 회차별로 유
   }
   try {
     await openVisit('2025-03-31');
+    await expect(page.getByRole('region', {name:'방문 예정 장소'})).toHaveCount(0);
+    await expect(page.getByRole('link', {name:'이날 장소 수정'})).toHaveCount(0);
     await page.getByRole('link', {name:'일정 수정'}).click();
-    await expect(page).toHaveURL(new RegExp('/d-day/' + scheduleId + '/edit$'));
+    await expect(page).toHaveURL(url=>url.pathname === '/d-day/'+scheduleId+'/edit' && url.searchParams.get('date') === '2025-03-31');
     await expect(page.getByRole('button', {name:'2025-01-31'})).toBeVisible();
     await expect(page.getByRole('button', {name:'매달 반복'})).toBeVisible();
     const scheduleName = page.getByRole('textbox').first();
     await expect(scheduleName).toHaveValue(title);
     title += ' 수정';
     await scheduleName.fill(title);
-    await page.getByRole('button', {name:'저장하기', exact:true}).click();
-    await expect(page.getByRole('heading', {name:title})).toBeVisible();
-    await openVisit('2025-03-31');
-    await page.getByRole('link', {name:'이날 장소 수정'}).click();
-    await expect(page.getByText('2025-03-31 방문 계획')).toBeVisible();
-    await expect(page.getByText('반복 유무', {exact:true})).toHaveCount(0);
+    await expect(page.getByText('장소는 2025-03-31 일정에만 적용돼요.')).toBeVisible();
     await expect(page.getByRole('button', {name:original + ' 수정', exact:true})).toHaveCount(0);
     await page.getByRole('button', {name:'지도에서 장소 추가'}).click();
     await page.getByLabel('장소 이름').fill(replacement);
     await page.getByRole('button', {name:'이름만 저장'}).click();
-    await page.getByRole('button', {name:'이날 장소 저장'}).click();
+    await page.getByRole('button', {name:'저장하기'}).click();
     await expect(page.getByRole('heading', {name:title})).toBeVisible();
+    await expect(page.getByText(replacement,{exact:true})).toBeVisible();
+    await expect(page.getByRole('link', {name:'이날 장소 수정'})).toHaveCount(0);
 
     for (const [date, first] of [['2025-03-31', replacement], ['2025-05-31', ''], ['2025-01-31', original]]) {
       await openVisit(date);
