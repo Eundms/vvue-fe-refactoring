@@ -1,5 +1,16 @@
 import {test, expect} from '@playwright/test';
 test.use({hasTouch:true, isMobile:true});
+async function touchSwipe(page:import('@playwright/test').Page) {
+  const touch = await page.context().newCDPSession(page);
+  return async function swipe(x:number, y:number, dy:number) {
+    await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+    for (let step = 1; step <= 8; step++) {
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)));
+      await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y+dy*step/8}]});
+    }
+    await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  }
+}
 const story = (name: string) => '/iframe.html?id=harness-memory-map--' + name + '&viewMode=story';
 test('로딩, 빈 지도, 요청 실패를 구별한다', async ({page}) => {
   await page.goto(story('loading'));
@@ -40,15 +51,7 @@ test('장소 패널이 화면 하단 전체 너비를 쓰고 본문 스크롤과
   await page.goto(story('two-visits'));
   const trigger = page.getByRole('list', {name:'최근 방문순 장소'}).getByRole('button').first();
   const dialog = page.getByRole('dialog');
-  const touch = await page.context().newCDPSession(page);
-  async function swipe(x:number, y:number, dy:number) {
-    await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
-    for (let step = 1; step <= 8; step++) {
-      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)));
-      await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y+dy*step/8}]});
-    }
-    await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-  }
+  const swipe=await touchSwipe(page);
   for (const width of [320,390,430]) {
     await page.setViewportSize({width,height:740});
     await trigger.click();
@@ -91,18 +94,59 @@ test('기간과 한마디로 방문을 좁히고 잠긴 기록은 검색과 사�
   await expect(page.getByRole('article').locator('time')).toHaveText('2025-04-01');
 });
 
-test('지도 아래 손잡이로 목록을 펼치고 줄인다',async ({page})=>{
+test('지도 크기를 유지하고 손잡이를 따라 이동한 뒤 최소화와 복원을 한다',async ({page})=>{
   await page.goto(story('panel'));
   const handle=page.getByRole('button',{name:/장소 목록/});
+  const map=page.getByTestId('map-viewport');
+  const top=async ()=>(await handle.boundingBox())!.y;
+  await expect(handle).toBeVisible();
+  const initial=await top();
+  const frame=(await map.boundingBox())!;
+  expect(frame.height).toBe(600);
+  await page.mouse.move(150,initial+20);
+  await page.mouse.down();
+  await page.mouse.move(150,initial-73,{steps:5});
+  expect(await top()).toBeCloseTo(initial-93,0);
+  await page.mouse.up();
+  await expect.poll(top).toBeCloseTo(initial-93,0);
+  expect(await map.boundingBox()).toEqual(frame);
   await handle.tap();
-  await expect(handle).toHaveAttribute('aria-expanded','true');
-  for (const distance of [60,60,-60]) {
-    const rect=(await handle.boundingBox())!;
-    await page.mouse.move(rect.x+20,rect.y+10);
-    await page.mouse.down();
-    await page.mouse.move(rect.x+20,rect.y+10+distance);
-    await page.mouse.up();
-    if(distance>0) await expect(handle).toHaveAttribute('aria-expanded','false');
-  }
+  await expect(handle).toHaveAttribute('aria-expanded','false');
+  await expect.poll(top).toBeCloseTo(frame.y+556,0);
+  await expect(page.getByRole('list')).toBeHidden();
+  await handle.tap();
+  await expect.poll(top).toBeCloseTo(initial-93,0);
   await expect(page.getByRole('list')).toBeVisible();
+  const list=page.getByRole('list');
+  await list.evaluate(el=>{el.parentElement!.scrollTop=180});
+  expect(await list.evaluate(el=>el.parentElement!.scrollTop)).toBe(180);
+  expect(await top()).toBeCloseTo(initial-93,0);
+  await page.mouse.move(150,await top()+20);
+  await page.mouse.down();
+  await page.mouse.move(150,frame.y+590,{steps:8});
+  await page.mouse.up();
+  await expect(handle).toHaveAttribute('aria-expanded','false');
+  expect(await map.boundingBox()).toEqual(frame);
+});
+
+test('터치로 최소화한 목록을 다시 끌어 올리고 목록만 스크롤한다', async ({page})=>{
+  await page.goto(story('panel'));
+  const swipe=await touchSwipe(page);
+  const grip=page.getByRole('button',{name:/장소 목록/});
+  const list=page.getByRole('list');
+  for(const width of [320,390,430]){
+    await page.setViewportSize({width,height:740});
+    await grip.tap();
+    await expect(grip).toHaveAttribute('aria-expanded','false');
+    const frame=(await page.getByTestId('map-viewport').boundingBox())!;
+    const top=async ()=>(await grip.boundingBox())!.y;
+    await expect.poll(top).toBeCloseTo(frame.y+556,0);
+    await swipe(width/2,frame.y+576,-300);
+    await expect.poll(top).toBeCloseTo(frame.y+256,0);
+    await expect(list).toBeVisible();
+    await list.evaluate(el=>{el.parentElement!.scrollTop=0});
+    await swipe(width/2,frame.y+490,-110);
+    await expect.poll(()=>list.evaluate(el=>el.parentElement!.scrollTop)).toBeGreaterThan(0);
+    expect(await top()).toBeCloseTo(frame.y+256,0);
+  }
 });

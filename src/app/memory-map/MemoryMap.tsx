@@ -92,14 +92,19 @@ export default function MemoryMap({loadPlaces = fetchPlaces}: {
     if (!frame) return;
     const fit=()=>{
       map.relayout();
-      if (frame.clientHeight<145) return;
+      // Fit only on map resize or changed results. Dragging the sheet must preserve the user's camera.
+      const covered=frame.nextElementSibling?.clientHeight ?? 0;
+      if (frame.clientHeight-covered<145) return;
       const points = mappedVisits
         .map(v=>new kakao.maps.LatLng(Number(v.place.y),Number(v.place.x)));
-      if (points.length === 1) map.setCenter(points[0]);
+      if (points.length === 1) {
+        map.setCenter(points[0]);
+        map.panBy(0,Math.round(covered/2));
+      }
       if (points.length > 1) {
         const bounds=new kakao.maps.LatLngBounds();
         points.forEach(p=>bounds.extend(p));
-        map.setBounds(bounds,70,45,40,45);
+        map.setBounds(bounds,70,45,40+covered,45);
       }
     };
     const observer=new ResizeObserver(fit);

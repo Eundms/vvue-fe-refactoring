@@ -131,19 +131,25 @@
 }
 
 .screen { height:100%; overflow:auto; background:white; font-family:var(--vvue-font-ui); }
-.screen[data-map=true] { display:flex; flex-direction:column; overflow:hidden; }
-.viewport { flex:1; min-height:0; overflow:hidden; }
+.screen[data-map=true] { position:relative; isolation:isolate; overflow:hidden; }
+.viewport { position:absolute; inset:0; z-index:0; overflow:hidden; }
 .viewport .mapPlaceholder { height:100%; }
-.panel { background:white; display:flex; flex-direction:column; min-height:0; overflow:auto; overscroll-behavior:contain; }
+.panel { background:white; }
 .screen[data-map=true] .panel {
-  position:relative; z-index:2; flex:none; height:51%; margin-top:0;
-  padding:0 16px; border-radius:23px 23px 0 0; box-shadow:0 -4px 18px #2547711a;
+  position:absolute; inset:auto 0 0; z-index:2; height:var(--panel-height); min-height:44px;
+  display:flex; flex-direction:column; overflow:hidden;
+  border-radius:23px 23px 0 0; box-shadow:0 -4px 18px #2547711a;
 }
-.screen[data-map=true] .panel[data-level="0"] { height: min(155px,40%); }
-.screen[data-map=true] .panel[data-level="2"] { height:89%; }
-.panel .grip { flex:none; height:30px; width:100%; touch-action:none; position:sticky; top:0; background:white; z-index:3; }
-.screen[data-map=true] .panel ul { overflow-y:auto; flex:1 0 90px; overscroll-behavior:contain; }
-.panel[data-level="0"] ul { display:none; }
+@media (prefers-reduced-motion:no-preference) {
+  .screen[data-map=true] .panel:not([data-dragging]) { transition:height 180ms ease-out; }
+}
+.panel .grip { flex:none; width:100%; touch-action:none; user-select:none; -webkit-touch-callout:none; }
+.panel .grip span { width:44px; height:5px; }
+.panel[data-collapsed=true]:not([data-dragging]) .panelBody { visibility:hidden; }
+.panel[data-dragging] .grip { cursor:grabbing; }
+.screen[data-map=true] .panelBody {
+  min-height:0; flex:1; padding:0 16px; overflow-y:auto; overscroll-behavior:contain;
+}
 .listHead,.placeRow { display:flex; gap:10px; align-items:center; justify-content:space-between; }
 .listHead { min-height:42px; font-size:17px; }
 .listHead select { font-size:13px; color:#55687e; background:white; min-height:40px; }
