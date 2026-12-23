@@ -8,7 +8,7 @@ if (server.protocol !== 'http:' || !['127.0.0.1', 'localhost', '[::1]'].includes
 
 export default defineConfig({
   testDir: '.',
-  testMatch: 'taste.spec.ts',
+  testMatch: ['taste.spec.ts','bucket.spec.ts'],
   workers: 1,
   timeout: 90_000,
   expect: {timeout: 15_000},
