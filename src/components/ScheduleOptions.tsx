@@ -1,4 +1,4 @@
-import {useState, type ReactNode} from 'react';
+import {useCallback, useState, type ReactNode} from 'react';
 import {ChoiceButton} from './atoms/button/ChoiceButton';
 import FontSelector from './atoms/fontSelector/FontSelector';
 import type {ScheduleProps} from 'apis/schedulesApi';
@@ -8,12 +8,12 @@ export function useScheduleOptions() {
   const [allDay, setAllDay] = useState(true);
   const [startTime, setStart] = useState('');
   const [endTime, setEnd] = useState('');
-  const load = (item: ScheduleProps) => {
+  const load = useCallback((item: ScheduleProps) => {
     setPersonal(item.personalOwnerId != null);
     setAllDay(!item.startTime);
     setStart(item.startTime ?? '');
     setEnd(item.endTime ?? '');
-  };
+  }, []);
   const error = allDay ? '' : !startTime ? '시작 시간을 입력해 주세요.'
     : endTime && endTime <= startTime ? '종료 시간은 시작 시간보다 늦어야 해요.' : '';
   const fields = {personal, allDay, startTime: allDay ? null : startTime, endTime: allDay ? null : endTime || null};
