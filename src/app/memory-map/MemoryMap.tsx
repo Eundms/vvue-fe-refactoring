@@ -90,11 +90,20 @@ export default function MemoryMap({loadPlaces = fetchPlaces}: {
     if (!map) return;
     const frame=viewport.current;
     if (!frame) return;
+    const panel=frame.nextElementSibling;
+    // Keep Kakao attribution visible without resizing or recentering the map on drag.
+    const liftAttribution=()=>{
+      frame.style.setProperty('--panel-offset',(panel?.clientHeight ?? 0)+'px');
+    };
+    const panelObserver=new ResizeObserver(liftAttribution);
+    if(panel) panelObserver.observe(panel);
+    liftAttribution();
     const fit=()=>{
       map.relayout();
       // Fit only on map resize or changed results. Dragging the sheet must preserve the user's camera.
-      const covered=frame.nextElementSibling?.clientHeight ?? 0;
-      if (frame.clientHeight-covered<145) return;
+      if(frame.clientHeight<145) return;
+      // When fully expanded, fit results for the space revealed on lowering the panel.
+      const covered=Math.min(panel?.clientHeight ?? 0,frame.clientHeight-145);
       const points = mappedVisits
         .map(v=>new kakao.maps.LatLng(Number(v.place.y),Number(v.place.x)));
       if (points.length === 1) {
@@ -109,7 +118,7 @@ export default function MemoryMap({loadPlaces = fetchPlaces}: {
     };
     const observer=new ResizeObserver(fit);
     observer.observe(frame);
-    return ()=>observer.disconnect();
+    return ()=>{observer.disconnect();panelObserver.disconnect();};
   },[map,mappedVisits]);
   useEffect(() => {
     let live = true;

@@ -133,6 +133,10 @@
 .screen { height:100%; overflow:auto; background:white; font-family:var(--vvue-font-ui); }
 .screen[data-map=true] { position:relative; isolation:isolate; overflow:hidden; }
 .viewport { position:absolute; inset:0; z-index:0; overflow:hidden; }
+/* Kakao SDK renders the scale and attribution in the same bottom control. */
+.viewport > div > div:has(> div > a > img[src*="/mapjsapi/"]) {
+  transform:translateY(calc(-1 * var(--panel-offset, 0px)));
+}
 .viewport .mapPlaceholder { height:100%; }
 .panel { background:white; }
 .screen[data-map=true] .panel {
