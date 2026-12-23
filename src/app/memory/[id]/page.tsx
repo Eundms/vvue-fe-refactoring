@@ -1,6 +1,8 @@
 'use client';
 
 import {useEffect, useMemo, useState} from 'react';
+import dynamic from 'next/dynamic';
+import type {PhotoSelection} from '@components/memory/MemoryPhotoViewer';
 import MemoryLetter from '@components/memory/MemoryLetter';
 import {useRouter,usePathname} from 'next/navigation';
 import {useSetAtom} from 'jotai';
@@ -16,6 +18,8 @@ import {getUserInfoApi} from 'apis/userApi';
 import {dayMoods, getEachMemoryApi} from 'apis/memoryApi';
 import {headerMemoryAtom} from 'stores/headerStore';
 
+const MemoryPhotoViewer = dynamic(() => import('@components/memory/MemoryPhotoViewer'));
+
 function validId(id?: number): id is number {
   return id != null && Number.isSafeInteger(id) && id > 0;
 }
@@ -25,6 +29,7 @@ export default function DetailMemoryPage() {
   const id = usePathname().split('/')[2];
   const {data: viewer, error: viewerError, mutate: refreshViewer} = useSWR('myInfo', getUserInfoApi);
   const {data} = useSWR(id, () => getEachMemoryApi(Number(id)));
+  const [photo, setPhoto] = useState<PhotoSelection>();
   const [selectedCard, setSelectedCard] = useState('');
   const setHeader = useSetAtom(headerMemoryAtom);
   useEffect(() => { setHeader(data?.scheduleInfo?.name || ''); }, [data?.scheduleInfo?.name, setHeader]);
@@ -85,9 +90,11 @@ export default function DetailMemoryPage() {
               </div>
               {(entry.comment || entry.picture) && <div className="mt-2 flex items-start gap-3">
                 <p className="min-w-0 flex-1 whitespace-pre-wrap break-words">{entry.comment}</p>
-                {entry.picture && <div className="w-20 shrink-0">
+                {entry.picture && <button className="w-20 shrink-0 rounded-lg" aria-haspopup="dialog"
+                  aria-label={entry.user.nickname + '의 대표 사진 크게 보기'}
+                  onClick={()=>setPhoto({pictures:[entry.picture!], index:0, title:entry.user.nickname + '의 대표 사진'})}>
                   <ImageView src={entry.picture.url} alt={entry.user.nickname + '의 대표 사진'}/>
-                </div>}
+                </button>}
               </div>}
             </article>
           ))}
@@ -107,7 +114,8 @@ export default function DetailMemoryPage() {
               <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-navy-600 text-sm leading-none text-white font-semibold">{index + 1}</span>
               {place.placeName}
             </h3>
-            {pictures.length > 0 && <ImageCarousel pictures={pictures}/>}
+            {pictures.length > 0 && <ImageCarousel pictures={pictures} title={place.placeName}
+              onOpen={index=>setPhoto({pictures, index, title:place.placeName})}/>}
             {comments.map(comment => (
               <div key={comment.id}>
                 <div className="flex items-center gap-2">
@@ -123,6 +131,7 @@ export default function DetailMemoryPage() {
           </article>
         ))}
       </section>
+      {photo && <MemoryPhotoViewer selection={photo} close={()=>setPhoto(undefined)}/>}
     </main>
   );
 }

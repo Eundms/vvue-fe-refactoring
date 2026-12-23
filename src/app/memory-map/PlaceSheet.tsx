@@ -4,8 +4,8 @@ import {useEffect, useRef, type PointerEvent, type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
 import styles from './empty-map.module.css';
 
-export default function PlaceSheet({title, onClose, children}: {
-  title:string; onClose:() => void; children:ReactNode;
+export default function PlaceSheet({title, subtitle, onClose, children}: {
+  title:string; subtitle:string; onClose:() => void; children:ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -60,6 +60,7 @@ export default function PlaceSheet({title, onClose, children}: {
         <button type="button" className={styles.grip} aria-label="장소 추억 닫기"
           onClick={event => { if (!event.detail || !moved.current) onClose(); }}><span/></button>
         <h2 id="place-memory-heading">{title}</h2>
+        <small>{subtitle}</small>
       </header>
       <div className={styles.sheetBody}>{children}</div>
     </div>

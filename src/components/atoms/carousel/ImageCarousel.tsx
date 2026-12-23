@@ -6,16 +6,19 @@ import { PictureProps } from 'apis/memoryApi';
 
 export interface ImageCarouselProps {
   pictures: PictureProps[];
+  title: string;
+  onOpen: (index:number) => void;
 }
 
-const ImageCarousel = ({ pictures }: ImageCarouselProps) => {
+const ImageCarousel = ({ pictures, title, onOpen }: ImageCarouselProps) => {
   return (
-    <Carousel showThumbs={false} infiniteLoop>
+    <Carousel showThumbs={false} infiniteLoop onClickItem={onOpen}>
       {pictures.map((pic, idx) => {
         return (
-          <div key={pic.id}>
-            <ImageView src={pic.url} alt={`${pic.id}`} />
-          </div>
+          <button key={pic.id} className="block w-full" aria-haspopup="dialog"
+            aria-label={`${title} 사진 ${idx+1} 크게 보기`}>
+            <ImageView src={pic.url} alt={`${title} 사진 ${idx+1}`} />
+          </button>
         );
       })}
     </Carousel>
