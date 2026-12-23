@@ -36,6 +36,6 @@ export const Mixed = loaded([
 ]);
 
 export const Panel: Story = {render:()=> <div data-map="true" className={styles.screen} style={{height:600}}>
-  <div className={styles.viewport}/>
-  <VisitPanel hasMap><ul><li>장소</li></ul></VisitPanel>
+  <div className={styles.viewport} data-testid="map-viewport"/>
+  <VisitPanel hasMap><ul>{Array.from({length:30},(_,i)=><li key={i} style={{height:60}}>장소 {i+1}</li>)}</ul></VisitPanel>
 </div>};
