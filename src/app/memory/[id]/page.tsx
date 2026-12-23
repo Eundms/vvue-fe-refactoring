@@ -11,6 +11,7 @@ import ActionIconButton from '@components/atoms/button/ActionIconButton';
 import {IoStar} from 'react-icons/io5';
 import VisitMap from '@components/VisitMap';
 import ImageCarousel from '@components/atoms/carousel/ImageCarousel';
+import {PhotoScope} from '@components/atoms/image/StoredImage';
 import ImageView from '@components/atoms/image/ImageView';
 import {getCalendarDayData} from 'apis/schedulesApi';
 import {memoryEntry} from 'utils/memoryEntry';
@@ -72,6 +73,7 @@ export default function DetailMemoryPage() {
   if (data?.letterSender) return <MemoryLetter letter={{id:data.id,title:data.scheduleInfo.name,
     date:data.scheduleInfo.date,sender:data.letterSender}} close={()=>router.replace('/myvvue')}/>;
   return (
+    <PhotoScope key={id}>
     <main className="vvue-scroll h-full overflow-y-auto bg-navy-50 p-4">
       <section aria-labelledby="day-notes" className="my-4">
         <div className="mb-2 flex items-center justify-between gap-3">
@@ -133,5 +135,6 @@ export default function DetailMemoryPage() {
       </section>
       {photo && <MemoryPhotoViewer selection={photo} close={()=>setPhoto(undefined)}/>}
     </main>
+    </PhotoScope>
   );
 }
