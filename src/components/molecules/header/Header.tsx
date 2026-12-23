@@ -14,11 +14,6 @@ import { headerMemoryAtom } from 'stores/headerStore';
 
 const backButtonPosition = 'absolute top-1/2 -translate-y-1/2';
 
-function ScheduleEditTitle() {
-  const date = useSearchParams().get('date');
-  return <>{date ? '이날 장소 수정' : '일정 수정하기'}</>;
-}
-
 function CoupleInfoTitle() {
   const firstSetup = useSearchParams().get('setup') === '1';
   return <>
@@ -78,7 +73,7 @@ const Header = () => {
                   {pathname === '/notification' && '내 알림'}
                   {pathname === '/favorites' && '즐겨찾기'}
                   {pathname === '/d-day' &&
-                    (secondPathname === 'create' ? '일정 추가하기' : thirdPathname === 'edit' ? <ScheduleEditTitle /> : '일정 상세')}
+                    (secondPathname === 'create' ? '일정 추가하기' : thirdPathname === 'edit' ? '일정 수정하기' : '일정 상세')}
                 </>
               ) : pathname === '/memory' ? (
                 <>

@@ -9,9 +9,9 @@ import FontSelector from './atoms/fontSelector/FontSelector';
 import { useMemo, useRef, useState } from 'react';
 import type { PlannedStop } from 'apis/schedulesApi';
 
-type Props = { places: PlannedStop[]; onChange: (places: PlannedStop[]) => void };
+type Props = { visitDate?: string; places: PlannedStop[]; onChange: (places: PlannedStop[]) => void };
 
-export default function PlannedPlaceInputs({ places, onChange }: Props) {
+export default function PlannedPlaceInputs({ places, onChange, visitDate }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [opened,setOpened] = useState(false);
   const [index, setIndex] = useState(0);
@@ -47,6 +47,7 @@ export default function PlannedPlaceInputs({ places, onChange }: Props) {
   }
   return <section aria-label="방문 예정 장소" className="flex w-full flex-col gap-2 bg-white px-2 py-4">
     <FontSelector variant="label">방문 예정 장소</FontSelector>
+    {visitDate && <p className="text-sm text-gray-600">장소는 {visitDate} 일정에만 적용돼요.</p>}
     {places.some(p=>p.lat!=null) && <VisitMap stops={places}/>}
 
       <div className="flex flex-col gap-2 text-[#424242]">
